@@ -1249,6 +1249,7 @@
         let currentRoom = "";
         let teamName = "";
         let currentRoundId = "round01";
+        let currentSessionId = "round01";
         let currentRoundStatus = "waiting";
         let currentRoomSubmitted = false;
         let currentRoomMembersList = [];
@@ -1259,25 +1260,25 @@
         let activeTradeListenerRef = null;
         let activeTradePin = "";
 
-        // --- Geräte-Sperre gegen mehrfaches Einreichen pro Runde ---
-        function getDeviceSubmittedRounds() {
+        // --- Geräte-Sperre pro Session (wird bei Runden-Reset automatisch entsperrt) ---
+        function getDeviceSubmittedSessions() {
             try {
-                const arr = JSON.parse(localStorage.getItem("tcgSubmittedRoundsByDevice_v1") || "[]");
+                const arr = JSON.parse(localStorage.getItem("tcgSubmittedSessionsByDevice_v1") || "[]");
                 return Array.isArray(arr) ? arr : [];
             } catch (e) {
                 return [];
             }
         }
 
-        function hasDeviceSubmittedRound(roundId) {
-            return getDeviceSubmittedRounds().includes(roundId);
+        function hasDeviceSubmittedSession(sessionId) {
+            return getDeviceSubmittedSessions().includes(sessionId);
         }
 
-        function markDeviceSubmittedRound(roundId) {
-            const arr = getDeviceSubmittedRounds();
-            if (!arr.includes(roundId)) {
-                arr.push(roundId);
-                localStorage.setItem("tcgSubmittedRoundsByDevice_v1", JSON.stringify(arr.slice(-30)));
+        function markDeviceSubmittedSession(sessionId) {
+            const arr = getDeviceSubmittedSessions();
+            if (!arr.includes(sessionId)) {
+                arr.push(sessionId);
+                localStorage.setItem("tcgSubmittedSessionsByDevice_v1", JSON.stringify(arr.slice(-40)));
             }
         }
 
@@ -1296,7 +1297,7 @@
             submitBtn.style.display = "block";
             successMsg.style.display = "none";
 
-            if (hasDeviceSubmittedRound(currentRoundId)) {
+            if (hasDeviceSubmittedSession(currentSessionId)) {
                 submitBtn.disabled = true;
                 errBox.innerText = "Dein Gerät hat in dieser Runde bereits eine Lösung eingereicht.";
                 return;
@@ -1338,12 +1339,16 @@
             localStorage.setItem("lastActiveTeamPin", cleanPin);
         }
 
-        // --- Aktuellen Runden-Status abonnieren & Kartentausch sperren/freigeben ---
+        // --- Aktuellen Runden- & Session-Status abonnieren ---
         db.ref('gameState').on('value', snap => {
             if (snap.exists()) {
                 let gs = snap.val();
-                const roundChanged = (gs.roundId && gs.roundId !== currentRoundId);
-                currentRoundId = gs.roundId || "round01";
+                const nextRoundId = gs.roundId || "round01";
+                const nextSessionId = gs.sessionId || nextRoundId;
+                const sessionChanged = (nextRoundId !== currentRoundId || nextSessionId !== currentSessionId);
+
+                currentRoundId = nextRoundId;
+                currentSessionId = nextSessionId;
                 currentRoundStatus = gs.status || "waiting";
 
                 let statusLabel = "Vorbereitung (Kartentausch offen)";
@@ -1354,8 +1359,11 @@
                     (gs.roundTitle || currentRoundId) + " — " + statusLabel;
 
                 updateTradeAvailability();
-                if (roundChanged && currentRoom.length === 4) {
-                    subscribeToRoomSubmissionStatus(currentRoom);
+                if (sessionChanged) {
+                    currentRoomSubmitted = false;
+                    if (currentRoom.length === 4) {
+                        subscribeToRoomSubmissionStatus(currentRoom);
+                    }
                 }
                 updateSubmitButtonState();
             }
@@ -1532,7 +1540,9 @@
                 }
 
                 db.ref(`rooms/${myLastTeam}/submittedRounds/${roundParam}`).once('value').then(subSnap => {
-                    if (subSnap.val() === true) {
+                    const subVal = subSnap.val();
+                    const isEligible = (subVal === true) || (typeof subVal === "string" && subVal.startsWith(roundParam));
+                    if (isEligible) {
                         if (!myDeck.includes(cardKey)) {
                             myDeck.push(cardKey);
                             localStorage.setItem("myInformaticsTCGDeck_v2", JSON.stringify(myDeck));
@@ -1570,9 +1580,11 @@
             currentRoomSubmitted = false;
             roomSubmittedListenerRef = db.ref(`rooms/${roomPin}/submittedRounds/${currentRoundId}`);
             roomSubmittedListenerRef.on('value', snap => {
-                currentRoomSubmitted = (snap.val() === true);
+                const val = snap.val();
+                // Nur als eingereicht werten, wenn der Eintrag zur aktuellen Session gehört
+                currentRoomSubmitted = (val === currentSessionId) || (val === true && currentSessionId === currentRoundId);
                 if (currentRoomSubmitted) {
-                    markDeviceSubmittedRound(currentRoundId);
+                    markDeviceSubmittedSession(currentSessionId);
                 }
                 updateSubmitButtonState();
             });
@@ -1610,7 +1622,7 @@
             });
 
             leaderPoolCarousel = new CylinderCarousel("carousel-leader-pool", (cardEl, cardKey) => {
-                if (currentRoomSubmitted || hasDeviceSubmittedRound(currentRoundId)) return;
+                if (currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId)) return;
                 let errBox = document.getElementById("leader-error");
                 errBox.innerText = "";
                 const banner = cardEl.querySelector(".tcg-type-banner");
@@ -1771,7 +1783,7 @@
             let errBox = document.getElementById("leader-error");
             errBox.innerText = "";
 
-            if (currentRoomSubmitted || hasDeviceSubmittedRound(currentRoundId) || selectedCards.length === 0) return;
+            if (currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId) || selectedCards.length === 0) return;
             if (currentRoundStatus !== "active") {
                 errBox.innerText = "Die Runde ist noch nicht gestartet oder bereits beendet.";
                 return;
@@ -1797,7 +1809,7 @@
 
         function confirmSubmitSolution() {
             closeSubmitConfirmModal();
-            if (currentRoomSubmitted || hasDeviceSubmittedRound(currentRoundId) || selectedCards.length === 0) return;
+            if (currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId) || selectedCards.length === 0) return;
             let errBox = document.getElementById("leader-error");
             if (currentRoundStatus !== "active") {
                 errBox.innerText = "Die Runde ist noch nicht gestartet oder bereits beendet.";
@@ -1805,7 +1817,7 @@
             }
 
             currentRoomSubmitted = true;
-            markDeviceSubmittedRound(currentRoundId);
+            markDeviceSubmittedSession(currentSessionId);
 
             const validSelection = selectedCards.filter(k => Object.prototype.hasOwnProperty.call(allCards, k)).slice(0, 5);
             const playedCardNames = validSelection.map(k => allCards[k].name);
@@ -1819,10 +1831,11 @@
                 submittedByName: myPlayerName,
                 playedCards: validSelection,
                 playedCardNames: playedCardNames,
+                sessionId: currentSessionId,
                 timestamp: Date.now()
             });
 
-            db.ref(`rooms/${currentRoom}/submittedRounds/${currentRoundId}`).set(true);
+            db.ref(`rooms/${currentRoom}/submittedRounds/${currentRoundId}`).set(currentSessionId);
             updateSubmitButtonState();
         }
 
