@@ -8,35 +8,96 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
-        :root { --primary: #2c3e50; --secondary: #18bc9c; --bg: #ecf0f1; --text: #333; }
+        :root { --primary: #2c3e50; --secondary: #18bc9c; --bg: #ecf0f1; --text: #222; }
         * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); padding: 20px 30px; margin: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 18px 28px;
+            margin: 0;
+            font-size: 18px;
+        }
         
         /* Login Overlay */
         #admin-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(44, 62, 80, 0.96); display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 15px; }
-        .login-box { background: white; padding: 30px; border-radius: 12px; width: 100%; max-width: 420px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-        .login-box input { width: 100%; padding: 12px; margin: 10px 0; font-size: 1em; border: 1px solid #ccc; border-radius: 6px; }
-        .login-box button { background: var(--secondary); color: white; border: none; padding: 12px 20px; font-size: 1.1em; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+        .login-box { background: white; padding: 34px; border-radius: 12px; width: 100%; max-width: 450px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .login-box input { width: 100%; padding: 14px; margin: 12px 0; font-size: 1.05em; border: 1px solid #ccc; border-radius: 6px; }
+        .login-box button { background: var(--secondary); color: white; border: none; padding: 14px 20px; font-size: 1.1em; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+
+        /* Fullscreen QR Modal */
+        #qr-fullscreen-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 24px;
+            text-align: center;
+            color: white;
+        }
+        .qr-modal-card {
+            background: white;
+            color: #1e293b;
+            padding: 28px 36px;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            max-width: 92vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #qr-fullscreen-target {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 14px 0;
+        }
+        .qr-modal-url {
+            font-size: 1.55em;
+            font-weight: bold;
+            background: #eef2f7;
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-top: 8px;
+            word-break: break-all;
+        }
+        .btn-close-qr {
+            margin-top: 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.15em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
 
         /* Steuerleiste */
         .admin-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1a252f; color: white; padding: 12px 20px; border-radius: 10px; margin-bottom: 20px; font-size: 0.95em; }
-        .admin-bar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .admin-bar select, .admin-bar button { padding: 9px 14px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 0.95em; }
+        .admin-bar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .admin-bar select, .admin-bar button { padding: 10px 15px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 0.95em; }
         .btn-activate { background: var(--secondary); color: white; }
         .btn-toggle-lb { background: #f39c12; color: white; }
-        .status-pill { padding: 5px 12px; border-radius: 20px; font-size: 0.85em; font-weight: bold; background: #34495e; color: #ecf0f1; }
+        .btn-clear-lb { background: #c0392b; color: white; }
+        .status-pill { padding: 6px 14px; border-radius: 20px; font-size: 0.9em; font-weight: bold; background: #34495e; color: #ecf0f1; }
         .status-pill.active { background: #27ae60; color: white; }
         .status-pill.ended { background: #e74c3c; color: white; }
 
         /* Vollflächiger 3-Spalten-Header */
         .header {
             display: grid;
-            grid-template-columns: minmax(240px, 1fr) 2fr minmax(240px, 1fr);
+            grid-template-columns: minmax(250px, 1fr) 2fr minmax(250px, 1fr);
             align-items: stretch;
-            gap: 25px;
-            margin-bottom: 25px;
+            gap: 24px;
+            margin-bottom: 24px;
             background: white;
-            padding: 22px 30px;
+            padding: 22px 28px;
             border-radius: 12px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.06);
         }
@@ -51,11 +112,11 @@
             justify-content: center;
             align-items: center;
         }
-        .timer-label { font-size: 0.8em; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: bold; margin-bottom: 4px; }
-        .timer-display { font-size: 3em; font-weight: bold; color: var(--primary); font-family: monospace; line-height: 1.1; margin-bottom: 10px; }
+        .timer-label { font-size: 0.9em; text-transform: uppercase; letter-spacing: 1px; color: #475569; font-weight: bold; margin-bottom: 4px; }
+        .timer-display { font-size: 3.6em; font-weight: bold; color: var(--primary); font-family: monospace; line-height: 1.05; margin-bottom: 10px; }
         .timer-controls { display: flex; gap: 8px; justify-content: center; width: 100%; }
-        .timer-controls button { background: var(--primary); color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.95em; }
-        .btn-start { background: var(--secondary) !important; flex-grow: 1; max-width: 160px; }
+        .timer-controls button { background: var(--primary); color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.95em; }
+        .btn-start { background: var(--secondary) !important; flex-grow: 1; max-width: 190px; }
         .btn-start:disabled { background: #95a5a6 !important; cursor: not-allowed; }
 
         .header-text {
@@ -67,9 +128,9 @@
             border-left: 2px solid #f1f2f6;
             border-right: 2px solid #f1f2f6;
         }
-        .header-text h1 { margin: 0 0 10px 0; font-size: 2.4em; color: var(--primary); letter-spacing: 0.5px; }
-        .header-text p { margin: 0; font-size: 1.15em; line-height: 1.5; color: #475569; }
-        .url-highlight { display: inline-block; margin: 6px 0; padding: 6px 14px; background: #eef2f7; color: var(--primary); border-radius: 6px; font-weight: bold; font-size: 1.05em; word-break: break-all; }
+        .header-text h1 { margin: 0 0 10px 0; font-size: 2.7em; color: var(--primary); letter-spacing: 0.5px; }
+        .header-text p { margin: 0; font-size: 1.25em; line-height: 1.45; color: #334155; }
+        .url-highlight { display: inline-block; margin: 8px 0 0 0; padding: 8px 16px; background: #eef2f7; color: var(--primary); border-radius: 8px; font-weight: bold; font-size: 1.15em; word-break: break-all; border: 1px solid #cbd5e1; }
 
         .qr-wrapper {
             display: flex;
@@ -77,35 +138,73 @@
             align-items: center;
             justify-content: center;
             background: #f8f9fa;
-            border: 2px solid #e2e8f0;
+            border: 2px solid #cbd5e1;
             border-radius: 10px;
             padding: 12px;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .qr-wrapper:hover {
+            border-color: var(--primary);
+            transform: scale(1.02);
         }
         #main-qrcode { background: white; padding: 8px; border-radius: 8px; }
-        .qr-caption { font-size: 0.8em; font-weight: bold; color: #64748b; margin-top: 6px; }
+        .qr-zoom-btn {
+            margin-top: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+        }
 
         /* Haupt-Layout */
-        .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; }
         
-        .problem-box { background: var(--primary); color: white; padding: 30px; border-radius: 12px; font-size: 1.35em; text-align: center; height: fit-content; }
-        .reward-box { background: var(--secondary); color: white; padding: 30px; border-radius: 12px; font-size: 1.35em; text-align: center; height: fit-content; display: none; }
+        .problem-box { background: var(--primary); color: white; padding: 32px; border-radius: 12px; font-size: 1.45em; text-align: center; height: fit-content; line-height: 1.45; }
+        .problem-box h2 { margin-top: 0; font-size: 1.45em; line-height: 1.25; }
+        .targets-highlight {
+            background: rgba(255, 255, 255, 0.13);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin: 18px 0;
+        }
+        .targets-label { font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.8px; color: #cbd5e1; margin-bottom: 6px; font-weight: bold; }
+        #prob-targets { font-size: 1.15em; font-weight: bold; color: #ffffff; display: block; }
+        .rules-hint { font-size: 0.85em; color: #e2e8f0; margin-top: 16px; line-height: 1.45; }
+
+        .reward-box { background: var(--secondary); color: white; padding: 32px; border-radius: 12px; font-size: 1.45em; text-align: center; height: fit-content; display: none; }
+        .reward-qr-clickable {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 18px auto;
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
         
-        .leaderboard { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
-        .leaderboard-item { border-bottom: 1px solid #eee; cursor: pointer; transition: background 0.2s; }
-        .leaderboard-item:hover { background-color: #f1f2f6; }
-        .leaderboard-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 15px; font-size: 1.15em; }
-        .rank-1 { background-color: #f1c40f !important; font-weight: bold; color: black; border-radius: 6px; }
+        .leaderboard { background: white; padding: 26px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+        .leaderboard h2 { font-size: 1.6em; margin-top: 0; margin-bottom: 16px; }
+        .leaderboard-item { border-bottom: 1px solid #e2e8f0; cursor: pointer; transition: background 0.2s; }
+        .leaderboard-item:hover { background-color: #f1f5f9; }
+        .leaderboard-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; font-size: 1.3em; }
+        .rank-1 { background-color: #f1c40f !important; font-weight: bold; color: black; border-radius: 8px; }
         
-        .leaderboard-details { padding: 15px; background-color: #f8f9fa; font-size: 0.9em; color: #555; border-top: 1px dashed #ccc; }
-        .played-card { display: inline-block; background: #e0e6ed; color: #2c3e50; padding: 5px 10px; margin: 4px; border-radius: 5px; font-weight: bold; }
+        .leaderboard-details { padding: 16px; background-color: #f8fafc; font-size: 1em; color: #334155; border-top: 1px dashed #cbd5e1; line-height: 1.45; }
+        .played-card { display: inline-block; background: #e2e8f0; color: #1e293b; padding: 6px 12px; margin: 4px; border-radius: 6px; font-weight: bold; font-size: 0.95em; }
         
-        .btn-end { background-color: #e74c3c; color: white; border: none; padding: 15px 20px; font-size: 0.75em; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 20px; width: 100%; }
+        .btn-end { background-color: #e74c3c; color: white; border: none; padding: 16px 22px; font-size: 0.85em; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 22px; width: 100%; }
         .btn-end:hover { background-color: #c0392b; }
         .error-msg { color: #e74c3c; font-weight: bold; margin-top: 10px; }
 
-        /* Responsive Design für kleinere Bildschirme & Smartphones */
-        @media (max-width: 1024px) {
-            body { padding: 15px; }
+        @media (max-width: 1100px) {
+            body { padding: 15px; font-size: 16px; }
             .header { grid-template-columns: 1fr; gap: 15px; padding: 18px; }
             .header-text { border-left: none; border-right: none; border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 15px 0; }
             .layout { grid-template-columns: 1fr; gap: 20px; }
@@ -114,9 +213,9 @@
             .admin-bar { flex-direction: column; align-items: stretch; text-align: center; }
             .admin-bar-group { justify-content: center; }
             .admin-bar select, .admin-bar button { width: 100%; }
-            .header-text h1 { font-size: 1.8em; }
-            .problem-box, .reward-box { font-size: 1.1em; padding: 20px; }
-            .leaderboard-row { font-size: 1em; padding: 12px 8px; }
+            .header-text h1 { font-size: 2em; }
+            .problem-box, .reward-box { font-size: 1.2em; padding: 20px; }
+            .leaderboard-row { font-size: 1.1em; padding: 12px 8px; }
         }
     </style>
 </head>
@@ -126,10 +225,20 @@
     <div id="admin-overlay">
         <div class="login-box">
             <h2>Beamer-Freischaltung</h2>
-            <p style="font-size: 0.9em; color: #666;">Bitte das Passwort eingeben, um die geheimen Kartenwerte aus Firebase zu laden.</p>
+            <p style="font-size: 0.95em; color: #666;">Bitte das Passwort eingeben, um die geheimen Kartenwerte aus Firebase zu laden.</p>
             <input type="password" id="admin-pass" maxlength="64" autocomplete="off" placeholder="Passwort">
             <button onclick="loginAdmin()">Entsperren</button>
             <div id="login-error" class="error-msg"></div>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN QR MODAL -->
+    <div id="qr-fullscreen-modal" onclick="closeQrModal()">
+        <div class="qr-modal-card" onclick="event.stopPropagation()">
+            <h2 id="qr-modal-title" style="margin: 0 0 6px 0; font-size: 1.8em;">Informatics TCG beitreten</h2>
+            <div id="qr-fullscreen-target"></div>
+            <div id="qr-modal-subtitle" class="qr-modal-url">floxe.github.io/Informatik-TCG/student.html</div>
+            <button class="btn-close-qr" onclick="closeQrModal()">Schließen (ESC)</button>
         </div>
     </div>
 
@@ -143,6 +252,7 @@
         </div>
         <div class="admin-bar-group">
             <button class="btn-toggle-lb" id="toggle-lb-btn" onclick="toggleLeaderboardMode()">Zeige: Semester-Leaderboard</button>
+            <button class="btn-clear-lb" onclick="clearCurrentRoundLeaderboard()">Runden-Leaderboard leeren</button>
         </div>
     </div>
 
@@ -161,12 +271,12 @@
         <div class="header-text">
             <h1>Informatics TCG</h1>
             <p>Scanne den QR-Code oder öffne:<br>
-            <span class="url-highlight">floxe.github.io/Informatik-TCG/student.html</span><br>
+            <span class="url-highlight">floxe.github.io/Informatik-TCG/student.html</span></p>
         </div>
         
-        <div class="qr-wrapper">
+        <div class="qr-wrapper" onclick="openQrModal('join')" title="Klicken für Vollbild-QR-Code">
             <div id="main-qrcode"></div>
-            <div class="qr-caption">Zur Spielansicht</div>
+            <button type="button" class="qr-zoom-btn">QR-Code Vollbild</button>
         </div>
     </div>
 
@@ -175,24 +285,33 @@
             <div class="problem-box" id="problem-view">
                 <h2 id="prob-title">Bitte Runde auswählen...</h2>
                 <p id="prob-desc"></p>
-                <hr>
-                <p style="font-size: 0.85em; color: #bdc3c7;">Benötigte Expertise:<br>
-                <span id="prob-targets"></span></p>
-                <p style="font-size: 0.75em; margin-top: 20px;">Jedes Team (max. 5 Personen) darf bis zu <b>5 Karten</b> kombinieren. Zu viel oder zu wenig gibt Fehlerpunkte!</p>
                 
-                <button class="btn-end" onclick="endRound()">RUNDE BEENDEN & BELOHNUNG ZEIGEN</button>
+                <div class="targets-highlight">
+                    <div class="targets-label">Benötigte Expertise (Zielwerte)</div>
+                    <span id="prob-targets"></span>
+                </div>
+
+                <div class="rules-hint">
+                    Jede Karte hat <b>1–5 Punkte</b> pro Kategorie.<br>
+                    Wählt als Team (max. 5 Personen) bis zu <b>5 Karten</b> aus (0–25 Punkte möglich). Zu viel oder zu wenig ergibt Fehlerpunkte!
+                </div>
+                
+                <button class="btn-end" onclick="endRound()">RUNDE BEENDEN &amp; BELOHNUNG ZEIGEN</button>
             </div>
 
             <div class="reward-box" id="reward-view">
                 <h2>Runde beendet!</h2>
-                <p>Nur Teams, die in dieser Runde eine Lösung eingereicht haben, können scannen:</p>
-                <div id="reward-qrcode" style="display: flex; justify-content: center; margin: 20px 0; background: white; padding: 15px; border-radius: 10px; width: fit-content; margin-left: auto; margin-right: auto;"></div>
-                <h3 id="reward-name">Belohnung</h3>
+                <p>Nur Teams, die in dieser Runde eine Lösung eingereicht haben, können diesen Code scannen:</p>
+                <div class="reward-qr-clickable" onclick="openQrModal('reward')" title="Klicken für Vollbild-QR-Code">
+                    <div id="reward-qrcode"></div>
+                    <button type="button" class="qr-zoom-btn" style="margin-top: 10px;">Belohnungs-QR Vollbild</button>
+                </div>
+                <h3 id="reward-name" style="margin-bottom: 0;">Belohnung</h3>
             </div>
         </div>
 
         <div class="leaderboard" id="leaderboard">
-            <h2 style="text-align: center; margin-top: 0;" id="lb-title">Live Runden-Leaderboard</h2>
+            <h2 style="text-align: center;" id="lb-title">Live Runden-Leaderboard</h2>
             <div id="lb-content">
                 <p style="text-align: center; color: #7f8c8d;">Warte auf Einreichungen...</p>
             </div>
@@ -214,6 +333,9 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
+        const STUDENT_URL = "https://floxe.github.io/Informatik-TCG/student.html";
+        let currentRewardUrl = "";
+
         function escapeHtml(str) {
             if (typeof str !== "string") return "";
             return str
@@ -228,6 +350,36 @@
             const clean = this.value.replace(/[.$#[\]/]/g, "").slice(0, 64);
             if (this.value !== clean) this.value = clean;
         });
+
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "Escape") closeQrModal();
+        });
+
+        function openQrModal(mode) {
+            const modal = document.getElementById("qr-fullscreen-modal");
+            const target = document.getElementById("qr-fullscreen-target");
+            const title = document.getElementById("qr-modal-title");
+            const sub = document.getElementById("qr-modal-subtitle");
+
+            target.innerHTML = "";
+            const qrSize = Math.min(440, Math.floor(Math.min(window.innerWidth, window.innerHeight) * 0.58));
+
+            if (mode === "reward" && currentRewardUrl) {
+                title.textContent = document.getElementById("reward-name").textContent || "Belohnungskarte scannen";
+                sub.textContent = "Jetzt mit dem Smartphone scannen, um die Karte freizuschalten!";
+                new QRCode(target, { text: currentRewardUrl, width: qrSize, height: qrSize });
+            } else {
+                title.textContent = "Informatics TCG — Spielansicht";
+                sub.textContent = "floxe.github.io/Informatik-TCG/student.html";
+                new QRCode(target, { text: STUDENT_URL, width: qrSize, height: qrSize });
+            }
+
+            modal.style.display = "flex";
+        }
+
+        function closeQrModal() {
+            document.getElementById("qr-fullscreen-modal").style.display = "none";
+        }
 
         const attributes = ["Theorie", "Software", "Hardware", "Design", "Vision"];
         const cardNames = {
@@ -284,7 +436,7 @@
 
         let secretCardStats = {};
         let roundsData = {};
-        let currentRoundId = "round1";
+        let currentRoundId = "round01";
         let adminPass = "";
         let isAdminUnlocked = false;
         let roundState = "waiting"; // "waiting" | "active" | "ended"
@@ -316,7 +468,6 @@
             if (!isAdminUnlocked || timerInterval || roundState !== "waiting" || timerSeconds <= 0) return;
             roundState = "active";
 
-            // Verstecke -1m und +1m Buttons sobald der Timer läuft
             document.getElementById("minus-timer-btn").style.display = "none";
             document.getElementById("plus-timer-btn").style.display = "none";
 
@@ -328,7 +479,6 @@
             badge.innerText = "Runde aktiv (Tausch gesperrt)";
             badge.className = "status-pill active";
 
-            // Schalte die Runde im Backend offiziell auf "active"
             db.ref('gameState').update({
                 status: "active",
                 startedAt: Date.now()
@@ -344,9 +494,9 @@
         window.onload = () => {
             updateTimerDisplay();
             new QRCode(document.getElementById("main-qrcode"), {
-                text: "https://floxe.github.io/Informatik-TCG/student.html",
-                width: 130,
-                height: 130
+                text: STUDENT_URL,
+                width: 145,
+                height: 145
             });
         };
 
@@ -391,7 +541,6 @@
             activateSelectedRound();
         }
 
-        // Bereitet die gewählte Runde vor (Status "waiting": Tauschen offen, Timer bereit)
         function activateSelectedRound() {
             if (!isAdminUnlocked) return;
             currentRoundId = document.getElementById("round-select").value;
@@ -403,7 +552,6 @@
             timerSeconds = 15 * 60;
             updateTimerDisplay();
 
-            // Zeige -1m und +1m Buttons wieder an und aktiviere den Start-Button
             document.getElementById("minus-timer-btn").style.display = "inline-block";
             document.getElementById("plus-timer-btn").style.display = "inline-block";
             const startBtn = document.getElementById("start-timer-btn");
@@ -416,12 +564,13 @@
 
             document.getElementById("problem-view").style.display = "block";
             document.getElementById("reward-view").style.display = "none";
+            currentRewardUrl = "";
 
             document.getElementById("prob-title").textContent = r.title;
             document.getElementById("prob-desc").textContent = r.desc;
             let t = r.targetStats;
             document.getElementById("prob-targets").textContent = 
-                `${t.Theorie} Theorie | ${t.Software} Software | ${t.Hardware} Hardware | ${t.Design} Design | ${t.Vision} Vision`;
+                `${t.Theorie} Theorie  |  ${t.Software} Software  |  ${t.Hardware} Hardware  |  ${t.Design} Design  |  ${t.Vision} Vision`;
 
             db.ref('gameState').set({
                 roundId: currentRoundId,
@@ -432,6 +581,18 @@
             });
 
             listenToRoundSubmissions(currentRoundId);
+        }
+
+        // Löscht nur das Leaderboard der aktuellen Runde; semesterScores bleibt unangetastet!
+        function clearCurrentRoundLeaderboard() {
+            if (!isAdminUnlocked || !currentRoundId) return;
+            const rTitle = (roundsData[currentRoundId] && roundsData[currentRoundId].title) || currentRoundId;
+            const ok = window.confirm(
+                `Möchtest du alle aktuellen Einreichungen für "${rTitle}" wirklich löschen?\n\nHinweis: Das Globale Semester-Leaderboard (semesterScores) bleibt dabei vollständig gespeichert!`
+            );
+            if (!ok) return;
+
+            db.ref('leaderboard/' + currentRoundId).remove();
         }
 
         function listenToRoundSubmissions(roundId) {
@@ -465,6 +626,7 @@
                     submissions.push({
                         teamPin: String(teamPin).slice(0, 4),
                         teamName: String(data.teamName || ("Team " + teamPin)).slice(0, 25),
+                        members: Array.isArray(data.members) ? data.members : [],
                         error: totalError,
                         playedCards: cardsList
                     });
@@ -482,7 +644,6 @@
                 timerInterval = null;
             }
 
-            // Deaktiviere Start-Button dauerhaft und blende -1m/+1m aus
             document.getElementById("minus-timer-btn").style.display = "none";
             document.getElementById("plus-timer-btn").style.display = "none";
             const startBtn = document.getElementById("start-timer-btn");
@@ -512,6 +673,7 @@
                     if (existing.lastRoundAdded !== currentRoundId) {
                         db.ref('semesterScores/' + sub.teamPin).set({
                             teamName: sub.teamName,
+                            members: sub.members.length > 0 ? sub.members : (existing.members || []),
                             totalPoints: (Number(existing.totalPoints) || 0) + pointsEarned,
                             roundsPlayed: (Number(existing.roundsPlayed) || 0) + 1,
                             lastRoundAdded: currentRoundId
@@ -522,9 +684,9 @@
 
             document.getElementById("reward-name").textContent = "Belohnung: " + r.rewardName;
             document.getElementById("reward-qrcode").innerHTML = ""; 
-            let rewardUrl = `https://floxe.github.io/Informatik-TCG/student.html?newcard=${encodeURIComponent(r.rewardCard)}&round=${encodeURIComponent(currentRoundId)}&token=${encodeURIComponent(token)}`;
+            currentRewardUrl = `${STUDENT_URL}?newcard=${encodeURIComponent(r.rewardCard)}&round=${encodeURIComponent(currentRoundId)}&token=${encodeURIComponent(token)}`;
             new QRCode(document.getElementById("reward-qrcode"), {
-                text: rewardUrl,
+                text: currentRewardUrl,
                 width: 240,
                 height: 240
             });
@@ -535,7 +697,6 @@
             showSemesterLb = !showSemesterLb;
             let btn = document.getElementById("toggle-lb-btn");
             let title = document.getElementById("lb-title");
-            let sub = document.getElementById("lb-subtitle");
 
             if (showSemesterLb) {
                 btn.innerText = "Zeige: Runden-Leaderboard";
@@ -594,6 +755,11 @@
 
                 let safeTeamName = escapeHtml(sub.teamName);
                 let safeError = Number(sub.error) || 0;
+                let membersHtml = "";
+                if (sub.members && sub.members.length > 0) {
+                    const safeMembers = sub.members.map(m => escapeHtml(String(m))).join(", ");
+                    membersHtml = `<div style="margin-bottom: 8px;"><strong>Team:</strong> ${safeMembers}</div>`;
+                }
 
                 html += `<div class="leaderboard-item" onclick="toggleDetails(${index})">
                             <div class="leaderboard-row ${rankClass}">
@@ -601,8 +767,9 @@
                                 <span>${safeError} Fehlerpunkte ▾</span>
                             </div>
                             <div class="leaderboard-details" id="details-${index}" style="display: none;">
+                                ${membersHtml}
                                 <div><strong>Gespielte Karten:</strong></div>
-                                <div style="margin-top: 10px;">${cardsHtml}</div>
+                                <div style="margin-top: 8px;">${cardsHtml}</div>
                             </div>
                          </div>`;
             });
