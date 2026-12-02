@@ -25,6 +25,87 @@
         .login-box input { width: 100%; padding: 14px; margin: 12px 0; font-size: 1.05em; border: 1px solid #ccc; border-radius: 6px; }
         .login-box button { background: var(--secondary); color: white; border: none; padding: 14px 20px; font-size: 1.1em; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
 
+        /* Eigenes Bestätigungs-Modal */
+        .beamer-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2500;
+            padding: 20px;
+        }
+        .beamer-modal-card {
+            background: white;
+            color: #1e293b;
+            padding: 28px 32px;
+            border-radius: 14px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+            text-align: left;
+        }
+        .beamer-modal-card h2 {
+            margin: 0 0 12px 0;
+            color: var(--primary);
+            font-size: 1.45em;
+        }
+        .beamer-modal-card p {
+            margin: 0 0 12px 0;
+            font-size: 1.02em;
+            line-height: 1.45;
+            color: #334155;
+        }
+        .beamer-modal-hint {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.92em;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+        .beamer-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        .beamer-modal-actions button {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-modal-cancel {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-modal-confirm {
+            background: #e74c3c;
+            color: white;
+        }
+
+        /* Toast-Banner für Feedback */
+        #beamer-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1em;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            z-index: 2600;
+            display: none;
+        }
+
         /* Fullscreen QR Modal */
         #qr-fullscreen-modal {
             position: fixed;
@@ -225,12 +306,30 @@
     <div id="admin-overlay">
         <div class="login-box">
             <h2>Beamer-Freischaltung</h2>
-            <p style="font-size: 0.95em; color: #666;">Bitte das Passwort eingeben, um die geheimen Kartenwerte aus Firebase zu laden.</p>
+            <p style="font-size: 0.95em; color: #666;">Passwort eingeben</p>
             <input type="password" id="admin-pass" maxlength="64" autocomplete="off" placeholder="Passwort">
             <button onclick="loginAdmin()">Entsperren</button>
             <div id="login-error" class="error-msg"></div>
         </div>
     </div>
+
+    <!-- EIGENES BESTÄTIGUNGS-POPUP -->
+    <div id="beamer-confirm-modal" class="beamer-modal-backdrop" onclick="closeConfirmModal()">
+        <div class="beamer-modal-card" onclick="event.stopPropagation()">
+            <h2 id="beamer-modal-title">Aktion bestätigen</h2>
+            <p id="beamer-modal-text"></p>
+            <div id="beamer-modal-hint" class="beamer-modal-hint">
+                Das Globale Semester-Leaderboard (semesterScores) bleibt dabei vollständig gespeichert.
+            </div>
+            <div class="beamer-modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="closeConfirmModal()">Abbrechen</button>
+                <button type="button" class="btn-modal-confirm" id="beamer-modal-confirm-btn">Bestätigen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEEDBACK TOAST -->
+    <div id="beamer-toast"></div>
 
     <!-- FULLSCREEN QR MODAL -->
     <div id="qr-fullscreen-modal" onclick="closeQrModal()">
@@ -247,12 +346,12 @@
         <div class="admin-bar-group">
             <span><b>Runde:</b></span>
             <select id="round-select"></select>
-            <button class="btn-activate" onclick="activateSelectedRound()">vorbereiten / zurücksetzen</button>
+            <button class="btn-activate" onclick="requestActivateSelectedRound()">vorbereiten / zurücksetzen</button>
             <span id="round-status-badge" class="status-pill">Vorbereitung (Tausch offen)</span>
         </div>
         <div class="admin-bar-group">
             <button class="btn-toggle-lb" id="toggle-lb-btn" onclick="toggleLeaderboardMode()">Zeige: Semester-Leaderboard</button>
-            <button class="btn-clear-lb" onclick="clearCurrentRoundLeaderboard()">Runden-Leaderboard leeren</button>
+            <button class="btn-clear-lb" onclick="requestClearRoundLeaderboard()">Runden-Leaderboard leeren</button>
         </div>
     </div>
 
@@ -335,6 +434,7 @@
 
         const STUDENT_URL = "https://floxe.github.io/Informatik-TCG/student.html";
         let currentRewardUrl = "";
+        let toastTimeout = null;
 
         function escapeHtml(str) {
             if (typeof str !== "string") return "";
@@ -346,13 +446,43 @@
                 .replace(/'/g, "&#039;");
         }
 
+        function showToast(msg) {
+            const toast = document.getElementById("beamer-toast");
+            toast.textContent = msg;
+            toast.style.display = "block";
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.style.display = "none";
+            }, 3500);
+        }
+
+        // --- Eigenes Pop-up Modal ---
+        function openConfirmModal(title, text, confirmLabel, onConfirm) {
+            document.getElementById("beamer-modal-title").textContent = title;
+            document.getElementById("beamer-modal-text").textContent = text;
+            const confirmBtn = document.getElementById("beamer-modal-confirm-btn");
+            confirmBtn.textContent = confirmLabel;
+            confirmBtn.onclick = () => {
+                closeConfirmModal();
+                onConfirm();
+            };
+            document.getElementById("beamer-confirm-modal").style.display = "flex";
+        }
+
+        function closeConfirmModal() {
+            document.getElementById("beamer-confirm-modal").style.display = "none";
+        }
+
         document.getElementById("admin-pass").addEventListener("input", function() {
             const clean = this.value.replace(/[.$#[\]/]/g, "").slice(0, 64);
             if (this.value !== clean) this.value = clean;
         });
 
         document.addEventListener("keydown", function(e) {
-            if (e.key === "Escape") closeQrModal();
+            if (e.key === "Escape") {
+                closeQrModal();
+                closeConfirmModal();
+            }
         });
 
         function openQrModal(mode) {
@@ -437,6 +567,7 @@
         let secretCardStats = {};
         let roundsData = {};
         let currentRoundId = "round01";
+        let currentSessionId = "";
         let adminPass = "";
         let isAdminUnlocked = false;
         let roundState = "waiting"; // "waiting" | "active" | "ended"
@@ -538,10 +669,28 @@
                 if (showSemesterLb) renderLeaderboard();
             });
 
-            activateSelectedRound();
+            activateSelectedRound(false);
         }
 
-        function activateSelectedRound() {
+        function requestActivateSelectedRound() {
+            if (!isAdminUnlocked) return;
+            const selectedRound = document.getElementById("round-select").value;
+            const rTitle = (roundsData[selectedRound] && roundsData[selectedRound].title) || selectedRound;
+
+            // Wenn die aktuelle Runde schon läuft, beendet wurde oder Einreichungen hat -> eigenes Pop-up zeigen
+            if (roundState !== "waiting" || submissions.length > 0) {
+                openConfirmModal(
+                    "Runde vorbereiten / zurücksetzen?",
+                    `Möchtest du „${rTitle}“ in den Vorbereitungsmodus setzen? Der Timer wird auf 15:00 zurückgesetzt und alle Geräte können wieder neu einreichen.`,
+                    "Ja, zurücksetzen",
+                    () => activateSelectedRound(true)
+                );
+            } else {
+                activateSelectedRound(false);
+            }
+        }
+
+        function activateSelectedRound(showFeedback) {
             if (!isAdminUnlocked) return;
             currentRoundId = document.getElementById("round-select").value;
             let r = roundsData[currentRoundId];
@@ -551,6 +700,9 @@
             roundState = "waiting";
             timerSeconds = 15 * 60;
             updateTimerDisplay();
+
+            // Neue Session-ID erzeugen -> entsperrt alle Geräte sofort für eine neue Einreichung
+            currentSessionId = currentRoundId + "_" + Date.now();
 
             document.getElementById("minus-timer-btn").style.display = "inline-block";
             document.getElementById("plus-timer-btn").style.display = "inline-block";
@@ -574,6 +726,7 @@
 
             db.ref('gameState').set({
                 roundId: currentRoundId,
+                sessionId: currentSessionId,
                 roundTitle: r.title,
                 status: "waiting",
                 rewardToken: null,
@@ -581,18 +734,46 @@
             });
 
             listenToRoundSubmissions(currentRoundId);
+            if (showFeedback) {
+                showToast("Runde zurückgesetzt – alle Geräte können wieder einreichen.");
+            }
         }
 
-        // Löscht nur das Leaderboard der aktuellen Runde; semesterScores bleibt unangetastet!
-        function clearCurrentRoundLeaderboard() {
+        function requestClearRoundLeaderboard() {
             if (!isAdminUnlocked || !currentRoundId) return;
             const rTitle = (roundsData[currentRoundId] && roundsData[currentRoundId].title) || currentRoundId;
-            const ok = window.confirm(
-                `Möchtest du alle aktuellen Einreichungen für "${rTitle}" wirklich löschen?\n\nHinweis: Das Globale Semester-Leaderboard (semesterScores) bleibt dabei vollständig gespeichert!`
-            );
-            if (!ok) return;
 
-            db.ref('leaderboard/' + currentRoundId).remove();
+            openConfirmModal(
+                "Runden-Leaderboard leeren?",
+                `Alle eingereichten Lösungen für „${rTitle}“ werden entfernt und alle Geräte können wieder neu einreichen.`,
+                "Ja, Leaderboard leeren",
+                () => executeClearRoundLeaderboard()
+            );
+        }
+
+        // Löscht jedes $roomPin einzeln (funktioniert mit deinen Firebase Rules) & erneuert sessionId
+        function executeClearRoundLeaderboard() {
+            if (!isAdminUnlocked || !currentRoundId) return;
+            const roundToClear = currentRoundId;
+
+            db.ref('leaderboard/' + roundToClear).once('value').then(snap => {
+                const promises = [];
+                if (snap.exists()) {
+                    snap.forEach(child => {
+                        promises.push(db.ref(`leaderboard/${roundToClear}/${child.key}`).remove());
+                    });
+                }
+                return Promise.all(promises);
+            }).then(() => {
+                currentSessionId = roundToClear + "_" + Date.now();
+                return db.ref('gameState').update({ sessionId: currentSessionId });
+            }).then(() => {
+                submissions = [];
+                if (!showSemesterLb) renderLeaderboard();
+                showToast("Runden-Leaderboard geleert & Geräte entsperrt.");
+            }).catch(err => {
+                showToast("Fehler beim Leeren: " + (err && err.message ? err.message : "Zugriff verweigert"));
+            });
         }
 
         function listenToRoundSubmissions(roundId) {
@@ -608,6 +789,7 @@
 
                 for (let teamPin in allSubs) {
                     let data = allSubs[teamPin];
+                    if (!data) continue;
                     let teamStats = { Theorie: 0, Software: 0, Hardware: 0, Design: 0, Vision: 0 };
                     
                     let cardsList = Array.isArray(data.playedCards) ? data.playedCards.slice(0, 5) : [];
@@ -669,14 +851,19 @@
             submissions.forEach(sub => {
                 let pointsEarned = Math.max(10, 100 - sub.error);
                 db.ref('semesterScores/' + sub.teamPin).once('value').then(snap => {
-                    let existing = snap.val() || { teamName: sub.teamName, totalPoints: 0, roundsPlayed: 0, lastRoundAdded: "" };
-                    if (existing.lastRoundAdded !== currentRoundId) {
+                    let existing = snap.val() || { teamName: sub.teamName, totalPoints: 0, roundsPlayed: 0, lastRoundAdded: "", lastSessionAdded: "" };
+                    const alreadyCountedThisSession = existing.lastSessionAdded
+                        ? (existing.lastSessionAdded === currentSessionId)
+                        : (existing.lastRoundAdded === currentRoundId);
+
+                    if (!alreadyCountedThisSession) {
                         db.ref('semesterScores/' + sub.teamPin).set({
                             teamName: sub.teamName,
                             members: sub.members.length > 0 ? sub.members : (existing.members || []),
                             totalPoints: (Number(existing.totalPoints) || 0) + pointsEarned,
                             roundsPlayed: (Number(existing.roundsPlayed) || 0) + 1,
-                            lastRoundAdded: currentRoundId
+                            lastRoundAdded: currentRoundId,
+                            lastSessionAdded: currentSessionId
                         });
                     }
                 });
