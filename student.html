@@ -427,7 +427,7 @@
             </div>
             <div class="tut-step">
                 <strong>3. Meilenstein gemeinsam lösen</strong>
-                Schaut auf die Zielwerte am Beamer, recherchiert zusammen und wählt <b>bis zu 5 Karten</b> aus, deren Summe möglichst nah am Ziel liegt. Nach Rundenende schaltet ihr eine neue Karte frei!
+                Schaut auf die Zielwerte am Beamer, recherchiert zusammen und wählt <b>bis zu 5 Karten</b> aus, deren Summe möglichst nah am Ziel liegt. Nach Rundenende wird eine neue Karte freigeschalten!
             </div>
             <div style="margin-top: 12px;">
                 <label for="tut-name-input" style="font-size: 0.85em; font-weight: bold; color: #475569; display: block; margin-bottom: 4px;">Dein Vorname / Rufname im Team:</label>
@@ -442,11 +442,11 @@
         <div class="modal-card">
             <h2>Lösung verbindlich einreichen?</h2>
             <p style="font-size: 0.92em; color: #334155; margin: 0;">
-                Ihr habt <b id="confirm-card-count">0 / 5</b> Karten gewählt:
+                Es sind <b id="confirm-card-count">0 / 5</b> Karten gewählt:
             </p>
             <div id="confirm-card-list" class="confirm-list"></div>
             <p style="font-size: 0.86em; color: #b91c1c; font-weight: bold; margin: 8px 0 0 0;">
-                Danach könnt ihr eure Auswahl in dieser Runde nicht mehr ändern.
+                Die Auswahl kann danach nicht mehr geändert werden.
             </p>
             <div class="modal-btn-row">
                 <button type="button" class="btn btn-outline" onclick="closeSubmitConfirmModal()">Abbrechen</button>
@@ -562,7 +562,7 @@
             
             <div id="leader-error" class="error-toast"></div>
             <button class="btn" id="submit-btn" onclick="openSubmitConfirmModal()">Lösung senden</button>
-            <div id="success-message" class="success-msg">Eure Lösung wurde eingereicht!</div>
+            <div id="success-message" class="success-msg">Lösung wurde eingereicht</div>
             <button class="btn btn-outline" onclick="leaveCurrentTeam()">Team verlassen / Zurück zum Start</button>
         </div>
 
