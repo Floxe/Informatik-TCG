@@ -319,7 +319,7 @@
             <h2 id="beamer-modal-title">Aktion bestätigen</h2>
             <p id="beamer-modal-text"></p>
             <div id="beamer-modal-hint" class="beamer-modal-hint">
-                Das Globale Semester-Leaderboard (semesterScores) bleibt dabei vollständig gespeichert.
+                Das Globale Semester-Leaderboard bleibt gespeichert.
             </div>
             <div class="beamer-modal-actions">
                 <button type="button" class="btn-modal-cancel" onclick="closeConfirmModal()">Abbrechen</button>
@@ -337,7 +337,7 @@
             <h2 id="qr-modal-title" style="margin: 0 0 6px 0; font-size: 1.8em;">Informatics TCG beitreten</h2>
             <div id="qr-fullscreen-target"></div>
             <div id="qr-modal-subtitle" class="qr-modal-url">floxe.github.io/Informatik-TCG/student.html</div>
-            <button class="btn-close-qr" onclick="closeQrModal()">Schließen (ESC)</button>
+            <button class="btn-close-qr" onclick="closeQrModal()">Schließen</button>
         </div>
     </div>
 
@@ -496,7 +496,7 @@
 
             if (mode === "reward" && currentRewardUrl) {
                 title.textContent = document.getElementById("reward-name").textContent || "Belohnungskarte scannen";
-                sub.textContent = "Jetzt mit dem Smartphone scannen, um die Karte freizuschalten!";
+                sub.textContent = "Scannen, um Karte freizuschalten";
                 new QRCode(target, { text: currentRewardUrl, width: qrSize, height: qrSize });
             } else {
                 title.textContent = "Informatics TCG — Spielansicht";
@@ -681,8 +681,8 @@
             if (roundState !== "waiting" || submissions.length > 0) {
                 openConfirmModal(
                     "Runde vorbereiten / zurücksetzen?",
-                    `Möchtest du „${rTitle}“ in den Vorbereitungsmodus setzen? Der Timer wird auf 15:00 zurückgesetzt und alle Geräte können wieder neu einreichen.`,
-                    "Ja, zurücksetzen",
+                    `„${rTitle}“ in den Vorbereitungsmodus setzen? Alle Geräte können wieder neu einreichen.`,
+                    "Ja",
                     () => activateSelectedRound(true)
                 );
             } else {
@@ -745,8 +745,8 @@
 
             openConfirmModal(
                 "Runden-Leaderboard leeren?",
-                `Alle eingereichten Lösungen für „${rTitle}“ werden entfernt und alle Geräte können wieder neu einreichen.`,
-                "Ja, Leaderboard leeren",
+                `Eingereichten Lösungen der aktuellen Runde werden entfernt. Alle Geräte können wieder neu einreichen.`,
+                "Leeren",
                 () => executeClearRoundLeaderboard()
             );
         }
