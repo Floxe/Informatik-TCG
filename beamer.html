@@ -185,7 +185,6 @@
             padding: clamp(14px, 2vh, 22px) clamp(18px, 2.5vw, 28px);
             border-radius: 14px;
             border: 1.5px solid #cbd5e1;
-            border-left: 6px solid #10b981;
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
         }
 
@@ -342,7 +341,7 @@
             background: #fef2f2;
         }
 
-        /* Untere Movie-Control / Progress-Bar Leiste (Dunkler Akzent mit grünem Rahmen) */
+        /* Untere Movie-Control / Progress-Bar Leiste (Eckig & Smooth) */
         .bottom-control-bar {
             background: #0f172a;
             border-top: 3px solid #10b981;
@@ -353,7 +352,8 @@
             width: 100%;
             min-height: 60px;
             background: #ffffff;
-            border-radius: 10px;
+            border-radius: 0;
+            border: 1.5px solid #334155;
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -367,9 +367,10 @@
             left: 0;
             bottom: 0;
             width: 0%;
+            border-radius: 0;
             background: linear-gradient(90deg, #bbf7d0 0%, #6ee7b7 100%);
-            transition: width 0.6s linear;
             z-index: 1;
+            will-change: width;
         }
         .movie-bar-content {
             position: relative;
@@ -728,7 +729,7 @@
         <canvas id="confetti-canvas"></canvas>
         <div class="ceremony-header">
             <h1 class="ceremony-title" id="ceremony-heading"></h1>
-            <button type="button" class="btn-ceremony-abort" onclick="exitCeremonyToLeaderboard()">Abbrechen</button>
+            <button type="button" class="btn-ceremony-abort" id="btn-ceremony-abort" onclick="exitCeremonyToLeaderboard()">Abbrechen</button>
         </div>
 
         <div class="ceremony-stage">
@@ -905,10 +906,13 @@
         let isLeaderboardViewOpen = false;
         let roundListenerRef = null;
 
-        // Timer & Progress Bar
+        // Timer & Progress Bar (Smooth rAF)
         let initialDurationSeconds = 15 * 60;
         let timerSeconds = 15 * 60;
         let timerInterval = null;
+        let progressAnimFrame = null;
+        let roundStartTimeMs = 0;
+        let lastRenderedSeconds = -1;
 
         // Siegerehrung Timer & Konfetti
         let ceremonyTimers = [];
@@ -1002,22 +1006,58 @@
                     <button type="button" class="btn-movie-start" onclick="startTimer()">Runde starten</button>
                 `;
             } else if (roundState === "active") {
-                const elapsed = Math.max(0, initialDurationSeconds - timerSeconds);
-                const pct = initialDurationSeconds > 0 ? Math.min(100, (elapsed / initialDurationSeconds) * 100) : 100;
-                progressFill.style.width = pct.toFixed(2) + "%";
-
                 barContent.innerHTML = `
-                    <div class="timer-readout">${formatTime(timerSeconds)} <span style="font-size: 0.65em; font-weight: 600; color: #334155;">/ ${formatTime(initialDurationSeconds)}</span></div>
+                    <div class="timer-readout" id="active-timer-readout">${formatTime(timerSeconds)} <span style="font-size: 0.65em; font-weight: 600; color: #334155;">/ ${formatTime(initialDurationSeconds)}</span></div>
                     <div class="running-status-stack">
                         <span class="running-badge">Läuft</span>
                         <button type="button" class="btn-movie-end" onclick="requestEndRound()">Runde beenden</button>
                     </div>
                 `;
+                updateSmoothProgress();
             } else {
                 progressFill.style.width = "100%";
                 barContent.innerHTML = `
                     <div class="timer-readout" style="font-size: 1.25rem;">Runde beendet</div>
                 `;
+            }
+        }
+
+        function stopTimerLoop() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            if (progressAnimFrame) {
+                cancelAnimationFrame(progressAnimFrame);
+                progressAnimFrame = null;
+            }
+        }
+
+        function updateSmoothProgress() {
+            if (roundState !== "active") return;
+
+            const totalDurationMs = initialDurationSeconds * 1000;
+            const elapsedMs = Math.max(0, performance.now() - roundStartTimeMs);
+            const pct = totalDurationMs > 0 ? Math.min(100, (elapsedMs / totalDurationMs) * 100) : 100;
+
+            const progressFill = document.getElementById("movie-progress-fill");
+            if (progressFill) {
+                progressFill.style.width = pct.toFixed(3) + "%";
+            }
+
+            const remainingSeconds = Math.max(0, Math.ceil((totalDurationMs - elapsedMs) / 1000));
+            if (remainingSeconds !== lastRenderedSeconds) {
+                lastRenderedSeconds = remainingSeconds;
+                timerSeconds = remainingSeconds;
+                const readoutEl = document.getElementById("active-timer-readout");
+                if (readoutEl) {
+                    readoutEl.innerHTML = `${formatTime(timerSeconds)} <span style="font-size: 0.65em; font-weight: 600; color: #334155;">/ ${formatTime(initialDurationSeconds)}</span>`;
+                }
+            }
+
+            if (elapsedMs >= totalDurationMs) {
+                timerSeconds = 0;
+                executeEndRound();
             }
         }
 
@@ -1030,9 +1070,12 @@
         }
 
         function startTimer() {
-            if (!isAdminUnlocked || timerInterval || roundState !== "waiting" || timerSeconds <= 0) return;
+            if (!isAdminUnlocked || timerInterval || progressAnimFrame || roundState !== "waiting" || timerSeconds <= 0) return;
             roundState = "active";
             initialDurationSeconds = timerSeconds;
+            roundStartTimeMs = performance.now();
+            lastRenderedSeconds = timerSeconds;
+
             showChallengeView();
             renderMovieControlBar();
 
@@ -1041,13 +1084,19 @@
                 startedAt: Date.now()
             });
 
-            timerInterval = setInterval(() => {
-                timerSeconds--;
-                renderMovieControlBar();
-                if (timerSeconds <= 0) {
-                    executeEndRound();
+            const animTick = () => {
+                if (roundState !== "active") return;
+                updateSmoothProgress();
+                if (roundState === "active") {
+                    progressAnimFrame = requestAnimationFrame(animTick);
                 }
-            }, 1000);
+            };
+            progressAnimFrame = requestAnimationFrame(animTick);
+
+            // Fallback für inaktive Tabs, falls requestAnimationFrame pausiert wird
+            timerInterval = setInterval(() => {
+                if (roundState === "active") updateSmoothProgress();
+            }, 250);
         }
 
         function requestEndRound() {
@@ -1130,7 +1179,7 @@
             const r = roundsData[currentRoundId];
             if (!r) return;
 
-            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            stopTimerLoop();
             clearCeremonyTimers();
             stopConfetti();
             document.getElementById("ceremony-screen").style.display = "none";
@@ -1138,6 +1187,7 @@
             roundState = "waiting";
             initialDurationSeconds = 15 * 60;
             timerSeconds = 15 * 60;
+            lastRenderedSeconds = -1;
             currentSessionId = currentRoundId + "_" + Date.now();
 
             document.getElementById("prob-desc").textContent = r.desc;
@@ -1289,10 +1339,7 @@
             if (!isAdminUnlocked || roundState === "ended") return;
             roundState = "ended";
 
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-            }
+            stopTimerLoop();
             renderMovieControlBar();
 
             const ranked = getSortedSubmissions();
@@ -1355,6 +1402,7 @@
 
             document.getElementById("ceremony-list").innerHTML = "";
             document.getElementById("btn-trigger-ceremony").style.display = "inline-block";
+            document.getElementById("btn-ceremony-abort").style.display = "inline-block";
             document.getElementById("btn-ceremony-done").style.display = "none";
             document.getElementById("ceremony-screen").style.display = "flex";
         }
@@ -1375,17 +1423,26 @@
 
             if (top10.length === 0) {
                 listEl.innerHTML = `<div class="podium-card" style="justify-content: center;">Keine Einreichungen in dieser Runde.</div>`;
+                document.getElementById("btn-ceremony-abort").style.display = "none";
                 document.getElementById("btn-ceremony-done").style.display = "inline-block";
                 db.ref('gameState').update({ ceremonyFinishedAt: Date.now() });
                 return;
             }
 
-            // Von Platz 10 (bzw. letztem Platz der Top 10) rückwärts bis Platz 1
-            let delay = 300;
+            // Top 10 bis 4 im Sekundentakt (1000ms), dann Platz 3 (1500ms), Platz 2 (2000ms), Platz 1 (3000ms)
+            let cumulativeDelay = 0;
             for (let i = top10.length - 1; i >= 0; i--) {
                 const rank = i + 1;
                 const team = top10[i];
-                const stepDelay = (rank <= 3) ? 1200 : 900;
+                const isFirstRevealed = (i === top10.length - 1);
+
+                let waitBeforeReveal = 1000;
+                if (rank === 3) waitBeforeReveal = 1500;
+                else if (rank === 2) waitBeforeReveal = 2000;
+                else if (rank === 1) waitBeforeReveal = 3000;
+                else if (isFirstRevealed) waitBeforeReveal = 400;
+
+                cumulativeDelay += waitBeforeReveal;
 
                 const tId = setTimeout(() => {
                     const card = document.createElement("div");
@@ -1404,13 +1461,13 @@
 
                     if (rank === 1) {
                         startConfetti();
+                        document.getElementById("btn-ceremony-abort").style.display = "none";
                         document.getElementById("btn-ceremony-done").style.display = "inline-block";
                         db.ref('gameState').update({ ceremonyFinishedAt: Date.now() });
                     }
-                }, delay);
+                }, cumulativeDelay);
 
                 ceremonyTimers.push(tId);
-                delay += stepDelay;
             }
         }
 
