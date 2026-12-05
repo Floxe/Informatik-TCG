@@ -645,12 +645,12 @@
         <canvas id="confetti-canvas"></canvas>
         <div class="ceremony-header">
             <h1 class="ceremony-title" id="ceremony-heading">Siegerehrung</h1>
-            <button type="button" class="btn-ceremony-abort" onclick="exitCeremonyToLeaderboard()">Abbrechen / Zum Leaderboard</button>
+            <button type="button" class="btn-ceremony-abort" onclick="exitCeremonyToLeaderboard()">Abbrechen</button>
         </div>
 
         <div class="ceremony-stage">
             <button type="button" class="btn-start-ceremony" id="btn-trigger-ceremony" onclick="runEpicCeremonySequence()">
-                🏆 Siegerehrung starten
+                Siegerehrung
             </button>
             <div class="ceremony-list" id="ceremony-list"></div>
         </div>
@@ -672,7 +672,7 @@
                 <h1 class="top-bar-title">History of Informatics TCG</h1>
                 <div class="top-controls-row">
                     <select id="round-select" class="challenge-select" onchange="onRoundDropdownChange()"></select>
-                    <button type="button" class="btn-top-subtle" onclick="requestResetRound()">Neu starten / Reset</button>
+                    <button type="button" class="btn-top-subtle" onclick="requestResetRound()">Reset</button>
                     <button type="button" class="btn-top-subtle" id="btn-toggle-view" onclick="toggleMainView()">Leaderboard</button>
                 </div>
             </div>
@@ -709,7 +709,7 @@
                 </table>
 
                 <p class="rules-caption">
-                    Jede Person auf einer Karte hat pro Kategorie einen Wert zwischen 1 und 5. Wählt als Team bis zu fünf Karten aus, deren Punktesumme möglichst nahe an diesen Zielwert herankommen!
+                    Jede Person hat pro Kategorie einen Wert zwischen 1 und 5. Wählt als Team bis zu fünf Karten aus, um möglichst nah an diese Zielwerte zu kommen
                 </p>
             </section>
 
@@ -1033,9 +1033,9 @@
 
             if (roundState !== "waiting" || submissions.length > 0) {
                 openConfirmModal(
-                    "Runde vorbereiten / zurücksetzen?",
-                    `„${rTitle}“ wird auf Startbereit (15:00) gesetzt und alle Geräte können wieder neu einreichen.`,
-                    "Ja, zurücksetzen",
+                    "Runde zurücksetzen?",
+                    `„${rTitle}“ wird auf Startbereit gesetzt. Alle Geräte können wieder neu einreichen.`,
+                    "Zurücksetzen",
                     () => activateSelectedRound(true)
                 );
             } else {
