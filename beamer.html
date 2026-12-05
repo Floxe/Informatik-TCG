@@ -3,300 +3,606 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beamer - Informatics TCG</title>
+    <title>History of Informatics TCG - Beamer</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
-        :root { --primary: #2c3e50; --secondary: #18bc9c; --bg: #ecf0f1; --text: #222; }
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            padding: 18px 28px;
-            margin: 0;
-            font-size: 18px;
+        :root {
+            --ink: #0f172a;
+            --accent: #10b981;
+            --surface: #ffffff;
+            --muted: #f1f5f9;
+            --border: #cbd5e1;
         }
-        
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--surface);
+            color: var(--ink);
+            overflow-x: hidden;
+        }
+
+        /* Haupt-App-Container (100vh responsives Grid) */
+        .app-shell {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
         /* Login Overlay */
-        #admin-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(44, 62, 80, 0.96); display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 15px; }
-        .login-box { background: white; padding: 34px; border-radius: 12px; width: 100%; max-width: 450px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-        .login-box input { width: 100%; padding: 14px; margin: 12px 0; font-size: 1.05em; border: 1px solid #ccc; border-radius: 6px; }
-        .login-box button { background: var(--secondary); color: white; border: none; padding: 14px 20px; font-size: 1.1em; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+        #admin-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.96);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            padding: 20px;
+        }
+        .login-box {
+            background: white;
+            padding: 32px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+        .login-box h2 { margin: 0 0 14px 0; }
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0 14px 0;
+            font-size: 1.05rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+        .login-box button {
+            background: var(--ink);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 1.05rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+        .error-msg { color: #dc2626; font-weight: bold; margin-top: 10px; font-size: 0.95rem; }
+
+        /* Top-Bar (Minimalistischer schwarzer Header wie im Entwurf) */
+        .top-bar {
+            background: #0a0a0a;
+            color: #ffffff;
+            padding: clamp(14px, 2vh, 24px) clamp(18px, 3vw, 40px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+        .top-bar-left {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+        .top-bar-title {
+            margin: 0;
+            font-size: clamp(1.5rem, 2.8vw, 2.55rem);
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            line-height: 1.15;
+        }
+        .top-controls-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .challenge-select {
+            background: #ffffff;
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: clamp(0.95rem, 1.35vw, 1.2rem);
+            font-weight: 600;
+            max-width: 560px;
+            width: 100%;
+            cursor: pointer;
+        }
+        .btn-top-subtle {
+            background: rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-top-subtle:hover { background: rgba(255, 255, 255, 0.25); }
+        .btn-top-subtle.active-tab-btn {
+            background: #ffffff;
+            color: #0a0a0a;
+        }
+
+        .top-qr-box {
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s;
+        }
+        .top-qr-box:hover { transform: scale(1.03); }
+
+        /* Haupt-Inhaltsbereich */
+        .main-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: clamp(18px, 3vh, 36px) clamp(20px, 4vw, 56px);
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Challenge Ansicht */
+        #challenge-view {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(18px, 2.8vh, 32px);
+        }
+        .challenge-desc {
+            font-size: clamp(1.2rem, 2.05vw, 1.85rem);
+            line-height: 1.42;
+            color: #111827;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        /* 5-Spalten-Expertise-Tabelle */
+        .expertise-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            background: #ffffff;
+            border: 2px solid #334155;
+        }
+        .expertise-table th,
+        .expertise-table td {
+            border: 1.5px solid #475569;
+            text-align: center;
+            padding: clamp(12px, 1.8vh, 20px) 8px;
+        }
+        .expertise-table th {
+            font-size: clamp(1.05rem, 1.65vw, 1.5rem);
+            font-weight: 600;
+            color: #1e293b;
+            background: #f8fafc;
+        }
+        .expertise-table td {
+            font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+            font-weight: 800;
+            color: #0a0a0a;
+        }
+
+        .rules-caption {
+            font-size: clamp(1rem, 1.45vw, 1.32rem);
+            line-height: 1.45;
+            color: #334155;
+            margin: 0;
+        }
+
+        /* Leaderboard Ansicht (2 Tabs: Heute | Global) */
+        #leaderboard-view {
+            display: none;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+        }
+        .lb-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-bottom: 2px solid #e2e8f0;
+            background: #f1f5f9;
+        }
+        .lb-tab {
+            padding: 16px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .lb-tab.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: inset 0 -3px 0 #0f172a;
+        }
+        .lb-body {
+            padding: 18px 22px;
+            max-height: 54vh;
+            overflow-y: auto;
+        }
+        .lb-item {
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .lb-item:last-child { border-bottom: none; }
+        .lb-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+            border-radius: 8px;
+        }
+        .lb-row:hover { background: #f8fafc; }
+        .lb-rank-1 { background: #fef08a !important; font-weight: 800; }
+        .lb-rank-2 { background: #e2e8f0 !important; font-weight: 700; }
+        .lb-rank-3 { background: #fed7aa !important; font-weight: 700; }
+        .lb-details {
+            padding: 12px 16px 16px 16px;
+            background: #f8fafc;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 0.95rem;
+        }
+        .played-card-tag {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 5px 10px;
+            margin: 4px 4px 0 0;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .lb-footer {
+            padding: 10px 18px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .btn-lowkey-clear {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+            color: #64748b;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn-lowkey-clear:hover {
+            color: #dc2626;
+            border-color: #fca5a5;
+            background: #fef2f2;
+        }
+
+        /* Untere Movie-Control / Progress-Bar Leiste */
+        .bottom-control-bar {
+            background: #0a0a0a;
+            padding: clamp(12px, 1.8vh, 20px) clamp(18px, 3vw, 40px);
+        }
+        .movie-bar {
+            position: relative;
+            width: 100%;
+            min-height: 60px;
+            background: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 18px;
+            gap: 14px;
+        }
+        .movie-progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 0%;
+            background: linear-gradient(90deg, #bbf7d0 0%, #6ee7b7 100%);
+            transition: width 0.6s linear;
+            z-index: 1;
+        }
+        .movie-bar-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .time-adjust-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-time-step {
+            background: #e2e8f0;
+            color: #0f172a;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .btn-time-step:hover { background: #cbd5e1; }
+        .timer-readout {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: clamp(1.3rem, 2vw, 1.75rem);
+            font-weight: 800;
+            color: #0a0a0a;
+        }
+        .btn-movie-start {
+            background: #10b981;
+            color: #ffffff;
+            border: none;
+            padding: 11px 26px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-movie-start:hover { background: #059669; }
+
+        .running-status-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        .running-badge {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #065f46;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn-movie-end {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-movie-end:hover { background: #b91c1c; }
+
+        /* EPISCHE SIEGEREHRUNG (Vollbild-Overlay) */
+        #ceremony-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+            color: #ffffff;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(18px, 3vh, 36px);
+            z-index: 2200;
+            overflow-y: auto;
+        }
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2250;
+        }
+        .ceremony-header {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            z-index: 2210;
+        }
+        .ceremony-title {
+            margin: 0;
+            font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .btn-ceremony-abort {
+            background: rgba(255,255,255,0.14);
+            color: #e2e8f0;
+            border: 1px solid rgba(255,255,255,0.28);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-ceremony-abort:hover { background: rgba(255,255,255,0.24); }
+
+        .ceremony-stage {
+            flex: 1;
+            width: 100%;
+            max-width: 860px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 16px 0;
+            z-index: 2210;
+        }
+        .btn-start-ceremony {
+            background: linear-gradient(135deg, #f59e0b 0%, #eab308 100%);
+            color: #0f172a;
+            border: none;
+            padding: 22px 44px;
+            border-radius: 16px;
+            font-size: clamp(1.3rem, 2.3vw, 2rem);
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 0 35px rgba(245, 158, 11, 0.5);
+            transition: transform 0.15s;
+        }
+        .btn-start-ceremony:hover { transform: scale(1.04); }
+
+        .ceremony-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .podium-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 22px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+            font-weight: 700;
+            animation: epicReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .podium-card.place-3 {
+            background: linear-gradient(135deg, #7c2d12 0%, #cd7f32 50%, #9a3412 100%);
+            border: 2px solid #fdba74;
+            color: #ffffff;
+            font-size: clamp(1.2rem, 1.85vw, 1.65rem);
+            padding: 16px 24px;
+            box-shadow: 0 8px 25px rgba(205, 127, 50, 0.4);
+        }
+        .podium-card.place-2 {
+            background: linear-gradient(135deg, #475569 0%, #cbd5e1 50%, #64748b 100%);
+            border: 2px solid #f8fafc;
+            color: #0f172a;
+            font-size: clamp(1.3rem, 2vw, 1.8rem);
+            padding: 18px 26px;
+            box-shadow: 0 10px 30px rgba(203, 213, 225, 0.45);
+        }
+        .podium-card.place-1 {
+            background: linear-gradient(135deg, #b45309 0%, #fde047 50%, #eab308 100%);
+            border: 3px solid #fef9c3;
+            color: #0f172a;
+            font-size: clamp(1.45rem, 2.35vw, 2.15rem);
+            font-weight: 900;
+            padding: 22px 28px;
+            box-shadow: 0 0 45px rgba(250, 204, 21, 0.75);
+        }
+        @keyframes epicReveal {
+            0% { opacity: 0; transform: scale(0.78) translateY(18px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
 
         /* Eigenes Bestätigungs-Modal */
         .beamer-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.82);
             display: none;
             justify-content: center;
             align-items: center;
-            z-index: 2500;
+            z-index: 2800;
             padding: 20px;
         }
         .beamer-modal-card {
             background: white;
-            color: #1e293b;
-            padding: 28px 32px;
+            color: #0f172a;
+            padding: 26px 30px;
             border-radius: 14px;
-            max-width: 520px;
+            max-width: 480px;
             width: 100%;
-            box-shadow: 0 20px 45px rgba(0,0,0,0.45);
-            text-align: left;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.45);
         }
-        .beamer-modal-card h2 {
-            margin: 0 0 12px 0;
-            color: var(--primary);
-            font-size: 1.45em;
-        }
-        .beamer-modal-card p {
-            margin: 0 0 12px 0;
-            font-size: 1.02em;
-            line-height: 1.45;
-            color: #334155;
-        }
-        .beamer-modal-hint {
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 0.92em;
-            font-weight: bold;
-            margin-bottom: 18px;
-        }
-        .beamer-modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-        }
+        .beamer-modal-card h3 { margin: 0 0 10px 0; font-size: 1.35rem; }
+        .beamer-modal-card p { margin: 0 0 18px 0; color: #334155; line-height: 1.45; }
+        .beamer-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
         .beamer-modal-actions button {
-            padding: 12px 20px;
+            padding: 11px 18px;
             border-radius: 8px;
             border: none;
-            font-size: 1em;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
+            font-size: 0.98rem;
         }
-        .btn-modal-cancel {
-            background: #e2e8f0;
-            color: #1e293b;
-        }
-        .btn-modal-confirm {
-            background: #e74c3c;
-            color: white;
-        }
-
-        /* Toast-Banner für Feedback */
-        #beamer-toast {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1e293b;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 10px;
-            font-weight: bold;
-            font-size: 1em;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-            z-index: 2600;
-            display: none;
-        }
+        .btn-cancel { background: #e2e8f0; color: #0f172a; }
+        .btn-confirm { background: #dc2626; color: #ffffff; }
 
         /* Fullscreen QR Modal */
         #qr-fullscreen-modal {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.95);
+            background: rgba(10, 10, 10, 0.95);
             display: none;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            z-index: 2000;
+            z-index: 2700;
             padding: 24px;
-            text-align: center;
-            color: white;
         }
         .qr-modal-card {
-            background: white;
-            color: #1e293b;
+            background: #ffffff;
             padding: 28px 36px;
-            border-radius: 18px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border-radius: 16px;
+            text-align: center;
             max-width: 92vw;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        #qr-fullscreen-target {
-            background: white;
-            padding: 12px;
-            border-radius: 10px;
-            margin: 14px 0;
         }
         .qr-modal-url {
-            font-size: 1.55em;
-            font-weight: bold;
-            background: #eef2f7;
-            color: var(--primary);
-            padding: 10px 20px;
+            margin-top: 14px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #0f172a;
+            background: #f1f5f9;
+            padding: 8px 16px;
             border-radius: 8px;
-            margin-top: 8px;
-            word-break: break-all;
         }
-        .btn-close-qr {
-            margin-top: 20px;
-            background: #e74c3c;
-            color: white;
-            border: none;
-            padding: 14px 32px;
-            font-size: 1.15em;
-            font-weight: bold;
+
+        /* Toast */
+        #beamer-toast {
+            position: fixed;
+            bottom: 92px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 22px;
             border-radius: 8px;
-            cursor: pointer;
+            font-weight: 700;
+            z-index: 2900;
+            display: none;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
         }
 
-        /* Steuerleiste */
-        .admin-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1a252f; color: white; padding: 12px 20px; border-radius: 10px; margin-bottom: 20px; font-size: 0.95em; }
-        .admin-bar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .admin-bar select, .admin-bar button { padding: 10px 15px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 0.95em; }
-        .btn-activate { background: var(--secondary); color: white; }
-        .btn-toggle-lb { background: #f39c12; color: white; }
-        .btn-clear-lb { background: #c0392b; color: white; }
-        .status-pill { padding: 6px 14px; border-radius: 20px; font-size: 0.9em; font-weight: bold; background: #34495e; color: #ecf0f1; }
-        .status-pill.active { background: #27ae60; color: white; }
-        .status-pill.ended { background: #e74c3c; color: white; }
-
-        /* Vollflächiger 3-Spalten-Header */
-        .header {
-            display: grid;
-            grid-template-columns: minmax(250px, 1fr) 2fr minmax(250px, 1fr);
-            align-items: stretch;
-            gap: 24px;
-            margin-bottom: 24px;
-            background: white;
-            padding: 22px 28px;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
-        }
-        .timer-box {
-            background: #f8f9fa;
-            padding: 16px 20px;
-            border-radius: 10px;
-            text-align: center;
-            border: 2px solid var(--primary);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-        .timer-label { font-size: 0.9em; text-transform: uppercase; letter-spacing: 1px; color: #475569; font-weight: bold; margin-bottom: 4px; }
-        .timer-display { font-size: 3.6em; font-weight: bold; color: var(--primary); font-family: monospace; line-height: 1.05; margin-bottom: 10px; }
-        .timer-controls { display: flex; gap: 8px; justify-content: center; width: 100%; }
-        .timer-controls button { background: var(--primary); color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.95em; }
-        .btn-start { background: var(--secondary) !important; flex-grow: 1; max-width: 190px; }
-        .btn-start:disabled { background: #95a5a6 !important; cursor: not-allowed; }
-
-        .header-text {
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 10px 20px;
-            border-left: 2px solid #f1f2f6;
-            border-right: 2px solid #f1f2f6;
-        }
-        .header-text h1 { margin: 0 0 10px 0; font-size: 2.7em; color: var(--primary); letter-spacing: 0.5px; }
-        .header-text p { margin: 0; font-size: 1.25em; line-height: 1.45; color: #334155; }
-        .url-highlight { display: inline-block; margin: 8px 0 0 0; padding: 8px 16px; background: #eef2f7; color: var(--primary); border-radius: 8px; font-weight: bold; font-size: 1.15em; word-break: break-all; border: 1px solid #cbd5e1; }
-
-        .qr-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: #f8f9fa;
-            border: 2px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 12px;
-            cursor: pointer;
-            transition: transform 0.15s, border-color 0.15s;
-        }
-        .qr-wrapper:hover {
-            border-color: var(--primary);
-            transform: scale(1.02);
-        }
-        #main-qrcode { background: white; padding: 8px; border-radius: 8px; }
-        .qr-zoom-btn {
-            margin-top: 8px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 0.85em;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        /* Haupt-Layout */
-        .layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; }
-        
-        .problem-box { background: var(--primary); color: white; padding: 32px; border-radius: 12px; font-size: 1.45em; text-align: center; height: fit-content; line-height: 1.45; }
-        .problem-box h2 { margin-top: 0; font-size: 1.45em; line-height: 1.25; }
-        .targets-highlight {
-            background: rgba(255, 255, 255, 0.13);
-            border: 2px solid rgba(255, 255, 255, 0.35);
-            border-radius: 10px;
-            padding: 14px 16px;
-            margin: 18px 0;
-        }
-        .targets-label { font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.8px; color: #cbd5e1; margin-bottom: 6px; font-weight: bold; }
-        #prob-targets { font-size: 1.15em; font-weight: bold; color: #ffffff; display: block; }
-        .rules-hint { font-size: 0.85em; color: #e2e8f0; margin-top: 16px; line-height: 1.45; }
-
-        .reward-box { background: var(--secondary); color: white; padding: 32px; border-radius: 12px; font-size: 1.45em; text-align: center; height: fit-content; display: none; }
-        .reward-qr-clickable {
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 18px auto;
-            background: white;
-            padding: 16px;
-            border-radius: 12px;
-            cursor: pointer;
-        }
-        
-        .leaderboard { background: white; padding: 26px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
-        .leaderboard h2 { font-size: 1.6em; margin-top: 0; margin-bottom: 16px; }
-        .leaderboard-item { border-bottom: 1px solid #e2e8f0; cursor: pointer; transition: background 0.2s; }
-        .leaderboard-item:hover { background-color: #f1f5f9; }
-        .leaderboard-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; font-size: 1.3em; }
-        .rank-1 { background-color: #f1c40f !important; font-weight: bold; color: black; border-radius: 8px; }
-        
-        .leaderboard-details { padding: 16px; background-color: #f8fafc; font-size: 1em; color: #334155; border-top: 1px dashed #cbd5e1; line-height: 1.45; }
-        .played-card { display: inline-block; background: #e2e8f0; color: #1e293b; padding: 6px 12px; margin: 4px; border-radius: 6px; font-weight: bold; font-size: 0.95em; }
-        
-        .btn-end { background-color: #e74c3c; color: white; border: none; padding: 16px 22px; font-size: 0.85em; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 22px; width: 100%; }
-        .btn-end:hover { background-color: #c0392b; }
-        .error-msg { color: #e74c3c; font-weight: bold; margin-top: 10px; }
-
-        @media (max-width: 1100px) {
-            body { padding: 15px; font-size: 16px; }
-            .header { grid-template-columns: 1fr; gap: 15px; padding: 18px; }
-            .header-text { border-left: none; border-right: none; border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 15px 0; }
-            .layout { grid-template-columns: 1fr; gap: 20px; }
-        }
-        @media (max-width: 600px) {
-            .admin-bar { flex-direction: column; align-items: stretch; text-align: center; }
-            .admin-bar-group { justify-content: center; }
-            .admin-bar select, .admin-bar button { width: 100%; }
-            .header-text h1 { font-size: 2em; }
-            .problem-box, .reward-box { font-size: 1.2em; padding: 20px; }
-            .leaderboard-row { font-size: 1.1em; padding: 12px 8px; }
+        @media (max-width: 720px) {
+            .top-bar { flex-direction: column; align-items: stretch; }
+            .top-qr-box { align-self: center; }
+            .expertise-table th { font-size: 0.9rem; }
+            .expertise-table td { font-size: 1.3rem; }
         }
     </style>
 </head>
@@ -312,108 +618,123 @@
         </div>
     </div>
 
-    <!-- EIGENES BESTÄTIGUNGS-POPUP -->
+    <!-- EIGENES BESTÄTIGUNGS-MODAL -->
     <div id="beamer-confirm-modal" class="beamer-modal-backdrop" onclick="closeConfirmModal()">
         <div class="beamer-modal-card" onclick="event.stopPropagation()">
-            <h2 id="beamer-modal-title">Aktion bestätigen</h2>
+            <h3 id="beamer-modal-title">Bestätigen</h3>
             <p id="beamer-modal-text"></p>
-            <div id="beamer-modal-hint" class="beamer-modal-hint">
-                Das Globale Semester-Leaderboard bleibt gespeichert.
-            </div>
             <div class="beamer-modal-actions">
-                <button type="button" class="btn-modal-cancel" onclick="closeConfirmModal()">Abbrechen</button>
-                <button type="button" class="btn-modal-confirm" id="beamer-modal-confirm-btn">Bestätigen</button>
+                <button type="button" class="btn-cancel" onclick="closeConfirmModal()">Abbrechen</button>
+                <button type="button" class="btn-confirm" id="beamer-modal-confirm-btn">Bestätigen</button>
             </div>
         </div>
     </div>
-
-    <!-- FEEDBACK TOAST -->
-    <div id="beamer-toast"></div>
 
     <!-- FULLSCREEN QR MODAL -->
     <div id="qr-fullscreen-modal" onclick="closeQrModal()">
         <div class="qr-modal-card" onclick="event.stopPropagation()">
-            <h2 id="qr-modal-title" style="margin: 0 0 6px 0; font-size: 1.8em;">Informatics TCG beitreten</h2>
-            <div id="qr-fullscreen-target"></div>
-            <div id="qr-modal-subtitle" class="qr-modal-url">floxe.github.io/Informatik-TCG/student.html</div>
-            <button class="btn-close-qr" onclick="closeQrModal()">Schließen</button>
+            <h2 style="margin: 0 0 12px 0;">History of Informatics TCG</h2>
+            <div id="qr-fullscreen-target" style="display: flex; justify-content: center;"></div>
+            <div class="qr-modal-url">floxe.github.io/Informatik-TCG/student.html</div>
+            <button style="margin-top: 18px; background: #0f172a; color: white; border: none; padding: 12px 28px; border-radius: 8px; font-weight: bold; cursor: pointer;" onclick="closeQrModal()">Schließen</button>
         </div>
     </div>
 
-    <!-- STEUERLEISTE -->
-    <div class="admin-bar">
-        <div class="admin-bar-group">
-            <span><b>Runde:</b></span>
-            <select id="round-select"></select>
-            <button class="btn-activate" onclick="requestActivateSelectedRound()">vorbereiten / zurücksetzen</button>
-            <span id="round-status-badge" class="status-pill">Vorbereitung (Tausch offen)</span>
+    <!-- EPISCHE SIEGEREHRUNG OVERLAY -->
+    <div id="ceremony-screen">
+        <canvas id="confetti-canvas"></canvas>
+        <div class="ceremony-header">
+            <h1 class="ceremony-title" id="ceremony-heading">Siegerehrung</h1>
+            <button type="button" class="btn-ceremony-abort" onclick="exitCeremonyToLeaderboard()">Abbrechen / Zum Leaderboard</button>
         </div>
-        <div class="admin-bar-group">
-            <button class="btn-toggle-lb" id="toggle-lb-btn" onclick="toggleLeaderboardMode()">Zeige: Semester-Leaderboard</button>
-            <button class="btn-clear-lb" onclick="requestClearRoundLeaderboard()">Runden-Leaderboard leeren</button>
+
+        <div class="ceremony-stage">
+            <button type="button" class="btn-start-ceremony" id="btn-trigger-ceremony" onclick="runEpicCeremonySequence()">
+                🏆 Siegerehrung starten
+            </button>
+            <div class="ceremony-list" id="ceremony-list"></div>
+        </div>
+
+        <div style="z-index: 2210;">
+            <button type="button" class="btn-ceremony-abort" id="btn-ceremony-done" style="display: none; background: #10b981; color: #0f172a; border: none;" onclick="exitCeremonyToLeaderboard()">
+                Weiter zum Leaderboard →
+            </button>
         </div>
     </div>
 
-    <!-- VOLLFLÄCHIGER HEADER -->
-    <div class="header">
-        <div class="timer-box" id="timer-box">
-            <div class="timer-label">Runden-Timer</div>
-            <div class="timer-display" id="time-display">15:00</div>
-            <div class="timer-controls">
-                <button id="minus-timer-btn" onclick="adjustTimer(-1)">-1m</button>
-                <button class="btn-start" onclick="startTimer()" id="start-timer-btn">Runde starten</button>
-                <button id="plus-timer-btn" onclick="adjustTimer(1)">+1m</button>
-            </div>
-        </div>
+    <div id="beamer-toast"></div>
 
-        <div class="header-text">
-            <h1>Informatics TCG</h1>
-            <p>Scanne den QR-Code oder öffne:<br>
-            <span class="url-highlight">floxe.github.io/Informatik-TCG/student.html</span></p>
-        </div>
-        
-        <div class="qr-wrapper" onclick="openQrModal('join')" title="Klicken für Vollbild-QR-Code">
-            <div id="main-qrcode"></div>
-            <button type="button" class="qr-zoom-btn">QR-Code Vollbild</button>
-        </div>
-    </div>
-
-    <div class="layout">
-        <div>
-            <div class="problem-box" id="problem-view">
-                <h2 id="prob-title">Bitte Runde auswählen...</h2>
-                <p id="prob-desc"></p>
-                
-                <div class="targets-highlight">
-                    <div class="targets-label">Benötigte Expertise (Zielwerte)</div>
-                    <span id="prob-targets"></span>
+    <!-- HAUPT-ANSICHT -->
+    <div class="app-shell">
+        <!-- SCHWARZER MINIMAL-HEADER -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <h1 class="top-bar-title">History of Informatics TCG</h1>
+                <div class="top-controls-row">
+                    <select id="round-select" class="challenge-select" onchange="onRoundDropdownChange()"></select>
+                    <button type="button" class="btn-top-subtle" onclick="requestResetRound()">Neu starten / Reset</button>
+                    <button type="button" class="btn-top-subtle" id="btn-toggle-view" onclick="toggleMainView()">Leaderboard</button>
                 </div>
+            </div>
+            <div class="top-qr-box" onclick="openQrModal()" title="Klicken für Vollbild-QR-Code">
+                <div id="main-qrcode"></div>
+            </div>
+        </header>
 
-                <div class="rules-hint">
-                    Jede Karte hat <b>1–5 Punkte</b> pro Kategorie.<br>
-                    Wählt als Team (max. 5 Personen) bis zu <b>5 Karten</b> aus (0–25 Punkte möglich). Zu viel oder zu wenig ergibt Fehlerpunkte!
+        <!-- MITTLERER INHALTSBEREICH -->
+        <main class="main-stage">
+            <!-- 1. CHALLENGE ANSICHT -->
+            <section id="challenge-view">
+                <p class="challenge-desc" id="prob-desc">Bitte Runde auswählen...</p>
+
+                <table class="expertise-table" aria-label="Benötigte Expertise">
+                    <thead>
+                        <tr>
+                            <th>Theorie</th>
+                            <th>Software</th>
+                            <th>Hardware</th>
+                            <th>Design</th>
+                            <th>Vision</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="target-Theorie">–</td>
+                            <td id="target-Software">–</td>
+                            <td id="target-Hardware">–</td>
+                            <td id="target-Design">–</td>
+                            <td id="target-Vision">–</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p class="rules-caption">
+                    Jede Person auf einer Karte hat pro Kategorie einen Wert zwischen 1 und 5. Wählt als Team bis zu fünf Karten aus, deren Punktesumme möglichst nahe an diesen Zielwert herankommen!
+                </p>
+            </section>
+
+            <!-- 2. LEADERBOARD ANSICHT (2 Tabs: Heute | Global) -->
+            <section id="leaderboard-view">
+                <div class="lb-tabs">
+                    <button type="button" class="lb-tab active" id="tab-heute" onclick="switchLeaderboardTab('heute')">Heute</button>
+                    <button type="button" class="lb-tab" id="tab-global" onclick="switchLeaderboardTab('global')">Global</button>
                 </div>
-                
-                <button class="btn-end" onclick="endRound()">RUNDE BEENDEN &amp; BELOHNUNG ZEIGEN</button>
-            </div>
-
-            <div class="reward-box" id="reward-view">
-                <h2>Runde beendet!</h2>
-                <p>Nur Teams, die in dieser Runde eine Lösung eingereicht haben, können diesen Code scannen:</p>
-                <div class="reward-qr-clickable" onclick="openQrModal('reward')" title="Klicken für Vollbild-QR-Code">
-                    <div id="reward-qrcode"></div>
-                    <button type="button" class="qr-zoom-btn" style="margin-top: 10px;">Belohnungs-QR Vollbild</button>
+                <div class="lb-body" id="lb-content"></div>
+                <div class="lb-footer" id="lb-footer">
+                    <button type="button" class="btn-lowkey-clear" onclick="requestClearRoundLeaderboard()">Runden-Leaderboard leeren</button>
                 </div>
-                <h3 id="reward-name" style="margin-bottom: 0;">Belohnung</h3>
-            </div>
-        </div>
+            </section>
+        </main>
 
-        <div class="leaderboard" id="leaderboard">
-            <h2 style="text-align: center;" id="lb-title">Live Runden-Leaderboard</h2>
-            <div id="lb-content">
-                <p style="text-align: center; color: #7f8c8d;">Warte auf Einreichungen...</p>
+        <!-- UNTERE MOVIE-CONTROL / PROGRESS BAR -->
+        <footer class="bottom-control-bar">
+            <div class="movie-bar">
+                <div class="movie-progress-fill" id="movie-progress-fill"></div>
+                <div class="movie-bar-content" id="movie-bar-content">
+                    <!-- Dynamisch befüllt je nach Zustand (waiting / active / ended) -->
+                </div>
             </div>
-        </div>
+        </footer>
     </div>
 
     <script>
@@ -421,95 +742,17 @@
             apiKey: "AIzaSyCyHK3ffOccGryw03jQphYXMpP3tC6Xgpk",
             authDomain: "informatik-tcg.firebaseapp.com",
             projectId: "informatik-tcg",
-            databaseURL: "https://informatik-tcg-default-rtdb.europe-west1.firebasedatabase.app", 
+            databaseURL: "https://informatik-tcg-default-rtdb.europe-west1.firebasedatabase.app",
             storageBucket: "informatik-tcg.firebasestorage.app",
             messagingSenderId: "212430356994",
             appId: "1:212430356994:web:9a3947fbe34701bfbcdd1b",
             measurementId: "G-J8YP14HRVM"
         };
-        
+
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
         const STUDENT_URL = "https://floxe.github.io/Informatik-TCG/student.html";
-        let currentRewardUrl = "";
-        let toastTimeout = null;
-
-        function escapeHtml(str) {
-            if (typeof str !== "string") return "";
-            return str
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById("beamer-toast");
-            toast.textContent = msg;
-            toast.style.display = "block";
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.style.display = "none";
-            }, 3500);
-        }
-
-        // --- Eigenes Pop-up Modal ---
-        function openConfirmModal(title, text, confirmLabel, onConfirm) {
-            document.getElementById("beamer-modal-title").textContent = title;
-            document.getElementById("beamer-modal-text").textContent = text;
-            const confirmBtn = document.getElementById("beamer-modal-confirm-btn");
-            confirmBtn.textContent = confirmLabel;
-            confirmBtn.onclick = () => {
-                closeConfirmModal();
-                onConfirm();
-            };
-            document.getElementById("beamer-confirm-modal").style.display = "flex";
-        }
-
-        function closeConfirmModal() {
-            document.getElementById("beamer-confirm-modal").style.display = "none";
-        }
-
-        document.getElementById("admin-pass").addEventListener("input", function() {
-            const clean = this.value.replace(/[.$#[\]/]/g, "").slice(0, 64);
-            if (this.value !== clean) this.value = clean;
-        });
-
-        document.addEventListener("keydown", function(e) {
-            if (e.key === "Escape") {
-                closeQrModal();
-                closeConfirmModal();
-            }
-        });
-
-        function openQrModal(mode) {
-            const modal = document.getElementById("qr-fullscreen-modal");
-            const target = document.getElementById("qr-fullscreen-target");
-            const title = document.getElementById("qr-modal-title");
-            const sub = document.getElementById("qr-modal-subtitle");
-
-            target.innerHTML = "";
-            const qrSize = Math.min(440, Math.floor(Math.min(window.innerWidth, window.innerHeight) * 0.58));
-
-            if (mode === "reward" && currentRewardUrl) {
-                title.textContent = document.getElementById("reward-name").textContent || "Belohnungskarte scannen";
-                sub.textContent = "Scannen, um Karte freizuschalten";
-                new QRCode(target, { text: currentRewardUrl, width: qrSize, height: qrSize });
-            } else {
-                title.textContent = "Informatics TCG — Spielansicht";
-                sub.textContent = "floxe.github.io/Informatik-TCG/student.html";
-                new QRCode(target, { text: STUDENT_URL, width: qrSize, height: qrSize });
-            }
-
-            modal.style.display = "flex";
-        }
-
-        function closeQrModal() {
-            document.getElementById("qr-fullscreen-modal").style.display = "none";
-        }
-
         const attributes = ["Theorie", "Software", "Hardware", "Design", "Vision"];
         const cardNames = {
             chwarizmi: "Muhammad ibn Musa al-Chwarizmi",
@@ -573,41 +816,144 @@
 
         let submissions = [];
         let semesterScores = {};
-        let showSemesterLb = false;
+        let activeLbTab = "heute"; // "heute" | "global"
+        let isLeaderboardViewOpen = false;
         let roundListenerRef = null;
 
-        // --- Timer Logik ---
+        // Timer & Progress Bar
+        let initialDurationSeconds = 15 * 60;
         let timerSeconds = 15 * 60;
         let timerInterval = null;
 
-        function updateTimerDisplay() {
-            let m = Math.floor(timerSeconds / 60);
-            let s = timerSeconds % 60;
-            document.getElementById("time-display").innerText = 
-                (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+        // Siegerehrung Timer & Konfetti
+        let ceremonyTimers = [];
+        let confettiAnimFrame = null;
+
+        function escapeHtml(str) {
+            if (typeof str !== "string") return "";
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("beamer-toast");
+            toast.textContent = msg;
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 3200);
+        }
+
+        function openConfirmModal(title, text, confirmLabel, onConfirm) {
+            document.getElementById("beamer-modal-title").textContent = title;
+            document.getElementById("beamer-modal-text").textContent = text;
+            const btn = document.getElementById("beamer-modal-confirm-btn");
+            btn.textContent = confirmLabel;
+            btn.onclick = () => {
+                closeConfirmModal();
+                onConfirm();
+            };
+            document.getElementById("beamer-confirm-modal").style.display = "flex";
+        }
+
+        function closeConfirmModal() {
+            document.getElementById("beamer-confirm-modal").style.display = "none";
+        }
+
+        function openQrModal() {
+            const target = document.getElementById("qr-fullscreen-target");
+            target.innerHTML = "";
+            const qrSize = Math.min(440, Math.floor(Math.min(window.innerWidth, window.innerHeight) * 0.56));
+            new QRCode(target, { text: STUDENT_URL, width: qrSize, height: qrSize });
+            document.getElementById("qr-fullscreen-modal").style.display = "flex";
+        }
+
+        function closeQrModal() {
+            document.getElementById("qr-fullscreen-modal").style.display = "none";
+        }
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") {
+                closeQrModal();
+                closeConfirmModal();
+            }
+        });
+
+        document.getElementById("admin-pass").addEventListener("input", function() {
+            const clean = this.value.replace(/[.$#[\]/]/g, "").slice(0, 64);
+            if (this.value !== clean) this.value = clean;
+        });
+
+        window.onload = () => {
+            new QRCode(document.getElementById("main-qrcode"), {
+                text: STUDENT_URL,
+                width: 156,
+                height: 156
+            });
+            renderMovieControlBar();
+        };
+
+        function formatTime(sec) {
+            const s = Math.max(0, sec);
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${m < 10 ? "0" : ""}${m}:${r < 10 ? "0" : ""}${r}`;
+        }
+
+        function renderMovieControlBar() {
+            const barContent = document.getElementById("movie-bar-content");
+            const progressFill = document.getElementById("movie-progress-fill");
+
+            if (roundState === "waiting") {
+                progressFill.style.width = "0%";
+                barContent.innerHTML = `
+                    <div class="time-adjust-group">
+                        <button type="button" class="btn-time-step" onclick="adjustTimer(-1)">− 1 Min</button>
+                        <span class="timer-readout">${formatTime(timerSeconds)}</span>
+                        <button type="button" class="btn-time-step" onclick="adjustTimer(1)">+ 1 Min</button>
+                    </div>
+                    <button type="button" class="btn-movie-start" onclick="startTimer()">▶ Runde starten</button>
+                `;
+            } else if (roundState === "active") {
+                const elapsed = Math.max(0, initialDurationSeconds - timerSeconds);
+                const pct = initialDurationSeconds > 0 ? Math.min(100, (elapsed / initialDurationSeconds) * 100) : 100;
+                progressFill.style.width = pct.toFixed(2) + "%";
+
+                barContent.innerHTML = `
+                    <div class="timer-readout">${formatTime(timerSeconds)} <span style="font-size: 0.65em; font-weight: 600; color: #334155;">/ ${formatTime(initialDurationSeconds)}</span></div>
+                    <div class="running-status-stack">
+                        <span class="running-badge">● Läuft</span>
+                        <button type="button" class="btn-movie-end" onclick="requestEndRound()">■ Runde beenden</button>
+                    </div>
+                `;
+            } else {
+                progressFill.style.width = "100%";
+                barContent.innerHTML = `
+                    <div class="timer-readout" style="font-size: 1.25rem;">Runde beendet</div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" class="btn-movie-start" style="background: #f59e0b; color: #0f172a;" onclick="openCeremonyOverlay()">🏆 Siegerehrung</button>
+                        <button type="button" class="btn-time-step" onclick="showLeaderboardView()">Leaderboard</button>
+                    </div>
+                `;
+            }
         }
 
         function adjustTimer(mins) {
-            if (!isAdminUnlocked || timerInterval || roundState !== "waiting") return; 
+            if (!isAdminUnlocked || roundState !== "waiting") return;
             timerSeconds += mins * 60;
             if (timerSeconds < 60) timerSeconds = 60;
-            updateTimerDisplay();
+            initialDurationSeconds = timerSeconds;
+            renderMovieControlBar();
         }
 
         function startTimer() {
             if (!isAdminUnlocked || timerInterval || roundState !== "waiting" || timerSeconds <= 0) return;
             roundState = "active";
-
-            document.getElementById("minus-timer-btn").style.display = "none";
-            document.getElementById("plus-timer-btn").style.display = "none";
-
-            const startBtn = document.getElementById("start-timer-btn");
-            startBtn.disabled = true;
-            startBtn.innerText = "Läuft...";
-
-            const badge = document.getElementById("round-status-badge");
-            badge.innerText = "Runde aktiv (Tausch gesperrt)";
-            badge.className = "status-pill active";
+            initialDurationSeconds = timerSeconds;
+            showChallengeView();
+            renderMovieControlBar();
 
             db.ref('gameState').update({
                 status: "active",
@@ -616,48 +962,51 @@
 
             timerInterval = setInterval(() => {
                 timerSeconds--;
-                updateTimerDisplay();
-                if (timerSeconds <= 0) endRound();
+                renderMovieControlBar();
+                if (timerSeconds <= 0) {
+                    executeEndRound();
+                }
             }, 1000);
         }
 
-        window.onload = () => {
-            updateTimerDisplay();
-            new QRCode(document.getElementById("main-qrcode"), {
-                text: STUDENT_URL,
-                width: 145,
-                height: 145
-            });
-        };
+        function requestEndRound() {
+            if (!isAdminUnlocked || roundState !== "active") return;
+            openConfirmModal(
+                "Runde jetzt beenden?",
+                "Möchtest du die laufende Runde beenden, die Booster Packs freigeben und zur Siegerehrung wechseln?",
+                "Ja, Runde beenden",
+                () => executeEndRound()
+            );
+        }
 
         // --- Login & Tresor-Abfrage ---
         function loginAdmin() {
             adminPass = document.getElementById("admin-pass").value.replace(/[.$#[\]/]/g, "").trim().slice(0, 64);
-            let errEl = document.getElementById("login-error");
-            errEl.innerText = "";
+            const errEl = document.getElementById("login-error");
+            errEl.textContent = "";
             if (!adminPass) return;
 
             db.ref('admin_secrets/' + adminPass).once('value').then(snap => {
                 if (snap.exists()) {
-                    let data = snap.val();
+                    const data = snap.val();
                     secretCardStats = data.cardStats || {};
                     roundsData = data.rounds || {};
                     isAdminUnlocked = true;
                     unlockBeamer();
                 } else {
-                    errEl.innerText = "Falsches Passwort oder keine Daten im Backend hinterlegt.";
+                    errEl.textContent = "Falsches Passwort oder keine Daten hinterlegt.";
                 }
             }).catch(() => {
-                errEl.innerText = "Zugriff verweigert.";
+                errEl.textContent = "Zugriff verweigert.";
             });
         }
 
         function unlockBeamer() {
             document.getElementById("admin-overlay").style.display = "none";
-            let select = document.getElementById("round-select");
+            const select = document.getElementById("round-select");
             select.innerHTML = "";
-            for (let rKey in roundsData) {
-                let opt = document.createElement("option");
+            for (const rKey in roundsData) {
+                const opt = document.createElement("option");
                 opt.value = rKey;
                 opt.textContent = roundsData[rKey].title;
                 select.appendChild(opt);
@@ -665,23 +1014,28 @@
 
             db.ref('semesterScores').on('value', snap => {
                 semesterScores = snap.val() || {};
-                if (showSemesterLb) renderLeaderboard();
+                if (isLeaderboardViewOpen && activeLbTab === "global") {
+                    renderLeaderboard();
+                }
             });
 
             activateSelectedRound(false);
         }
 
-        function requestActivateSelectedRound() {
+        function onRoundDropdownChange() {
+            requestResetRound();
+        }
+
+        function requestResetRound() {
             if (!isAdminUnlocked) return;
             const selectedRound = document.getElementById("round-select").value;
             const rTitle = (roundsData[selectedRound] && roundsData[selectedRound].title) || selectedRound;
 
-            // Wenn die aktuelle Runde schon läuft, beendet wurde oder Einreichungen hat -> eigenes Pop-up zeigen
             if (roundState !== "waiting" || submissions.length > 0) {
                 openConfirmModal(
                     "Runde vorbereiten / zurücksetzen?",
-                    `„${rTitle}“ in den Vorbereitungsmodus setzen? Alle Geräte können wieder neu einreichen.`,
-                    "Ja",
+                    `„${rTitle}“ wird auf Startbereit (15:00) gesetzt und alle Geräte können wieder neu einreichen.`,
+                    "Ja, zurücksetzen",
                     () => activateSelectedRound(true)
                 );
             } else {
@@ -692,65 +1046,86 @@
         function activateSelectedRound(showFeedback) {
             if (!isAdminUnlocked) return;
             currentRoundId = document.getElementById("round-select").value;
-            let r = roundsData[currentRoundId];
+            const r = roundsData[currentRoundId];
             if (!r) return;
 
             if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-            roundState = "waiting";
-            timerSeconds = 15 * 60;
-            updateTimerDisplay();
+            clearCeremonyTimers();
+            stopConfetti();
+            document.getElementById("ceremony-screen").style.display = "none";
 
-            // Neue Session-ID erzeugen -> entsperrt alle Geräte sofort für eine neue Einreichung
+            roundState = "waiting";
+            initialDurationSeconds = 15 * 60;
+            timerSeconds = 15 * 60;
             currentSessionId = currentRoundId + "_" + Date.now();
 
-            document.getElementById("minus-timer-btn").style.display = "inline-block";
-            document.getElementById("plus-timer-btn").style.display = "inline-block";
-            const startBtn = document.getElementById("start-timer-btn");
-            startBtn.disabled = false;
-            startBtn.innerText = "Runde starten";
-
-            const badge = document.getElementById("round-status-badge");
-            badge.innerText = "Vorbereitung (Tausch offen)";
-            badge.className = "status-pill";
-
-            document.getElementById("problem-view").style.display = "block";
-            document.getElementById("reward-view").style.display = "none";
-            currentRewardUrl = "";
-
-            document.getElementById("prob-title").textContent = r.title;
             document.getElementById("prob-desc").textContent = r.desc;
-            let t = r.targetStats;
-            document.getElementById("prob-targets").textContent = 
-                `${t.Theorie} Theorie  |  ${t.Software} Software  |  ${t.Hardware} Hardware  |  ${t.Design} Design  |  ${t.Vision} Vision`;
+            const t = r.targetStats || {};
+            attributes.forEach(attr => {
+                const cell = document.getElementById("target-" + attr);
+                if (cell) cell.textContent = t[attr] !== undefined ? t[attr] : "–";
+            });
+
+            showChallengeView();
+            renderMovieControlBar();
 
             db.ref('gameState').set({
                 roundId: currentRoundId,
                 sessionId: currentSessionId,
                 roundTitle: r.title,
                 status: "waiting",
-                rewardToken: null,
-                rewardCard: null
+                endedAt: null,
+                ceremonyFinishedAt: null
             });
 
             listenToRoundSubmissions(currentRoundId);
             if (showFeedback) {
-                showToast("Runde zurückgesetzt – alle Geräte können wieder einreichen.");
+                showToast("Runde bereit – alle Geräte können einreichen.");
             }
+        }
+
+        function showChallengeView() {
+            isLeaderboardViewOpen = false;
+            document.getElementById("challenge-view").style.display = "flex";
+            document.getElementById("leaderboard-view").style.display = "none";
+            const btn = document.getElementById("btn-toggle-view");
+            btn.textContent = "Leaderboard";
+            btn.classList.remove("active-tab-btn");
+        }
+
+        function showLeaderboardView() {
+            isLeaderboardViewOpen = true;
+            document.getElementById("challenge-view").style.display = "none";
+            document.getElementById("leaderboard-view").style.display = "block";
+            const btn = document.getElementById("btn-toggle-view");
+            btn.textContent = "Zur Aufgabe";
+            btn.classList.add("active-tab-btn");
+            renderLeaderboard();
+        }
+
+        function toggleMainView() {
+            if (isLeaderboardViewOpen) showChallengeView();
+            else showLeaderboardView();
+        }
+
+        function switchLeaderboardTab(tabName) {
+            activeLbTab = tabName;
+            document.getElementById("tab-heute").classList.toggle("active", tabName === "heute");
+            document.getElementById("tab-global").classList.toggle("active", tabName === "global");
+            document.getElementById("lb-footer").style.display = (tabName === "heute") ? "flex" : "none";
+            renderLeaderboard();
         }
 
         function requestClearRoundLeaderboard() {
             if (!isAdminUnlocked || !currentRoundId) return;
-            const rTitle = (roundsData[currentRoundId] && roundsData[currentRoundId].title) || currentRoundId;
-
             openConfirmModal(
                 "Runden-Leaderboard leeren?",
-                `Eingereichten Lösungen der aktuellen Runde werden entfernt. Alle Geräte können wieder neu einreichen.`,
+                "Alle Einreichungen dieser Runde werden gelöscht und alle Geräte können wieder eine neue Lösung abgeben.",
                 "Leeren",
                 () => executeClearRoundLeaderboard()
             );
         }
 
-        // Löscht jedes $roomPin einzeln (funktioniert mit deinen Firebase Rules) & erneuert sessionId
         function executeClearRoundLeaderboard() {
             if (!isAdminUnlocked || !currentRoundId) return;
             const roundToClear = currentRoundId;
@@ -768,32 +1143,32 @@
                 return db.ref('gameState').update({ sessionId: currentSessionId });
             }).then(() => {
                 submissions = [];
-                if (!showSemesterLb) renderLeaderboard();
+                renderLeaderboard();
                 showToast("Runden-Leaderboard geleert & Geräte entsperrt.");
             }).catch(err => {
-                showToast("Fehler beim Leeren: " + (err && err.message ? err.message : "Zugriff verweigert"));
+                showToast("Fehler: " + (err && err.message ? err.message : "Zugriff verweigert"));
             });
         }
 
         function listenToRoundSubmissions(roundId) {
             if (roundListenerRef) roundListenerRef.off();
             submissions = [];
-            renderLeaderboard();
+            if (isLeaderboardViewOpen) renderLeaderboard();
 
             roundListenerRef = db.ref('leaderboard/' + roundId);
-            roundListenerRef.on('value', (snapshot) => {
+            roundListenerRef.on('value', snapshot => {
                 submissions = [];
-                let allSubs = snapshot.val() || {};
-                let targetStats = roundsData[roundId].targetStats;
+                const allSubs = snapshot.val() || {};
+                const targetStats = roundsData[roundId].targetStats;
 
-                for (let teamPin in allSubs) {
-                    let data = allSubs[teamPin];
+                for (const teamPin in allSubs) {
+                    const data = allSubs[teamPin];
                     if (!data) continue;
-                    let teamStats = { Theorie: 0, Software: 0, Hardware: 0, Design: 0, Vision: 0 };
-                    
-                    let cardsList = Array.isArray(data.playedCards) ? data.playedCards.slice(0, 5) : [];
+                    const teamStats = { Theorie: 0, Software: 0, Hardware: 0, Design: 0, Vision: 0 };
+                    const cardsList = Array.isArray(data.playedCards) ? data.playedCards.slice(0, 5) : [];
+
                     cardsList.forEach(cardKey => {
-                        let s = secretCardStats[cardKey];
+                        const s = secretCardStats[cardKey];
                         if (s) {
                             attributes.forEach(a => { teamStats[a] += s[a]; });
                         }
@@ -807,16 +1182,25 @@
                     submissions.push({
                         teamPin: String(teamPin).slice(0, 4),
                         teamName: String(data.teamName || ("Team " + teamPin)).slice(0, 25),
-                        members: Array.isArray(data.members) ? data.members : [],
                         error: totalError,
+                        timestamp: Number(data.timestamp) || 0,
                         playedCards: cardsList
                     });
                 }
-                if (!showSemesterLb) renderLeaderboard();
+                if (isLeaderboardViewOpen && activeLbTab === "heute") {
+                    renderLeaderboard();
+                }
             });
         }
 
-        function endRound() {
+        function getSortedSubmissions() {
+            return [...submissions].sort((a, b) => {
+                if (a.error !== b.error) return a.error - b.error;
+                return a.timestamp - b.timestamp;
+            });
+        }
+
+        function executeEndRound() {
             if (!isAdminUnlocked || roundState === "ended") return;
             roundState = "ended";
 
@@ -824,142 +1208,239 @@
                 clearInterval(timerInterval);
                 timerInterval = null;
             }
+            renderMovieControlBar();
 
-            document.getElementById("minus-timer-btn").style.display = "none";
-            document.getElementById("plus-timer-btn").style.display = "none";
-            const startBtn = document.getElementById("start-timer-btn");
-            startBtn.disabled = true;
-            startBtn.innerText = "Beendet";
+            const ranked = getSortedSubmissions();
+            const totalTeams = ranked.length;
+            const endedTimestamp = Date.now();
 
-            const badge = document.getElementById("round-status-badge");
-            badge.innerText = "Runde beendet (Tausch offen)";
-            badge.className = "status-pill ended";
+            // Platzierungen für ALLE Teams (auch außerhalb Top 10) speichern
+            ranked.forEach((sub, idx) => {
+                const rank = idx + 1;
+                db.ref(`roundResults/${currentRoundId}/${sub.teamPin}`).set({
+                    rank: rank,
+                    totalTeams: totalTeams,
+                    error: sub.error,
+                    teamName: sub.teamName,
+                    sessionId: currentSessionId
+                });
 
-            document.getElementById("problem-view").style.display = "none";
-            document.getElementById("reward-view").style.display = "block";
-            
-            let r = roundsData[currentRoundId];
-            let token = Math.random().toString(36).substring(2, 10);
-
-            db.ref('gameState').update({
-                status: "ended",
-                rewardToken: token,
-                rewardCard: r.rewardCard
-            });
-
-            submissions.forEach(sub => {
-                let pointsEarned = Math.max(10, 100 - sub.error);
+                const pointsEarned = Math.max(10, 100 - sub.error);
                 db.ref('semesterScores/' + sub.teamPin).once('value').then(snap => {
-                    let existing = snap.val() || { teamName: sub.teamName, totalPoints: 0, roundsPlayed: 0, lastRoundAdded: "", lastSessionAdded: "" };
-                    const alreadyCountedThisSession = existing.lastSessionAdded
-                        ? (existing.lastSessionAdded === currentSessionId)
-                        : (existing.lastRoundAdded === currentRoundId);
-
-                    if (!alreadyCountedThisSession) {
+                    const existing = snap.val() || { teamName: sub.teamName, totalPoints: 0, roundsPlayed: 0, lastSessionAdded: "" };
+                    if (existing.lastSessionAdded !== currentSessionId) {
                         db.ref('semesterScores/' + sub.teamPin).set({
                             teamName: sub.teamName,
-                            members: sub.members.length > 0 ? sub.members : (existing.members || []),
                             totalPoints: (Number(existing.totalPoints) || 0) + pointsEarned,
                             roundsPlayed: (Number(existing.roundsPlayed) || 0) + 1,
-                            lastRoundAdded: currentRoundId,
                             lastSessionAdded: currentSessionId
                         });
                     }
                 });
             });
 
-            document.getElementById("reward-name").textContent = "Belohnung: " + r.rewardName;
-            document.getElementById("reward-qrcode").innerHTML = ""; 
-            currentRewardUrl = `${STUDENT_URL}?newcard=${encodeURIComponent(r.rewardCard)}&round=${encodeURIComponent(currentRoundId)}&token=${encodeURIComponent(token)}`;
-            new QRCode(document.getElementById("reward-qrcode"), {
-                text: currentRewardUrl,
-                width: 240,
-                height: 240
+            // Runde beenden -> löst Booster Pack auf Student-Geräten aus
+            db.ref('gameState').update({
+                status: "ended",
+                endedAt: endedTimestamp
             });
+
+            openCeremonyOverlay();
         }
 
-        function toggleLeaderboardMode() {
-            if (!isAdminUnlocked) return;
-            showSemesterLb = !showSemesterLb;
-            let btn = document.getElementById("toggle-lb-btn");
-            let title = document.getElementById("lb-title");
+        // ==========================================
+        // EPISCHE SIEGEREHRUNG & KONFETTI
+        // ==========================================
+        function openCeremonyOverlay() {
+            clearCeremonyTimers();
+            stopConfetti();
 
-            if (showSemesterLb) {
-                btn.innerText = "Zeige: Runden-Leaderboard";
-                title.innerText = "Globales Semester-Leaderboard";
-            } else {
-                btn.innerText = "Zeige: Semester-Leaderboard";
-                title.innerText = "Live Runden-Leaderboard";
+            const r = roundsData[currentRoundId] || {};
+            document.getElementById("ceremony-heading").textContent = `Siegerehrung — ${r.title || ""}`;
+            document.getElementById("ceremony-list").innerHTML = "";
+            document.getElementById("btn-trigger-ceremony").style.display = "inline-block";
+            document.getElementById("btn-ceremony-done").style.display = "none";
+            document.getElementById("ceremony-screen").style.display = "flex";
+        }
+
+        function clearCeremonyTimers() {
+            ceremonyTimers.forEach(id => clearTimeout(id));
+            ceremonyTimers = [];
+        }
+
+        function runEpicCeremonySequence() {
+            clearCeremonyTimers();
+            document.getElementById("btn-trigger-ceremony").style.display = "none";
+            const listEl = document.getElementById("ceremony-list");
+            listEl.innerHTML = "";
+
+            const ranked = getSortedSubmissions();
+            const top10 = ranked.slice(0, 10);
+
+            if (top10.length === 0) {
+                listEl.innerHTML = `<div class="podium-card" style="justify-content: center;">Keine Einreichungen in dieser Runde.</div>`;
+                document.getElementById("btn-ceremony-done").style.display = "inline-block";
+                db.ref('gameState').update({ ceremonyFinishedAt: Date.now() });
+                return;
             }
-            renderLeaderboard();
+
+            // Von Platz 10 (bzw. letztem Platz der Top 10) rückwärts bis Platz 1
+            let delay = 300;
+            for (let i = top10.length - 1; i >= 0; i--) {
+                const rank = i + 1;
+                const team = top10[i];
+                const stepDelay = (rank <= 3) ? 1250 : 950;
+
+                const tId = setTimeout(() => {
+                    const card = document.createElement("div");
+                    let medal = `#${rank}`;
+                    let extraClass = "";
+                    if (rank === 3) { medal = "🥉 #3"; extraClass = "place-3"; }
+                    else if (rank === 2) { medal = "🥈 #2"; extraClass = "place-2"; }
+                    else if (rank === 1) { medal = "🏆 #1"; extraClass = "place-1"; }
+
+                    card.className = `podium-card ${extraClass}`;
+                    card.innerHTML = `
+                        <span>${medal} &nbsp; ${escapeHtml(team.teamName)}</span>
+                        <span>${team.error} Fehlerpunkte</span>
+                    `;
+                    // Immer oben einfügen, sodass Platz 1 ganz oben thront
+                    listEl.insertBefore(card, listEl.firstChild);
+
+                    if (rank === 1) {
+                        startConfetti();
+                        document.getElementById("btn-ceremony-done").style.display = "inline-block";
+                        db.ref('gameState').update({ ceremonyFinishedAt: Date.now() });
+                    }
+                }, delay);
+
+                ceremonyTimers.push(tId);
+                delay += stepDelay;
+            }
         }
 
+        function exitCeremonyToLeaderboard() {
+            clearCeremonyTimers();
+            stopConfetti();
+            document.getElementById("ceremony-screen").style.display = "none";
+            db.ref('gameState').update({ ceremonyFinishedAt: Date.now() });
+            switchLeaderboardTab("heute");
+            showLeaderboardView();
+        }
+
+        function startConfetti() {
+            const canvas = document.getElementById("confetti-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ["#fde047", "#10b981", "#38bdf8", "#f43f5e", "#a855f7", "#ffffff"];
+            const pieces = Array.from({ length: 160 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: 8 + Math.random() * 8,
+                h: 6 + Math.random() * 10,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: 2.5 + Math.random() * 4.5,
+                vx: -2 + Math.random() * 4,
+                rot: Math.random() * 360,
+                vRot: -6 + Math.random() * 12
+            }));
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+                    if (p.y > canvas.height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                confettiAnimFrame = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimFrame) {
+                cancelAnimationFrame(confettiAnimFrame);
+                confettiAnimFrame = null;
+            }
+            const canvas = document.getElementById("confetti-canvas");
+            if (canvas) {
+                const ctx = canvas.getContext("2d");
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // ==========================================
+        // LEADERBOARD RENDERING (Heute | Global)
+        // ==========================================
         function toggleDetails(index) {
-            let el = document.getElementById("details-" + index);
+            const el = document.getElementById("details-" + index);
             if (el) el.style.display = (el.style.display === "none") ? "block" : "none";
         }
 
         function renderLeaderboard() {
-            let container = document.getElementById("lb-content");
-            if (showSemesterLb) {
-                let list = Object.keys(semesterScores).map(pin => semesterScores[pin]);
+            const container = document.getElementById("lb-content");
+
+            if (activeLbTab === "global") {
+                const list = Object.keys(semesterScores).map(pin => semesterScores[pin]);
                 list.sort((a, b) => (Number(b.totalPoints) || 0) - (Number(a.totalPoints) || 0));
+
                 if (list.length === 0) {
-                    container.innerHTML = `<p style="text-align: center; color: #7f8c8d;">Noch keine Semester-Punkte vorhanden.</p>`;
+                    container.innerHTML = `<p style="text-align: center; color: #64748b; padding: 20px 0;">Noch keine globalen Punkte vorhanden.</p>`;
                     return;
                 }
-                let html = "";
-                list.forEach((entry, idx) => {
-                    let rankClass = idx === 0 ? "rank-1" : "";
-                    let safeName = escapeHtml(String(entry.teamName || "Team"));
-                    let safeRounds = Number(entry.roundsPlayed) || 0;
-                    let safePoints = Number(entry.totalPoints) || 0;
-                    html += `<div class="leaderboard-item">
-                                <div class="leaderboard-row ${rankClass}">
-                                    <span>#${idx + 1} - <b>${safeName}</b> <small>(${safeRounds} Runden)</small></span>
-                                    <span>${safePoints} Punkte</span>
-                                </div>
-                             </div>`;
-                });
-                container.innerHTML = html;
+
+                container.innerHTML = list.map((entry, idx) => {
+                    const rankClass = idx === 0 ? "lb-rank-1" : (idx === 1 ? "lb-rank-2" : (idx === 2 ? "lb-rank-3" : ""));
+                    return `
+                        <div class="lb-item">
+                            <div class="lb-row ${rankClass}">
+                                <span>#${idx + 1} — <b>${escapeHtml(String(entry.teamName || "Team"))}</b> <small style="color:#475569;">(${Number(entry.roundsPlayed) || 0} Runden)</small></span>
+                                <span><b>${Number(entry.totalPoints) || 0}</b> Punkte</span>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
                 return;
             }
 
-            submissions.sort((a, b) => a.error - b.error);
-            if (submissions.length === 0) {
-                container.innerHTML = `<p style="text-align: center; color: #7f8c8d;">Warte auf Einreichungen...</p>`;
+            // Tab "Heute"
+            const ranked = getSortedSubmissions();
+            if (ranked.length === 0) {
+                container.innerHTML = `<p style="text-align: center; color: #64748b; padding: 20px 0;">Noch keine Einreichungen in dieser Runde.</p>`;
                 return;
             }
-            let html = "";
-            submissions.forEach((sub, index) => {
-                let rankClass = index === 0 ? "rank-1" : "";
-                let cardsHtml = "";
-                sub.playedCards.forEach(cardKey => {
-                    let cName = escapeHtml(cardNames[cardKey] || String(cardKey));
-                    cardsHtml += `<span class="played-card">${cName}</span>`;
-                });
 
-                let safeTeamName = escapeHtml(sub.teamName);
-                let safeError = Number(sub.error) || 0;
-                let membersHtml = "";
-                if (sub.members && sub.members.length > 0) {
-                    const safeMembers = sub.members.map(m => escapeHtml(String(m))).join(", ");
-                    membersHtml = `<div style="margin-bottom: 8px;"><strong>Team:</strong> ${safeMembers}</div>`;
-                }
+            container.innerHTML = ranked.map((sub, index) => {
+                const rankClass = index === 0 ? "lb-rank-1" : (index === 1 ? "lb-rank-2" : (index === 2 ? "lb-rank-3" : ""));
+                const cardsHtml = sub.playedCards
+                    .map(k => `<span class="played-card-tag">${escapeHtml(cardNames[k] || String(k))}</span>`)
+                    .join("");
 
-                html += `<div class="leaderboard-item" onclick="toggleDetails(${index})">
-                            <div class="leaderboard-row ${rankClass}">
-                                <span>#${index + 1} - <b>${safeTeamName}</b></span>
-                                <span>${safeError} Fehlerpunkte ▾</span>
-                            </div>
-                            <div class="leaderboard-details" id="details-${index}" style="display: none;">
-                                ${membersHtml}
-                                <div><strong>Gespielte Karten:</strong></div>
-                                <div style="margin-top: 8px;">${cardsHtml}</div>
-                            </div>
-                         </div>`;
-            });
-            container.innerHTML = html;
+                return `
+                    <div class="lb-item" onclick="toggleDetails(${index})">
+                        <div class="lb-row ${rankClass}">
+                            <span>#${index + 1} — <b>${escapeHtml(sub.teamName)}</b></span>
+                            <span>${Number(sub.error) || 0} Fehlerpunkte ▾</span>
+                        </div>
+                        <div class="lb-details" id="details-${index}" style="display: none;">
+                            <div><strong>Gespielte Karten:</strong></div>
+                            <div>${cardsHtml}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
         }
     </script>
 </body>
