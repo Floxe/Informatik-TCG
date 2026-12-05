@@ -11,15 +11,17 @@
         :root {
             --primary: #0f172a;
             --secondary: #10b981;
+            --secondary-dark: #059669;
             --tu-blue: #006699;
             --gold: #d4af37;
-            --bg: #e2e8f0;
+            --bg: #ecfdf5;
             --text: #0f172a;
         }
         * { box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: var(--bg);
+            background: linear-gradient(180deg, #d1fae5 0%, #ecfdf5 45%, #e0f2fe 100%);
+            min-height: 100vh;
             color: var(--text);
             padding: 8px;
             text-align: center;
@@ -30,9 +32,10 @@
             background: #ffffff;
             padding: 12px 14px;
             border-radius: 16px;
+            border: 2px solid #0f172a;
             max-width: 480px;
             margin: 0 auto;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
         }
 
         /* Kompakte Top-Leiste */
@@ -41,12 +44,12 @@
             justify-content: space-between;
             align-items: center;
             gap: 6px;
-            background: #f1f5f9;
+            background: #f0fdf4;
             padding: 6px 10px;
             border-radius: 10px;
             margin-bottom: 10px;
             font-size: 0.84rem;
-            border: 1px solid #e2e8f0;
+            border: 1.5px solid #a7f3d0;
         }
         .profile-actions { display: flex; gap: 5px; }
         .chip-btn {
@@ -60,7 +63,7 @@
             cursor: pointer;
         }
         .chip-btn.tutorial { background: #2563eb; }
-        .chip-btn.transfer { background: #0f766e; }
+        .chip-btn.transfer { background: #0d9488; }
 
         .name-edit-box {
             display: none;
@@ -77,11 +80,11 @@
             font-size: 0.96rem;
             text-align: center;
             margin-bottom: 6px;
-            border: 1px solid #cbd5e1;
+            border: 1.5px solid #cbd5e1;
             border-radius: 8px;
         }
         .btn {
-            background: var(--secondary);
+            background: var(--secondary-dark);
             color: #ffffff;
             border: none;
             padding: 11px 14px;
@@ -93,31 +96,48 @@
             margin-top: 6px;
             transition: background 0.15s, transform 0.1s;
         }
-        .btn:hover { background: #059669; }
+        .btn:hover { background: #047857; }
         .btn:disabled { background: #94a3b8; cursor: not-allowed; }
         .btn-outline {
-            background: transparent;
-            color: #475569;
-            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
             padding: 8px 12px;
             font-size: 0.86rem;
             margin-top: 10px;
         }
+        .btn-outline:hover { background: #f8fafc; }
 
-        /* Team-Header-Zeile: PIN | Teamname | Mini-QR */
+        /* Reset-Hinweis Banner nach Geräte-Übertragung */
+        .reset-notice-banner {
+            display: none;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1.5px solid #10b981;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        /* Team-Header-Zeile: PIN | Teamname | Mini-QR (Smaragdgrün + dunkler Akzent) */
         .team-compact-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            background: #0f172a;
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
             color: #ffffff;
+            border: 2px solid #0f172a;
             padding: 8px 12px;
-            border-radius: 10px;
+            border-radius: 12px;
             margin-bottom: 8px;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.18);
         }
         .team-pin-pill {
-            background: rgba(255,255,255,0.14);
+            background: rgba(15, 23, 42, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             padding: 4px 9px;
             border-radius: 6px;
             font-size: 0.85rem;
@@ -131,6 +151,7 @@
             text-overflow: ellipsis;
             white-space: nowrap;
             flex: 1;
+            text-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
         }
         .mini-qr-btn {
             background: #ffffff;
@@ -141,7 +162,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            border: 2px solid #38bdf8;
+            border: 2px solid #0f172a;
         }
 
         /* Kompakte Rollen- & Mitglieder-Leiste */
@@ -198,10 +219,10 @@
         }
         .member-badge.leader { background: #fef3c7; color: #92400e; }
 
-        /* Platzierungs-Banner (erscheint ~10 Sek nach Siegerehrung) */
+        /* Platzierungs-Banner (erscheint erst nach Ende der Siegerehrung) */
         .rank-result-banner {
             display: none;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            background: linear-gradient(135deg, #065f46 0%, #0f172a 100%);
             color: #fde047;
             border: 2px solid #eab308;
             border-radius: 10px;
@@ -382,7 +403,7 @@
             padding: 0 4px;
             position: relative;
             z-index: 1;
-            margin-bottom: -32px; /* Lässt unteres 1/3 hinter dem Button verschwinden */
+            margin-bottom: -32px;
             pointer-events: none;
         }
         .selected-cards-dock.has-cards {
@@ -404,7 +425,6 @@
             flex-direction: column;
             overflow: hidden;
             transition: transform 0.18s;
-            /* Sanftes Verschwinden / Ausblenden im unteren Drittel hinter dem Button */
             -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 56%, rgba(0,0,0,0.18) 100%);
             mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 56%, rgba(0,0,0,0.18) 100%);
         }
@@ -439,7 +459,7 @@
         /* Eingeklappte "Eigene Karten" Sektion im Team */
         .collapsible-own-box {
             margin-top: 10px;
-            border: 1px solid #cbd5e1;
+            border: 1.5px solid #cbd5e1;
             border-radius: 10px;
             background: #f8fafc;
             overflow: hidden;
@@ -468,7 +488,7 @@
         #booster-overlay {
             position: fixed;
             inset: 0;
-            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+            background: radial-gradient(circle at center, #065f46 0%, #0f172a 75%, #020617 100%);
             display: none;
             flex-direction: column;
             justify-content: center;
@@ -486,7 +506,7 @@
         }
         .booster-sub-top {
             font-size: 0.88rem;
-            color: #cbd5e1;
+            color: #d1fae5;
             margin: 0 0 14px 0;
         }
 
@@ -544,7 +564,7 @@
             letter-spacing: 0.4px;
         }
 
-        /* Hauptkörper des Booster Packs (bleibt nach dem Öffnen sichtbar!) */
+        /* Hauptkörper des Booster Packs */
         .booster-body {
             position: relative;
             width: 230px;
@@ -680,6 +700,7 @@
         .modal-card {
             background: #ffffff;
             border-radius: 14px;
+            border: 2px solid #0f172a;
             max-width: 440px;
             width: 100%;
             max-height: 90vh;
@@ -694,9 +715,9 @@
             font-size: 1.25rem;
         }
         .tut-step {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-left: 4px solid var(--secondary);
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-left: 4px solid var(--secondary-dark);
             border-radius: 8px;
             padding: 9px 11px;
             margin-bottom: 8px;
@@ -718,9 +739,10 @@
         .modal-btn-row button { margin-top: 0; }
 
         #view-start, #view-leader, #view-member { display: none; }
-        .saved-team-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
-        .trade-box { background: #fdf4ff; border: 1px solid #f0abfc; padding: 12px; border-radius: 10px; margin-top: 12px; }
-        .success-msg { background: #dcfce7; color: #166534; padding: 12px; border-radius: 10px; margin-top: 8px; font-weight: 800; display: none; font-size: 0.92rem; }
+        .saved-team-box { background: #eff6ff; border: 1.5px solid #93c5fd; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+        .start-team-box { background: #f0fdf4; padding: 11px; border-radius: 10px; border: 1.5px solid #a7f3d0; margin-bottom: 10px; }
+        .trade-box { background: #fdf4ff; border: 1.5px solid #e9d5ff; padding: 12px; border-radius: 10px; margin-top: 12px; }
+        .success-msg { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 12px; border-radius: 10px; margin-top: 8px; font-weight: 800; display: none; font-size: 0.92rem; }
         .error-toast { color: #dc2626; font-weight: 700; font-size: 0.82rem; min-height: 16px; margin-top: 4px; }
     </style>
 </head>
@@ -742,7 +764,7 @@
                 <strong>3. Meilenstein lösen &amp; Booster Pack öffnen</strong>
                 Wählt gemeinsam <b>bis zu 5 Karten</b> aus, deren Punktesumme möglichst genau die Zielwerte am Beamer trifft. Nach Rundenende erhaltet ihr ein Booster Pack mit 2 neuen Karten!
             </div>
-            <div style="margin-top: 10px;">
+            <div id="tut-name-wrapper" style="margin-top: 10px;">
                 <label for="tut-name-input" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Username:</label>
                 <input type="text" id="tut-name-input" maxlength="20" autocomplete="off" placeholder="z. B. Alex">
             </div>
@@ -755,20 +777,37 @@
         <div class="modal-card" onclick="event.stopPropagation()">
             <h2>Deck auf neues Gerät übertragen</h2>
             <p style="font-size: 0.86rem; color: #334155; margin: 0 0 10px 0;">
-                Scanne diesen QR-Code mit dem neuen Gerät (oder gib den 4-stelligen Code dort ein). Danach wird dein Deck auf diesem alten Gerät gelöscht.
+                Scanne diesen QR-Code mit dem neuen Gerät (oder gib den 4-stelligen Code dort ein). Danach wird dein Deck auf diesem alten Gerät mit 3 neuen Karten zurückgesetzt.
             </p>
             <div id="transfer-qr-target" style="display: flex; justify-content: center; margin: 10px 0;"></div>
             <div style="text-align: center; font-size: 1.15rem; font-weight: 800; margin-bottom: 8px;">
-                Transfer-Code: <span id="transfer-pin-text" style="color: #0f766e;">----</span>
+                Transfer-Code: <span id="transfer-pin-text" style="color: #0d9488;">----</span>
             </div>
             <div id="transfer-status-msg" style="text-align: center; font-size: 0.84rem; color: #475569; margin-bottom: 10px;">
                 Warte auf neues Gerät...
             </div>
             <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 10px 0;">
             <input type="tel" id="transfer-code-input" maxlength="4" inputmode="numeric" placeholder="4-stelliger Transfer-Code">
-            <button type="button" class="btn" style="background: #0f766e;" onclick="claimDeviceTransferByCode()">Deck von altem Gerät übernehmen</button>
+            <button type="button" class="btn" style="background: #0d9488;" onclick="requestClaimDeviceTransfer()">Deck von altem Gerät übernehmen</button>
             <div id="transfer-error" class="error-toast"></div>
             <button type="button" class="btn btn-outline" onclick="closeTransferModal()">Schließen</button>
+        </div>
+    </div>
+
+    <!-- BESTÄTIGUNGS-MODAL FÜR GERÄTE-TRANSFER (Auf dem scannenden/empfangenden Gerät) -->
+    <div id="transfer-confirm-modal" class="modal-backdrop" style="z-index: 2700;">
+        <div class="modal-card">
+            <h2>Gerät überschreiben bestätigen?</h2>
+            <p style="font-size: 0.88rem; color: #334155; line-height: 1.45; margin: 0 0 10px 0;">
+                Möchtest du das Deck vom anderen Gerät übernehmen? <b>Dieses Gerät (das aktuelle Gerät) wird dabei überschrieben</b> und verliert sein bisheriges Deck.
+            </p>
+            <p style="font-size: 0.84rem; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 8px 10px; margin: 0;">
+                Das alte Gerät wird anschließend automatisch mit <b>3 neuen Startkarten</b> zurückgesetzt.
+            </p>
+            <div class="modal-btn-row">
+                <button type="button" class="btn btn-outline" onclick="cancelPendingDeviceTransfer()">Abbrechen</button>
+                <button type="button" class="btn" style="background: #dc2626;" onclick="executeConfirmedDeviceTransfer()">Ja, überschreiben</button>
+            </div>
         </div>
     </div>
 
@@ -835,8 +874,8 @@
             <span>Name: <b id="player-name-display">...</b></span>
             <div class="profile-actions">
                 <button type="button" class="chip-btn" onclick="toggleNameEdit()">Name</button>
-                <button type="button" class="chip-btn transfer" onclick="openTransferModal()">Gerät QR</button>
-                <button type="button" class="chip-btn tutorial" onclick="openTutorialModal()">Tutorial</button>
+                <button type="button" class="chip-btn transfer" id="btn-device-transfer" onclick="openTransferModal()">Gerät QR</button>
+                <button type="button" class="chip-btn tutorial" onclick="openTutorialModal(false)">Tutorial</button>
             </div>
         </div>
         <div class="name-edit-box" id="name-edit-box">
@@ -844,12 +883,17 @@
             <button class="btn" style="padding: 8px;" onclick="savePlayerName()">Speichern</button>
         </div>
 
-        <!-- PLATZIERUNGS-BANNER (erscheint ~10 Sek nach Siegerehrung) -->
+        <!-- HINWEIS NACH GERÄTE-RESET -->
+        <div id="reset-notice-banner" class="reset-notice-banner">
+            Dein Deck wurde auf das neue Gerät übertragen. Dieses Gerät wurde mit 3 neuen Startkarten zurückgesetzt.
+        </div>
+
+        <!-- PLATZIERUNGS-BANNER (erscheint erst nach Ende der Siegerehrung) -->
         <div id="rank-result-banner" class="rank-result-banner"></div>
 
         <!-- 1. START VIEW -->
         <div id="view-start">
-            <h1 style="margin: 0 0 2px 0; font-size: 1.35rem;">History of Informatics TCG</h1>
+            <h1 style="margin: 0 0 2px 0; font-size: 1.35rem; color: #059669;">History of Informatics TCG</h1>
             <p style="font-size: 0.82rem; color: #475569; margin: 0 0 10px 0;" id="active-round-banner">Verbinde mit Hörsaal...</p>
 
             <div id="saved-team-section" class="saved-team-box" style="display: none;">
@@ -860,10 +904,10 @@
                 <button class="btn" style="margin-top: 2px; background: #2563eb; padding: 9px;" onclick="reactivateSavedTeam()">Team für diese Runde öffnen</button>
             </div>
 
-            <div style="background: #f8fafc; padding: 11px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 10px;">
+            <div class="start-team-box">
                 <input type="text" id="team-name" maxlength="25" autocomplete="off" placeholder="Neuer Team-Name">
                 <button class="btn" style="padding: 10px;" onclick="createTeam()">Neues Team gründen</button>
-                <hr style="margin: 10px 0; border: none; border-top: 1px solid #cbd5e1;">
+                <hr style="margin: 10px 0; border: none; border-top: 1px solid #a7f3d0;">
                 <input type="tel" id="join-pin" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Team-PIN (4 Zahlen)">
                 <button class="btn" style="background: var(--primary); padding: 10px;" onclick="joinTeam(false)">Team beitreten</button>
                 <div id="join-error" class="error-toast"></div>
@@ -899,7 +943,7 @@
             </div>
         </div>
 
-        <!-- 2. LEADER VIEW (Kompakt: Pool oben -> Submit Dock mit 2/3 Karten -> Eingeklappte eigene Karten) -->
+        <!-- 2. LEADER VIEW -->
         <div id="view-leader">
             <div class="team-compact-header">
                 <span class="team-pin-pill">PIN: <span id="team-pin-display"></span></span>
@@ -944,7 +988,7 @@
             <button class="btn btn-outline" onclick="leaveCurrentTeam()">Team verlassen</button>
         </div>
 
-        <!-- 3. MEMBER VIEW (Kompakt: Pool oben -> Eingeklappte eigene Karten) -->
+        <!-- 3. MEMBER VIEW -->
         <div id="view-member">
             <div class="team-compact-header">
                 <span class="team-pin-pill">PIN: <span id="member-team-pin"></span></span>
@@ -1000,8 +1044,12 @@
         const MAX_TEAM_SIZE = 5;
         const MAX_SAVED_TEAMS = 3;
 
-        // Alte unsichere Deck-Speicherung aus localStorage entfernen
         localStorage.removeItem("myInformaticsTCGDeck_v2");
+
+        if (sessionStorage.getItem("tcgResetNotice") === "1") {
+            sessionStorage.removeItem("tcgResetNotice");
+            document.getElementById("reset-notice-banner").style.display = "block";
+        }
 
         function sanitizeText(raw, maxLen) {
             if (typeof raw !== "string") return "";
@@ -1267,6 +1315,7 @@
         let currentCeremonyFinishedAt = null;
 
         let currentRoomSubmitted = false;
+        let currentRoomMemberNames = [];
         let teamPoolSet = new Set();
         let selectedCards = [];
 
@@ -1279,6 +1328,7 @@
         let activeTradePin = "";
         let activeTransferPin = "";
         let transferListenerRef = null;
+        let pendingTransferClaim = null;
 
         // --- Backend User-Deck laden / initialisieren ---
         function generateStarterDeck() {
@@ -1367,8 +1417,9 @@
             }
         }
 
-        // --- Geräte-Transfer per QR-Code ---
+        // --- Geräte-Transfer per QR-Code & Bestätigungsdialog ---
         function openTransferModal() {
+            if (currentRoom.length === 4) return;
             document.getElementById("transfer-error").textContent = "";
             activeTransferPin = Math.floor(1000 + Math.random() * 9000).toString();
             const token = Math.random().toString(36).substring(2, 10);
@@ -1394,7 +1445,7 @@
                 if (!snap.exists()) return;
                 const t = snap.val();
                 if (t.status === "claimed") {
-                    // Auf altem Gerät sofort aus den Browserdaten löschen!
+                    // Altes Gerät wird komplett gelöscht & mit neuer ID + 3 neuen Karten neu gestartet
                     db.ref('deviceTransfers/' + activeTransferPin).remove();
                     localStorage.removeItem("myTCGPlayerId");
                     localStorage.removeItem("myTCGPlayerName");
@@ -1402,6 +1453,7 @@
                     localStorage.removeItem("mySavedTCGTeams_v2");
                     localStorage.removeItem("lastActiveTeamPin");
                     localStorage.removeItem("tcgSubmittedSessionsByDevice_v1");
+                    sessionStorage.setItem("tcgResetNotice", "1");
                     window.location.href = window.location.pathname;
                 }
             });
@@ -1421,54 +1473,92 @@
             document.getElementById("transfer-modal").style.display = "none";
         }
 
-        function claimDeviceTransferByCode(urlPin, urlToken) {
+        function requestClaimDeviceTransfer(urlPin, urlToken) {
             const pin = sanitizePin(urlPin || document.getElementById("transfer-code-input").value);
             const errEl = document.getElementById("transfer-error");
-            errEl.textContent = "";
+            if (errEl) errEl.textContent = "";
 
             if (pin.length !== 4) {
-                errEl.textContent = "Bitte 4-stelligen Transfer-Code eingeben.";
+                if (errEl) errEl.textContent = "Bitte 4-stelligen Transfer-Code eingeben.";
+                initStartScreen();
                 return;
             }
 
             db.ref('deviceTransfers/' + pin).once('value').then(snap => {
                 if (!snap.exists()) {
-                    errEl.textContent = "Transfer-Code ungültig oder abgelaufen.";
+                    if (errEl) errEl.textContent = "Transfer-Code ungültig oder abgelaufen.";
+                    initStartScreen();
                     return;
                 }
                 const data = snap.val();
                 if (urlToken && data.token !== urlToken) {
-                    errEl.textContent = "Ungültiger Transfer-Token.";
+                    if (errEl) errEl.textContent = "Ungültiger Transfer-Token.";
+                    initStartScreen();
                     return;
                 }
                 if (!data.userId || data.userId === myPlayerId) {
-                    errEl.textContent = "Dieser Code gehört bereits zu diesem Gerät.";
+                    if (errEl) errEl.textContent = "Dieser Code gehört bereits zu diesem Gerät.";
+                    initStartScreen();
                     return;
                 }
 
-                myPlayerId = data.userId;
-                localStorage.setItem("myTCGPlayerId", myPlayerId);
-                db.ref('deviceTransfers/' + pin).update({ status: "claimed" }).then(() => {
-                    window.location.href = window.location.pathname;
-                });
+                pendingTransferClaim = { pin: pin, userId: data.userId };
+                document.getElementById("transfer-confirm-modal").style.display = "flex";
+            });
+        }
+
+        function cancelPendingDeviceTransfer() {
+            pendingTransferClaim = null;
+            document.getElementById("transfer-confirm-modal").style.display = "none";
+            if (window.location.search.includes("transferPin")) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+                initStartScreen();
+            }
+        }
+
+        function executeConfirmedDeviceTransfer() {
+            if (!pendingTransferClaim) return;
+            const { pin, userId } = pendingTransferClaim;
+            pendingTransferClaim = null;
+            document.getElementById("transfer-confirm-modal").style.display = "none";
+
+            myPlayerId = userId;
+            localStorage.setItem("myTCGPlayerId", myPlayerId);
+            localStorage.removeItem("activeTCGSession");
+            localStorage.removeItem("mySavedTCGTeams_v2");
+            localStorage.removeItem("lastActiveTeamPin");
+            localStorage.removeItem("tcgSubmittedSessionsByDevice_v1");
+
+            db.ref('deviceTransfers/' + pin).update({ status: "claimed" }).then(() => {
+                window.location.href = window.location.pathname;
             });
         }
 
         // --- Tutorial & Name ---
-        function openTutorialModal() {
-            document.getElementById("tut-name-input").value = myPlayerName.startsWith("Studi-") ? "" : myPlayerName;
+        function openTutorialModal(isInitial = false) {
+            const nameWrapper = document.getElementById("tut-name-wrapper");
+            if (isInitial) {
+                nameWrapper.style.display = "block";
+                document.getElementById("tut-name-input").value = myPlayerName.startsWith("Studi-") ? "" : myPlayerName;
+            } else {
+                nameWrapper.style.display = "none";
+                document.getElementById("tut-name-input").value = "";
+            }
             document.getElementById("tutorial-modal").style.display = "flex";
         }
 
         function closeTutorialModal() {
-            const tutName = sanitizePlayerName(document.getElementById("tut-name-input").value);
-            if (tutName) {
-                myPlayerName = tutName;
-                localStorage.setItem("myTCGPlayerName", myPlayerName);
-                syncNameDisplays();
-                db.ref(`users/${myPlayerId}/name`).set(myPlayerName);
-                if (currentRoom.length === 4) {
-                    db.ref(`rooms/${currentRoom}/members/${myPlayerId}/name`).set(myPlayerName);
+            const nameWrapper = document.getElementById("tut-name-wrapper");
+            if (nameWrapper && nameWrapper.style.display !== "none") {
+                const tutName = sanitizePlayerName(document.getElementById("tut-name-input").value);
+                if (tutName) {
+                    myPlayerName = tutName;
+                    localStorage.setItem("myTCGPlayerName", myPlayerName);
+                    syncNameDisplays();
+                    db.ref(`users/${myPlayerId}/name`).set(myPlayerName);
+                    if (currentRoom.length === 4) {
+                        db.ref(`rooms/${currentRoom}/members/${myPlayerId}/name`).set(myPlayerName);
+                    }
                 }
             }
             localStorage.setItem("tcgTutorialSeen_v1", "true");
@@ -1559,7 +1649,7 @@
                 mini.querySelector("span").textContent = card.name;
 
                 mini.onclick = () => {
-                    if (currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId)) return;
+                    if (currentRoundStatus !== "active" || currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId)) return;
                     const idx = selectedCards.indexOf(cardKey);
                     if (idx !== -1) {
                         selectedCards.splice(idx, 1);
@@ -1575,10 +1665,10 @@
         function rebuildLeaderPoolCarousel() {
             if (!leaderPoolCarousel) return;
             leaderPoolCarousel.clear();
+            const hideSelected = (currentRoundStatus !== "ended");
             teamPoolSet.forEach(cardKey => {
-                // Ausgewählte Karten verschwinden aus dem Pool-Karussell
-                if (selectedCards.includes(cardKey)) return;
-                const el = createCardElement(cardKey, true);
+                if (hideSelected && selectedCards.includes(cardKey)) return;
+                const el = createCardElement(cardKey, currentRoundStatus === "active");
                 if (el) leaderPoolCarousel.addCardElement(el, cardKey);
             });
         }
@@ -1593,6 +1683,12 @@
             if (currentRoomSubmitted) {
                 dockWrapper.style.display = "none";
                 successMsg.style.display = "block";
+                return;
+            }
+
+            if (currentRoundStatus === "ended") {
+                dockWrapper.style.display = "none";
+                successMsg.style.display = "none";
                 return;
             }
 
@@ -1664,6 +1760,11 @@
             updateSubmitButtonState();
 
             if (currentRoundStatus === "ended") {
+                // Nach Rundenende wieder ALLE Karten (inkl. der gespielten) im Team-Pool anzeigen
+                selectedCards = [];
+                renderSelectedCardsDock();
+                rebuildLeaderPoolCarousel();
+
                 checkEligibleBoosterPack();
                 scheduleTeamRankReveal();
             }
@@ -1704,7 +1805,6 @@
         }
 
         function prepareAndShowBoosterPack() {
-            // 2 zufällige Karten wählen, die die Person noch NICHT hat
             const unowned = Object.keys(allCards).filter(k => !myDeck.includes(k));
             for (let i = unowned.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -1717,14 +1817,12 @@
                 return;
             }
 
-            // Sofort sicher im Backend speichern
             const updatedDeck = [...myDeck, ...drawnCards];
             const updates = {};
             updates[`users/${myPlayerId}/deck`] = updatedDeck;
             updates[`users/${myPlayerId}/claimedBoosters/${currentSessionId}`] = true;
             db.ref().update(updates);
 
-            // Overlay zurücksetzen & öffnen
             const flap = document.getElementById("booster-top-flap");
             const body = document.getElementById("booster-body");
             const cardsStage = document.getElementById("booster-cards-stage");
@@ -1736,6 +1834,7 @@
             cardsStage.style.display = "none";
             progressBar.style.width = "0%";
             document.getElementById("booster-heading").textContent = "Booster Pack erhalten";
+            document.getElementById("booster-sub").textContent = "Dein Booster Pack mit 2 neuen Karten wartet!";
 
             cardsRow.innerHTML = "";
             drawnCards.forEach(cKey => {
@@ -1783,17 +1882,24 @@
             flap.onmousedown = e => onStart(e.clientX);
             flap.onmousemove = e => onMove(e.clientX);
             flap.onmouseup = onEnd;
-            flap.onclick = () => triggerOpen(); // Fallback für schnellen Tap
+            flap.onclick = () => triggerOpen();
         }
 
         function finishBoosterOpening() {
             document.getElementById("booster-overlay").style.display = "none";
+            if (currentRoundStatus === "ended") {
+                selectedCards = [];
+                renderSelectedCardsDock();
+                rebuildLeaderPoolCarousel();
+            }
         }
 
         // ==========================================
-        // PLATZIERUNGS-ANZEIGE (~10 SEK NACH SIEGEREHRUNG)
+        // PLATZIERUNGS-ANZEIGE (ERST NACH ENDE DER SIEGEREHRUNG AM BEAMER)
         // ==========================================
         function scheduleTeamRankReveal() {
+            if (!currentCeremonyFinishedAt) return;
+
             const teamPinToCheck = currentRoom.length === 4
                 ? currentRoom
                 : sanitizePin(localStorage.getItem("lastActiveTeamPin") || "");
@@ -1802,15 +1908,15 @@
             if (roundResultListenerRef) roundResultListenerRef.off();
             roundResultListenerRef = db.ref(`roundResults/${currentRoundId}/${teamPinToCheck}`);
             roundResultListenerRef.on('value', snap => {
-                if (!snap.exists()) return;
+                if (!snap.exists() || !currentCeremonyFinishedAt) return;
                 const res = snap.val();
                 if (res.sessionId && res.sessionId !== currentSessionId) return;
 
-                const referenceTime = currentCeremonyFinishedAt || currentEndedAt || Date.now();
-                const waitMs = Math.max(0, (referenceTime + 10000) - Date.now());
+                const waitMs = Math.max(0, (currentCeremonyFinishedAt + 1200) - Date.now());
 
                 if (rankRevealTimeout) clearTimeout(rankRevealTimeout);
                 rankRevealTimeout = setTimeout(() => {
+                    if (!currentCeremonyFinishedAt) return;
                     const banner = document.getElementById("rank-result-banner");
                     banner.textContent = `🏆 Euer Team (${res.teamName}): Platz ${res.rank} von ${res.totalTeams} (${res.error} Fehlerpunkte)`;
                     banner.style.display = "block";
@@ -1855,6 +1961,7 @@
             document.getElementById("view-leader").style.display = "none";
             document.getElementById("view-member").style.display = "none";
             document.getElementById("view-start").style.display = "block";
+            document.getElementById("btn-device-transfer").style.display = "inline-block";
 
             if (!startCarousel) {
                 startCarousel = new CylinderCarousel("carousel-start");
@@ -1877,7 +1984,7 @@
             }
 
             if (!localStorage.getItem("tcgTutorialSeen_v1")) {
-                openTutorialModal();
+                openTutorialModal(true);
             }
         }
 
@@ -1890,7 +1997,7 @@
 
         attachUserBackendListener(myPlayerId, () => {
             if (urlTransferPin.length === 4 && urlTransferToken) {
-                claimDeviceTransferByCode(urlTransferPin, urlTransferToken);
+                requestClaimDeviceTransfer(urlTransferPin, urlTransferToken);
                 return;
             }
             if (urlRoom.length === 4) {
@@ -1934,7 +2041,7 @@
             }
         });
 
-        // --- Kompakte UI Interaktionen (Mitglieder Drawer, Eigene Karten, Vollbild Join-QR) ---
+        // --- Kompakte UI Interaktionen ---
         function toggleMembersDrawer(role) {
             const drawer = document.getElementById(role + "-members-drawer");
             drawer.style.display = (drawer.style.display === "block") ? "none" : "block";
@@ -1982,6 +2089,7 @@
             localStorage.removeItem("activeTCGSession");
             currentRoom = "";
             currentRoomSubmitted = false;
+            currentRoomMemberNames = [];
             teamPoolSet.clear();
             selectedCards = [];
             window.history.replaceState({}, document.title, window.location.pathname);
@@ -2022,11 +2130,12 @@
             document.getElementById("view-start").style.display = "none";
             document.getElementById("view-member").style.display = "none";
             document.getElementById("view-leader").style.display = "block";
+            document.getElementById("btn-device-transfer").style.display = "none";
+
             document.getElementById("team-pin-display").textContent = currentRoom;
             document.getElementById("leader-team-name").textContent = teamName;
             renderMiniJoinQr("leader-mini-qr", currentRoom);
 
-            // Eigene Karten standardmäßig eingeklappt
             document.getElementById("leader-own-body").style.display = "none";
             document.getElementById("leader-own-arrow").textContent = "▸ Ausklappen";
 
@@ -2040,7 +2149,7 @@
             refreshAllOwnDecksUI();
 
             leaderPoolCarousel = new CylinderCarousel("carousel-leader-pool", (cardEl, cardKey) => {
-                if (currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId)) return;
+                if (currentRoundStatus !== "active" || currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId)) return;
                 const errBox = document.getElementById("leader-error");
                 errBox.textContent = "";
 
@@ -2118,6 +2227,8 @@
                 document.getElementById("view-start").style.display = "none";
                 document.getElementById("view-leader").style.display = "none";
                 document.getElementById("view-member").style.display = "block";
+                document.getElementById("btn-device-transfer").style.display = "none";
+
                 document.getElementById("member-team-pin").textContent = currentRoom;
                 document.getElementById("member-team-name").textContent = teamName;
                 renderMiniJoinQr("member-mini-qr", currentRoom);
@@ -2154,11 +2265,16 @@
                 toggleBtn.textContent = `${memberIds.length}/${MAX_TEAM_SIZE} Teammitglieder ▾`;
                 drawerEl.innerHTML = "";
 
+                const namesList = [];
+                const hideSelected = (currentRoundStatus !== "ended");
+
                 memberIds.forEach(pid => {
                     const entry = membersObj[pid];
                     const cardsArr = Array.isArray(entry) ? entry : (entry && Array.isArray(entry.cards) ? entry.cards : []);
                     const mName = (entry && entry.name) ? sanitizePlayerName(entry.name) : "Teammitglied";
                     const mLeader = Boolean(entry && entry.isLeader);
+
+                    namesList.push(mName);
 
                     const badge = document.createElement("span");
                     badge.className = "member-badge" + (mLeader ? " leader" : "");
@@ -2170,8 +2286,8 @@
                         if (teamPoolSet.has(cardKey)) return;
                         teamPoolSet.add(cardKey);
                         if (isLeader) {
-                            if (!selectedCards.includes(cardKey) && leaderPoolCarousel) {
-                                const el = createCardElement(cardKey, true);
+                            if ((!hideSelected || !selectedCards.includes(cardKey)) && leaderPoolCarousel) {
+                                const el = createCardElement(cardKey, currentRoundStatus === "active");
                                 if (el) leaderPoolCarousel.addCardElement(el, cardKey);
                             }
                         } else if (memberPoolCarousel) {
@@ -2180,6 +2296,8 @@
                         }
                     });
                 });
+
+                currentRoomMemberNames = namesList;
             });
         }
 
@@ -2221,11 +2339,12 @@
             markDeviceSubmittedSession(currentSessionId);
 
             const validSelection = selectedCards.filter(k => Object.prototype.hasOwnProperty.call(allCards, k)).slice(0, 5);
+            const memberNames = currentRoomMemberNames.length > 0 ? currentRoomMemberNames : [myPlayerName];
 
-            // DSGVO: Im öffentlichen Leaderboard nur Team-PIN, Teamname & gespielte Karten speichern
             db.ref(`leaderboard/${currentRoundId}/${currentRoom}`).set({
                 teamPin: currentRoom,
                 teamName: teamName,
+                memberNames: memberNames,
                 playedCards: validSelection,
                 sessionId: currentSessionId,
                 timestamp: Date.now()
