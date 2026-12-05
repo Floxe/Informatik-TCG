@@ -2,49 +2,96 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Informatics TCG - Spielansicht</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>History of Informatics TCG</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         :root {
-            --primary: #1e293b;
+            --primary: #0f172a;
             --secondary: #10b981;
+            --tu-blue: #006699;
             --gold: #d4af37;
             --bg: #e2e8f0;
-            --text: #1e293b;
+            --text: #0f172a;
         }
         * { box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             background: var(--bg);
             color: var(--text);
-            padding: 10px;
+            padding: 8px;
             text-align: center;
             margin: 0;
             overflow-x: hidden;
         }
-        .container {
-            background: white;
-            padding: 18px;
-            border-radius: 14px;
-            max-width: 520px;
+        .app-container {
+            background: #ffffff;
+            padding: 12px 14px;
+            border-radius: 16px;
+            max-width: 480px;
             margin: 0 auto;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+        }
+
+        /* Kompakte Top-Leiste */
+        .profile-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 6px 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 0.84rem;
+            border: 1px solid #e2e8f0;
+        }
+        .profile-actions { display: flex; gap: 5px; }
+        .chip-btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .chip-btn.tutorial { background: #2563eb; }
+        .chip-btn.transfer { background: #0f766e; }
+
+        .name-edit-box {
+            display: none;
+            background: #f8fafc;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 10px;
+        }
+
+        input, select {
+            padding: 9px 10px;
+            width: 100%;
+            font-size: 0.96rem;
+            text-align: center;
+            margin-bottom: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
         }
         .btn {
             background: var(--secondary);
-            color: white;
+            color: #ffffff;
             border: none;
-            padding: 13px;
+            padding: 11px 14px;
             width: 100%;
-            border-radius: 8px;
-            font-size: 1.02em;
+            border-radius: 10px;
+            font-size: 0.96rem;
+            font-weight: 800;
             cursor: pointer;
-            margin-top: 8px;
-            font-weight: bold;
-            transition: background 0.2s;
+            margin-top: 6px;
+            transition: background 0.15s, transform 0.1s;
         }
         .btn:hover { background: #059669; }
         .btn:disabled { background: #94a3b8; cursor: not-allowed; }
@@ -52,173 +99,141 @@
             background: transparent;
             color: #475569;
             border: 1px solid #cbd5e1;
-            padding: 9px 14px;
-            font-size: 0.9em;
-            margin-top: 12px;
+            padding: 8px 12px;
+            font-size: 0.86rem;
+            margin-top: 10px;
         }
-        .btn-outline:hover { background: #f1f5f9; }
 
-        input, select {
-            padding: 10px;
-            width: 100%;
-            font-size: 1.05em;
-            text-align: center;
+        /* Team-Header-Zeile: PIN | Teamname | Mini-QR */
+        .team-compact-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 10px;
             margin-bottom: 8px;
-            border: 1px solid #cbd5e1;
+        }
+        .team-pin-pill {
+            background: rgba(255,255,255,0.14);
+            padding: 4px 9px;
             border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            white-space: nowrap;
         }
-
-        /* Modals (Onboarding & Einreich-Bestätigung) */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.78);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            padding: 14px;
-            z-index: 1500;
+        .team-name-center {
+            font-weight: 800;
+            font-size: 1.02rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
         }
-        .modal-card {
-            background: white;
-            border-radius: 14px;
-            max-width: 460px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            padding: 20px;
-            text-align: left;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.35);
-        }
-        .modal-card h2 {
-            margin: 0 0 10px 0;
-            text-align: center;
-            color: var(--primary);
-            font-size: 1.35em;
-        }
-        .tut-step {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-left: 4px solid var(--secondary);
-            border-radius: 8px;
-            padding: 10px 12px;
-            margin-bottom: 10px;
-            font-size: 0.92em;
-            line-height: 1.4;
-        }
-        .tut-step strong {
-            display: block;
-            color: var(--primary);
-            margin-bottom: 2px;
-        }
-        .confirm-list {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 10px 14px;
-            margin: 12px 0;
-            font-size: 0.95em;
-        }
-        .confirm-list div {
-            padding: 4px 0;
-            border-bottom: 1px solid #e2e8f0;
-            font-weight: bold;
-        }
-        .confirm-list div:last-child {
-            border-bottom: none;
-        }
-        .modal-btn-row {
-            display: flex;
-            gap: 10px;
-            margin-top: 12px;
-        }
-        .modal-btn-row button {
-            margin-top: 0;
-        }
-
-        /* Profil-Leiste (Spielername + Hilfe) */
-        .profile-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-            background: #f1f5f9;
-            padding: 8px 10px;
-            border-radius: 8px;
-            margin-bottom: 14px;
-            font-size: 0.88em;
-            border: 1px solid #e2e8f0;
-        }
-        .profile-actions {
-            display: flex;
-            gap: 6px;
-        }
-        .profile-bar button {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 5px 9px;
-            border-radius: 5px;
-            font-size: 0.85em;
+        .mini-qr-btn {
+            background: #ffffff;
+            padding: 3px;
+            border-radius: 6px;
             cursor: pointer;
-            font-weight: bold;
-        }
-        .btn-help {
-            background: #2563eb !important;
-        }
-        .name-edit-box {
-            display: none;
-            background: #f8fafc;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 2px solid #38bdf8;
         }
 
-        /* Mitglieder-Liste im Team */
-        .members-box {
+        /* Kompakte Rollen- & Mitglieder-Leiste */
+        .sub-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .role-pill-compact {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .role-pill-compact.member {
+            background: #f1f5f9;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+        .members-toggle-pill {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .members-drawer {
+            display: none;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
-            padding: 10px;
-            margin: 12px 0;
+            padding: 7px;
+            margin-bottom: 8px;
             text-align: left;
-        }
-        .members-header {
-            font-size: 0.85em;
-            font-weight: bold;
-            color: #475569;
-            margin-bottom: 6px;
-            display: flex;
-            justify-content: space-between;
         }
         .member-badge {
             display: inline-block;
             background: #e2e8f0;
             color: #1e293b;
-            padding: 4px 9px;
-            border-radius: 14px;
-            font-size: 0.82em;
-            font-weight: bold;
-            margin: 3px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            margin: 2px;
         }
-        .member-badge.leader {
-            background: #fef3c7;
-            color: #92400e;
-            border: 1px solid #fde68a;
+        .member-badge.leader { background: #fef3c7; color: #92400e; }
+
+        /* Platzierungs-Banner (erscheint ~10 Sek nach Siegerehrung) */
+        .rank-result-banner {
+            display: none;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #fde047;
+            border: 2px solid #eab308;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
         }
 
-        /* 3D Zylinder-Karussell */
+        /* 3D Zylinder-Karussell (Kompakte Mobile-Höhe) */
+        .section-heading {
+            margin: 4px 0 2px 0;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .swipe-hint {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin: 0 0 4px 0;
+        }
         .cylinder-wrapper {
             position: relative;
-            margin: 8px 0 20px 0;
+            margin: 2px 0 8px 0;
             user-select: none;
         }
         .cylinder-stage {
             position: relative;
             width: 100%;
-            height: 350px;
-            perspective: 1100px;
+            height: 274px;
+            perspective: 1000px;
             transform-style: preserve-3d;
             overflow: hidden;
             touch-action: pan-y;
@@ -227,67 +242,56 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 18px;
-            margin-top: 6px;
+            gap: 14px;
+            margin-top: 2px;
         }
         .cyl-btn {
             background: var(--primary);
-            color: white;
+            color: #ffffff;
             border: none;
-            width: 40px;
-            height: 40px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
-            font-size: 1.1em;
-            font-weight: bold;
+            font-size: 0.95rem;
+            font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
         }
-        .cyl-btn:active { transform: scale(0.95); }
         .cyl-indicator {
-            font-size: 0.9em;
-            font-weight: bold;
+            font-size: 0.8rem;
+            font-weight: 700;
             color: #475569;
-            min-width: 70px;
+            min-width: 54px;
         }
 
-        /* Trading-Card-Design */
+        /* Trading Card Design (kompakt) */
         .tcg-card {
             position: absolute;
-            top: 10px;
+            top: 4px;
             left: 50%;
-            width: 220px;
-            height: 326px;
-            margin-left: -110px;
+            width: 184px;
+            height: 264px;
+            margin-left: -92px;
             background: linear-gradient(160deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
-            border: 7px solid #1e293b;
-            border-radius: 16px;
-            padding: 8px;
-            box-shadow:
-                inset 0 0 0 2px var(--gold),
-                0 14px 28px rgba(0,0,0,0.28);
+            border: 5px solid #1e293b;
+            border-radius: 13px;
+            padding: 6px;
+            box-shadow: inset 0 0 0 2px var(--gold), 0 10px 20px rgba(0,0,0,0.22);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             text-align: left;
             backface-visibility: hidden;
             will-change: transform, opacity;
-            transition: box-shadow 0.2s, border-color 0.2s;
         }
         .tcg-card-inner {
-            border: 1px solid rgba(212, 175, 55, 0.6);
-            border-radius: 8px;
-            padding: 6px;
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            border-radius: 7px;
+            padding: 5px;
             height: 100%;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(241,245,249,0.95) 100%);
-        }
-        .tcg-card.selected {
-            border-color: #059669;
-            box-shadow:
-                inset 0 0 0 3px #34d399,
-                0 0 25px rgba(16, 185, 129, 0.75);
+            background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(241,245,249,0.96) 100%);
         }
         .tcg-card-header-bar {
             display: flex;
@@ -295,16 +299,16 @@
             align-items: center;
             background: linear-gradient(90deg, #1e293b, #334155);
             color: #f8fafc;
-            padding: 5px 8px;
-            border-radius: 5px;
+            padding: 4px 6px;
+            border-radius: 4px;
             border: 1px solid var(--gold);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
         .tcg-card-title {
-            font-weight: bold;
-            font-size: 0.82em;
-            line-height: 1.15;
-            padding-right: 6px;
+            font-weight: 700;
+            font-size: 0.72rem;
+            line-height: 1.12;
+            padding-right: 4px;
             overflow: hidden;
             text-overflow: ellipsis;
             display: -webkit-box;
@@ -316,25 +320,22 @@
             background: var(--gold);
             color: #1e293b;
             border-radius: 50%;
-            width: 22px;
-            height: 22px;
+            width: 19px;
+            height: 19px;
             display: flex;
             justify-content: center;
             align-items: center;
             text-decoration: none;
-            font-size: 13px;
-            font-weight: bold;
+            font-size: 11px;
+            font-weight: 800;
             font-family: Georgia, serif;
             font-style: italic;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.4);
         }
         .tcg-art-frame {
-            position: relative;
             width: 100%;
-            height: 142px;
+            height: 112px;
             border-radius: 4px;
-            border: 2px solid var(--gold);
-            box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+            border: 1.5px solid var(--gold);
             overflow: hidden;
             background: #0f172a;
         }
@@ -348,92 +349,437 @@
         .tcg-type-banner {
             background: linear-gradient(90deg, #d4af37, #f3e5ab, #d4af37);
             color: #1e293b;
-            font-size: 0.65em;
-            font-weight: bold;
+            font-size: 0.58rem;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
             text-align: center;
-            padding: 2px 4px;
+            padding: 2px 3px;
             border-radius: 3px;
-            margin: 5px 0;
-            border: 1px solid #9a7b1c;
-        }
-        .tcg-card.selected .tcg-type-banner {
-            background: #10b981;
-            color: white;
-            border-color: #047857;
+            margin: 4px 0;
         }
         .tcg-card-desc {
-            font-size: 0.74em;
+            font-size: 0.67rem;
             color: #1e293b;
-            line-height: 1.3;
+            line-height: 1.25;
             background: #fdfbf7;
-            padding: 6px 7px;
+            padding: 4px 6px;
             border-radius: 4px;
             border: 1px solid #cbd5e1;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
             flex-grow: 1;
             overflow-y: auto;
         }
-        .tcg-card-footer {
-            font-size: 0.6em;
-            color: #64748b;
-            text-align: right;
-            margin-top: 4px;
-            font-weight: bold;
+
+        /* AUSGEWÄHLTE KARTEN: Hängen zu 2/3 hinter dem Einreichen-Button */
+        .submit-dock-wrapper {
+            position: relative;
+            margin-top: 8px;
+        }
+        .selected-cards-dock {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            min-height: 12px;
+            padding: 0 4px;
+            position: relative;
+            z-index: 1;
+            margin-bottom: -32px; /* Lässt unteres 1/3 hinter dem Button verschwinden */
+            pointer-events: none;
+        }
+        .selected-cards-dock.has-cards {
+            min-height: 98px;
+            padding-top: 4px;
+        }
+        .docked-mini-card {
+            pointer-events: auto;
+            width: 68px;
+            height: 94px;
+            margin: 0 -4px;
+            background: linear-gradient(160deg, #f8fafc, #cbd5e1);
+            border: 3px solid #059669;
+            border-radius: 9px;
+            padding: 3px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform 0.18s;
+            /* Sanftes Verschwinden / Ausblenden im unteren Drittel hinter dem Button */
+            -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 56%, rgba(0,0,0,0.18) 100%);
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 56%, rgba(0,0,0,0.18) 100%);
+        }
+        .docked-mini-card:hover {
+            transform: translateY(-6px);
+            z-index: 3;
+        }
+        .docked-mini-card img {
+            width: 100%;
+            height: 52px;
+            object-fit: cover;
+            object-position: 50% 20%;
+            border-radius: 4px;
+        }
+        .docked-mini-card span {
+            font-size: 0.56rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.1;
+            margin-top: 2px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .submit-btn-elevated {
+            position: relative;
+            z-index: 5;
+            box-shadow: 0 -4px 14px rgba(255, 255, 255, 0.85), 0 4px 12px rgba(16, 185, 129, 0.35);
+        }
+
+        /* Eingeklappte "Eigene Karten" Sektion im Team */
+        .collapsible-own-box {
+            margin-top: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+            overflow: hidden;
+        }
+        .collapsible-own-header {
+            width: 100%;
+            background: #f1f5f9;
+            border: none;
+            padding: 9px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #334155;
+            cursor: pointer;
+        }
+        .collapsible-own-body {
+            display: none;
+            padding: 6px 4px 8px 4px;
+        }
+
+        /* ==========================================
+           INTERAKTIVES TU WIEN BOOSTER PACK OVERLAY
+           ========================================== */
+        #booster-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 2500;
+            color: #ffffff;
+            overflow: hidden;
+        }
+        .booster-title-top {
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin: 0 0 4px 0;
+            color: #fde047;
+        }
+        .booster-sub-top {
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            margin: 0 0 14px 0;
+        }
+
+        .booster-pack-scene {
+            position: relative;
+            width: 240px;
+            height: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            margin: 6px 0;
+        }
+
+        /* Oberer Reiß-Streifen (zum Wischen) */
+        .booster-top-flap {
+            position: relative;
+            width: 230px;
+            height: 54px;
+            background: linear-gradient(135deg, #004d73 0%, #0077b3 50%, #004d73 100%);
+            border: 2px solid #7dd3fc;
+            border-bottom: 2px dashed #fde047;
+            border-radius: 12px 12px 2px 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            z-index: 15;
+            box-shadow: 0 4px 15px rgba(0, 119, 179, 0.5);
+            transition: transform 0.45s ease-out, opacity 0.45s ease-out;
+        }
+        .booster-top-flap.torn-off {
+            transform: translate(180px, -90px) rotate(28deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .tear-progress-bar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0%;
+            background: rgba(253, 224, 71, 0.35);
+            border-radius: 10px 0 0 0;
+            pointer-events: none;
+        }
+        .tear-label {
+            position: relative;
+            z-index: 2;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #fef08a;
             letter-spacing: 0.4px;
         }
 
-        #reward-card-container .tcg-card {
+        /* Hauptkörper des Booster Packs (bleibt nach dem Öffnen sichtbar!) */
+        .booster-body {
+            position: relative;
+            width: 230px;
+            height: 276px;
+            background: linear-gradient(155deg, #00334d 0%, #006699 48%, #0f172a 100%);
+            border: 2px solid #7dd3fc;
+            border-top: none;
+            border-radius: 2px 2px 14px 14px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(125, 211, 252, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 14px;
+            z-index: 10;
+            overflow: hidden;
+        }
+        .booster-body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.16) 50%, transparent 70%);
+            pointer-events: none;
+        }
+        .booster-open-mouth {
+            position: absolute;
+            top: 0;
+            left: 6px;
+            right: 6px;
+            height: 12px;
+            background: radial-gradient(ellipse at center, #fef08a 0%, #020617 85%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .booster-body.opened .booster-open-mouth {
+            opacity: 1;
+        }
+
+        /* TU Wien Emblem & Grafik */
+        .tu-logo-emblem {
+            background: #ffffff;
+            color: #006699;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 2px solid #38bdf8;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+            text-align: center;
+            margin-top: 10px;
+        }
+        .tu-logo-emblem .tu-letters {
+            font-size: 1.85rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            line-height: 1;
+            display: block;
+        }
+        .tu-logo-emblem .tu-sub {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            color: #0f172a;
+        }
+        .booster-pack-caption {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #f8fafc;
+            line-height: 1.3;
+        }
+        .booster-pack-badge {
+            background: #fde047;
+            color: #0f172a;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        /* Herausfliegende 2 Karten */
+        .booster-cards-stage {
+            position: fixed;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2550;
+            padding: 14px;
+            pointer-events: none;
+        }
+        .booster-cards-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            pointer-events: auto;
+        }
+        .booster-cards-row .tcg-card {
             position: relative;
             top: 0;
             left: 0;
-            margin: 0 auto;
+            margin: 0;
+            width: 168px;
+            height: 248px;
+            animation: cardFlyOut 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            box-shadow: 0 0 30px rgba(253, 224, 71, 0.65), 0 14px 28px rgba(0,0,0,0.5);
+        }
+        .booster-cards-row .tcg-card:nth-child(2) {
+            animation-delay: 0.18s;
+        }
+        @keyframes cardFlyOut {
+            0% {
+                opacity: 0;
+                transform: translateY(180px) scale(0.32) rotateY(160deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(-24px) scale(1) rotateY(0deg);
+            }
         }
 
-        #qrcode, #trade-qrcode { display: flex; justify-content: center; margin: 12px 0; }
-        #view-start, #view-leader, #view-member, #view-reward { display: none; }
-        
-        .role-banner { padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.95em; }
-        .role-leader { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-        .role-member { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
-
-        .saved-team-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 8px; margin-bottom: 15px; }
-        .trade-box { background: #fdf4ff; border: 1px solid #f0abfc; padding: 14px; border-radius: 8px; margin-top: 20px; }
-        .success-msg { background: #dcfce7; color: #166534; padding: 14px; border-radius: 8px; margin-top: 12px; font-weight: bold; display: none; }
-        .error-toast { color: #dc2626; font-weight: bold; font-size: 0.88em; min-height: 18px; margin-top: 5px; }
-        .swipe-hint { font-size: 0.82em; color: #475569; margin-top: -5px; margin-bottom: 5px; }
-
-        @media (max-width: 380px) {
-            .container { padding: 12px; }
-            .tcg-card { width: 200px; height: 310px; margin-left: -100px; }
-            .cylinder-stage { height: 330px; }
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.82);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+            z-index: 2600;
         }
+        .modal-card {
+            background: #ffffff;
+            border-radius: 14px;
+            max-width: 440px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 18px;
+            text-align: left;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+        }
+        .modal-card h2 {
+            margin: 0 0 10px 0;
+            text-align: center;
+            font-size: 1.25rem;
+        }
+        .tut-step {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid var(--secondary);
+            border-radius: 8px;
+            padding: 9px 11px;
+            margin-bottom: 8px;
+            font-size: 0.86rem;
+            line-height: 1.38;
+        }
+        .tut-step strong { display: block; margin-bottom: 2px; }
+        .confirm-list {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+        .confirm-list div { padding: 3px 0; border-bottom: 1px solid #e2e8f0; font-weight: 700; }
+        .confirm-list div:last-child { border-bottom: none; }
+        .modal-btn-row { display: flex; gap: 8px; margin-top: 10px; }
+        .modal-btn-row button { margin-top: 0; }
+
+        #view-start, #view-leader, #view-member { display: none; }
+        .saved-team-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+        .trade-box { background: #fdf4ff; border: 1px solid #f0abfc; padding: 12px; border-radius: 10px; margin-top: 12px; }
+        .success-msg { background: #dcfce7; color: #166534; padding: 12px; border-radius: 10px; margin-top: 8px; font-weight: 800; display: none; font-size: 0.92rem; }
+        .error-toast { color: #dc2626; font-weight: 700; font-size: 0.82rem; min-height: 16px; margin-top: 4px; }
     </style>
 </head>
 <body>
 
-    <!-- ONBOARDING / TUTORIAL MODAL -->
+    <!-- TUTORIAL MODAL -->
     <div id="tutorial-modal" class="modal-backdrop">
         <div class="modal-card">
-            <h2>So funktioniert Informatics TCG</h2>
+            <h2>So funktioniert History of Informatics TCG</h2>
             <div class="tut-step">
-                <strong>1. Dein Kartendeck (1–5 Punkte)</strong>
-                Du startest mit 3 Persönlichkeiten der Informatik. Jede Karte hat versteckte Werte von <b>1 bis 5 Punkten</b> in <i>Theorie, Software, Hardware, Design &amp; Vision</i>. Tippe auf das <b>„i“</b> oben rechts auf einer Karte für Wikipedia!
+                <strong>1. Warum sind die Kartenwerte verdeckt?</strong>
+                Jede Karte hat Werte von <b>1 bis 5 Punkten</b> in <i>Theorie, Software, Hardware, Design &amp; Vision</i>. Die Zahlen sind bewusst ausgeblendet, damit ihr euch im Team aktiv mit den Persönlichkeiten der Informatik und ihren historischen Beiträgen auseinandersetzt! Nutzt das <b>„i“</b> für Wikipedia.
             </div>
             <div class="tut-step">
-                <strong>2. Team bilden (max. 5 Personen)</strong>
-                Gründe ein neues Team oder tritt per PIN / QR-Code bei. Alle Karten eures Teams landen im gemeinsamen Karten-Pool.
+                <strong>2. Team bilden &amp; Karten-Pool</strong>
+                Gründet ein Team oder tretet per PIN / QR-Code bei (max. 5 Personen). Alle Karten eures Teams landen im gemeinsamen Team-Pool.
             </div>
             <div class="tut-step">
-                <strong>3. Meilenstein gemeinsam lösen</strong>
-                Schaut auf die Zielwerte am Beamer, recherchiert zusammen und wählt <b>bis zu 5 Karten</b> aus, deren Summe möglichst nah am Ziel liegt. Nach Rundenende wird eine neue Karte freigeschalten!
+                <strong>3. Meilenstein lösen &amp; Booster Pack öffnen</strong>
+                Wählt gemeinsam <b>bis zu 5 Karten</b> aus, deren Punktesumme möglichst genau die Zielwerte am Beamer trifft. Nach Rundenende erhaltet ihr ein Booster Pack mit 2 neuen Karten!
             </div>
-            <div style="margin-top: 12px;">
-                <label for="tut-name-input" style="font-size: 0.85em; font-weight: bold; color: #475569; display: block; margin-bottom: 4px;">Dein Vorname / Rufname im Team:</label>
+            <div style="margin-top: 10px;">
+                <label for="tut-name-input" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Dein Rufname / Nickname (bitte keine Matrikelnummer):</label>
                 <input type="text" id="tut-name-input" maxlength="20" autocomplete="off" placeholder="z. B. Alex">
             </div>
             <button class="btn" onclick="closeTutorialModal()">Verstanden &amp; loslegen</button>
+        </div>
+    </div>
+
+    <!-- GERÄTE-TRANSFER MODAL (User-ID per QR übertragen) -->
+    <div id="transfer-modal" class="modal-backdrop" onclick="closeTransferModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h2>Deck auf neues Gerät übertragen</h2>
+            <p style="font-size: 0.86rem; color: #334155; margin: 0 0 10px 0;">
+                Scanne diesen QR-Code mit dem neuen Gerät (oder gib den 4-stelligen Code dort ein). Danach wird dein Deck auf diesem alten Gerät gelöscht.
+            </p>
+            <div id="transfer-qr-target" style="display: flex; justify-content: center; margin: 10px 0;"></div>
+            <div style="text-align: center; font-size: 1.15rem; font-weight: 800; margin-bottom: 8px;">
+                Transfer-Code: <span id="transfer-pin-text" style="color: #0f766e;">----</span>
+            </div>
+            <div id="transfer-status-msg" style="text-align: center; font-size: 0.84rem; color: #475569; margin-bottom: 10px;">
+                Warte auf neues Gerät...
+            </div>
+            <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 10px 0;">
+            <p style="font-size: 0.82rem; font-weight: 700; color: #334155; margin: 0 0 6px 0;">Oder Code von altem Gerät hier eingeben:</p>
+            <input type="tel" id="transfer-code-input" maxlength="4" inputmode="numeric" placeholder="4-stelliger Transfer-Code">
+            <button type="button" class="btn" style="background: #0f766e;" onclick="claimDeviceTransferByCode()">Deck von altem Gerät übernehmen</button>
+            <div id="transfer-error" class="error-toast"></div>
+            <button type="button" class="btn btn-outline" onclick="closeTransferModal()">Schließen</button>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN TEAM-JOIN QR MODAL -->
+    <div id="join-qr-modal" class="modal-backdrop" onclick="closeJoinQrModal()">
+        <div class="modal-card" style="text-align: center;" onclick="event.stopPropagation()">
+            <h2 id="join-qr-modal-title">Team beitreten</h2>
+            <div id="join-qr-large" style="display: flex; justify-content: center; margin: 12px 0;"></div>
+            <div style="font-size: 1.25rem; font-weight: 800;">PIN: <span id="join-qr-modal-pin"></span></div>
+            <button type="button" class="btn" style="margin-top: 14px;" onclick="closeJoinQrModal()">Schließen</button>
         </div>
     </div>
 
@@ -441,154 +787,199 @@
     <div id="submit-confirm-modal" class="modal-backdrop">
         <div class="modal-card">
             <h2>Lösung verbindlich einreichen?</h2>
-            <p style="font-size: 0.92em; color: #334155; margin: 0;">
-                Es sind <b id="confirm-card-count">0 / 5</b> Karten gewählt:
+            <p style="font-size: 0.88rem; color: #334155; margin: 0;">
+                Gewählte Karten (<b id="confirm-card-count">0 / 5</b>):
             </p>
             <div id="confirm-card-list" class="confirm-list"></div>
-            <p style="font-size: 0.86em; color: #b91c1c; font-weight: bold; margin: 8px 0 0 0;">
-                Die Auswahl kann danach nicht mehr geändert werden.
+            <p style="font-size: 0.82rem; color: #b91c1c; font-weight: 700; margin: 6px 0 0 0;">
+                Danach könnt ihr die Auswahl in dieser Runde nicht mehr ändern.
             </p>
             <div class="modal-btn-row">
                 <button type="button" class="btn btn-outline" onclick="closeSubmitConfirmModal()">Abbrechen</button>
-                <button type="button" class="btn" onclick="confirmSubmitSolution()">Ja, verbindlich senden</button>
+                <button type="button" class="btn" onclick="confirmSubmitSolution()">Verbindlich senden</button>
             </div>
         </div>
     </div>
 
-    <div class="container">
-        
-        <!-- PROFIL-LEISTE FÜR SPIELERNAME & HILFE -->
+    <!-- INTERAKTIVES TU WIEN BOOSTER PACK OVERLAY -->
+    <div id="booster-overlay">
+        <h2 class="booster-title-top" id="booster-heading">Runde beendet!</h2>
+        <p class="booster-sub-top" id="booster-sub">Dein Booster Pack mit 2 neuen Karten wartet!</p>
+
+        <div class="booster-pack-scene">
+            <div class="booster-top-flap" id="booster-top-flap">
+                <div class="tear-progress-bar" id="tear-progress-bar"></div>
+                <span class="tear-label">✂ Oben wischen zum Öffnen ➔</span>
+            </div>
+            <div class="booster-body" id="booster-body">
+                <div class="booster-open-mouth"></div>
+                <div class="tu-logo-emblem">
+                    <span class="tu-letters">TU</span>
+                    <span class="tu-sub">WIEN</span>
+                </div>
+                <div class="booster-pack-caption">History of Informatics<br>Trading Card Game</div>
+                <div class="booster-pack-badge">2 NEUE KARTEN</div>
+            </div>
+        </div>
+
+        <div class="booster-cards-stage" id="booster-cards-stage">
+            <div class="booster-cards-row" id="booster-cards-row"></div>
+            <button type="button" class="btn" style="max-width: 280px; pointer-events: auto; margin-top: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.4);" onclick="finishBoosterOpening()">
+                Karten ins Deck übernehmen
+            </button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- KOMPAKTE PROFIL-LEISTE -->
         <div class="profile-bar">
             <span>Name: <b id="player-name-display">...</b></span>
             <div class="profile-actions">
-                <button type="button" onclick="toggleNameEdit()">Ändern</button>
-                <button type="button" class="btn-help" onclick="openTutorialModal()">? Hilfe</button>
+                <button type="button" class="chip-btn" onclick="toggleNameEdit()">Name</button>
+                <button type="button" class="chip-btn transfer" onclick="openTransferModal()">Gerät QR</button>
+                <button type="button" class="chip-btn tutorial" onclick="openTutorialModal()">Tutorial</button>
             </div>
         </div>
         <div class="name-edit-box" id="name-edit-box">
-            <input type="text" id="player-name-input" maxlength="20" autocomplete="off" placeholder="Dein Vorname / Rufname (max. 20 Zeichen)">
-            <button class="btn" style="margin-top: 4px; padding: 10px;" onclick="savePlayerName()">Name speichern</button>
+            <input type="text" id="player-name-input" maxlength="20" autocomplete="off" placeholder="Rufname / Nickname (max. 20 Zeichen)">
+            <button class="btn" style="padding: 8px;" onclick="savePlayerName()">Speichern</button>
         </div>
 
-        <!-- REWARD VIEW -->
-        <div id="view-reward">
-            <h2 id="reward-title">Prüfe Berechtigung...</h2>
-            <p id="reward-status-text"></p>
-            <div id="reward-card-container" style="display: flex; justify-content: center; margin: 20px 0;"></div>
-            <button class="btn" onclick="window.location.href = window.location.pathname;">Weiter zum Hauptmenü</button>
-        </div>
+        <!-- PLATZIERUNGS-BANNER (erscheint ~10 Sek nach Siegerehrung) -->
+        <div id="rank-result-banner" class="rank-result-banner"></div>
 
-        <!-- START VIEW -->
+        <!-- 1. START VIEW -->
         <div id="view-start">
-            <h1 style="margin-top: 0;">Informatics TCG</h1>
-            <p style="font-size: 0.9em; color: #475569;" id="active-round-banner">Verbinde mit Hörsaal...</p>
-            
-            <!-- Bestehendes Semester-Team reaktivieren (Maximal 3 letzte Teams) -->
+            <h1 style="margin: 0 0 2px 0; font-size: 1.35rem;">History of Informatics TCG</h1>
+            <p style="font-size: 0.82rem; color: #475569; margin: 0 0 10px 0;" id="active-round-banner">Verbinde mit Hörsaal...</p>
+
             <div id="saved-team-section" class="saved-team-box" style="display: none;">
-                <div style="font-size: 0.9em; margin-bottom: 8px;">
-                    <b>Bisheriges Semester-Team weiterführen:</b><br>
-                    <small style="color: #475569;">(Wer das Team für die neue Runde öffnet, übernimmt die Teamleitung)</small>
+                <div style="font-size: 0.82rem; margin-bottom: 6px;">
+                    <b>Bisheriges Semester-Team weiterführen:</b>
                 </div>
                 <select id="saved-teams-select"></select>
-                <button class="btn" style="margin-top: 4px; background: #2563eb;" onclick="reactivateSavedTeam()">Gewähltes Team für diese Runde öffnen</button>
+                <button class="btn" style="margin-top: 2px; background: #2563eb; padding: 9px;" onclick="reactivateSavedTeam()">Team für diese Runde öffnen</button>
             </div>
 
-            <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
-                <input type="text" id="team-name" maxlength="25" autocomplete="off" placeholder="Neuer Team-Name (max. 25 Zeichen)">
-                <button class="btn" onclick="createTeam()">Neues Team gründen</button>
-                <hr style="margin: 15px 0; border: none; border-top: 1px solid #cbd5e1;">
+            <div style="background: #f8fafc; padding: 11px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 10px;">
+                <input type="text" id="team-name" maxlength="25" autocomplete="off" placeholder="Neuer Team-Name">
+                <button class="btn" style="padding: 10px;" onclick="createTeam()">Neues Team gründen</button>
+                <hr style="margin: 10px 0; border: none; border-top: 1px solid #cbd5e1;">
                 <input type="tel" id="join-pin" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Team-PIN (4 Zahlen)">
-                <button class="btn" style="background: var(--primary);" onclick="joinTeam(false)">Team beitreten (max. 5 Personen)</button>
+                <button class="btn" style="background: var(--primary); padding: 10px;" onclick="joinTeam(false)">Team beitreten</button>
                 <div id="join-error" class="error-toast"></div>
             </div>
 
-            <h3>Dein Kartendeck (<span id="deck-count">3</span>):</h3>
-            <p class="swipe-hint">Jede Karte hat 1–5 Punkte pro Kategorie • Wischen oder Pfeile nutzen</p>
+            <h3 class="section-heading">Dein Kartendeck (<span id="deck-count">3</span>)</h3>
+            <p class="swipe-hint">Wischen oder Pfeile nutzen • „i“ für Wikipedia</p>
             <div class="cylinder-wrapper" id="carousel-start"></div>
 
-            <!-- KARTENTAUSCH-BEREICH -->
+            <!-- KARTENTAUSCH -->
             <div class="trade-box" id="trade-section">
-                <h3 style="margin-top: 0; color: #701a75;">Karten tauschen (1-zu-1)</h3>
-                <p id="trade-locked-msg" style="display: none; font-size: 0.9em; color: #be123c; font-weight: bold;">
-                    Während einer laufenden Spielrunde ist der Kartentausch gesperrt.
+                <h3 style="margin: 0 0 6px 0; font-size: 0.98rem; color: #701a75;">Karten tauschen (1-zu-1)</h3>
+                <p id="trade-locked-msg" style="display: none; font-size: 0.82rem; color: #be123c; font-weight: 700; margin: 0;">
+                    Während einer laufenden Spielrunde ist der Tausch gesperrt.
                 </p>
 
                 <div id="trade-controls">
-                    <p style="font-size: 0.85em; color: #475569; margin-top: 0;">
-                        Drehe dein Kartendeck auf die Karte, die du abgeben möchtest:
-                    </p>
-                    <button class="btn" style="background: #9333ea;" onclick="createTradeOffer()">Vorderste Karte zum Tausch anbieten</button>
-                    <hr style="margin: 14px 0; border: none; border-top: 1px solid #e9d5ff;">
-                    <input type="tel" id="trade-pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="4-stelliger Tausch-Code">
-                    <button class="btn" style="background: var(--primary);" onclick="joinTradeOffer()">Tausch-Angebot prüfen &amp; Vorderste Karte bieten</button>
+                    <button class="btn" style="background: #9333ea; padding: 9px;" onclick="createTradeOffer()">Vorderste Karte anbieten</button>
+                    <div style="display: flex; gap: 6px; margin-top: 8px;">
+                        <input type="tel" id="trade-pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Tausch-PIN" style="margin-bottom: 0; flex: 1;">
+                        <button class="btn" style="background: var(--primary); margin-top: 0; width: auto; padding: 9px 14px;" onclick="joinTradeOffer()">Tauschen</button>
+                    </div>
                 </div>
 
-                <!-- Aktive Tausch-Sitzung -->
-                <div id="trade-session-view" style="display: none; margin-top: 12px; background: white; padding: 12px; border-radius: 8px; border: 1px solid #d8b4fe;">
-                    <div>Tausch-Code: <b id="trade-pin-display" style="font-size: 1.3em; color: #701a75;"></b></div>
-                    <div id="trade-qrcode"></div>
-                    <div id="trade-summary" style="font-size: 0.9em; margin: 10px 0; line-height: 1.4;"></div>
-                    <button class="btn" id="confirm-trade-btn" style="display: none; background: #16a34a;" onclick="confirmTradeSwap()">Tausch jetzt abschließen</button>
-                    <button class="btn btn-outline" onclick="cancelTradeSession()">Tausch abbrechen / schließen</button>
+                <div id="trade-session-view" style="display: none; margin-top: 8px; background: white; padding: 10px; border-radius: 8px; border: 1px solid #d8b4fe;">
+                    <div>Tausch-Code: <b id="trade-pin-display" style="font-size: 1.15rem; color: #701a75;"></b></div>
+                    <div id="trade-qrcode" style="display: flex; justify-content: center; margin: 8px 0;"></div>
+                    <div id="trade-summary" style="font-size: 0.84rem; margin: 8px 0;"></div>
+                    <button class="btn" id="confirm-trade-btn" style="display: none; background: #16a34a;" onclick="confirmTradeSwap()">Tausch abschließen</button>
+                    <button class="btn btn-outline" onclick="cancelTradeSession()">Schließen</button>
                 </div>
                 <div id="trade-error" class="error-toast"></div>
             </div>
         </div>
 
-        <!-- LEADER VIEW -->
+        <!-- 2. LEADER VIEW (Kompakt: Pool oben -> Submit Dock mit 2/3 Karten -> Eingeklappte eigene Karten) -->
         <div id="view-leader">
-            <div class="role-banner role-leader"><b>Du übernimmst die Teamleitung</b><br>Wähle bis zu 5 Karten aus dem Team-Pool (je 1–5 Punkte pro Kategorie)</div>
-            <h2 style="margin: 5px 0;">Team: <span id="leader-team-name"></span></h2>
-            <p style="margin: 5px 0;">PIN: <b id="team-pin-display" style="font-size: 1.5em; color: var(--primary);"></b></p>
-            <p style="font-size: 0.85em; margin-bottom: 5px;">QR-Code scannen um Team beizutreten:</p>
-            <div id="qrcode"></div>
-
-            <!-- Live Mitglieder-Übersicht -->
-            <div class="members-box">
-                <div class="members-header">
-                    <span>Team-Mitglieder:</span>
-                    <span id="leader-member-count">1 / 5 Personen</span>
+            <div class="team-compact-header">
+                <span class="team-pin-pill">PIN: <span id="team-pin-display"></span></span>
+                <span class="team-name-center" id="leader-team-name"></span>
+                <div class="mini-qr-btn" onclick="openJoinQrModal()" title="QR-Code vergrößern">
+                    <div id="leader-mini-qr"></div>
                 </div>
-                <div id="leader-member-list"></div>
             </div>
-            
-            <hr style="margin: 18px 0;">
-            <h3>Eigene Karten:</h3>
-            <div class="cylinder-wrapper" id="carousel-leader-own"></div>
 
-            <h3>Team-Karten-Pool (<span id="selected-count">0</span>/5 gewählt):</h3>
-            <p class="swipe-hint">Vorderste Karte antippen, um sie auszuwählen</p>
+            <div class="sub-meta-row">
+                <span class="role-pill-compact">Teamleitung • Bis zu 5 Karten wählen</span>
+                <button type="button" class="members-toggle-pill" id="leader-members-toggle" onclick="toggleMembersDrawer('leader')">
+                    1/5 Teammitglieder ▾
+                </button>
+            </div>
+            <div class="members-drawer" id="leader-members-drawer"></div>
+
+            <!-- TEAM POOL GANZ OBEN -->
+            <h3 class="section-heading">Team-Pool (<span id="selected-count">0</span>/5 gewählt)</h3>
+            <p class="swipe-hint">Vorderste Karte antippen zum Auswählen</p>
             <div class="cylinder-wrapper" id="carousel-leader-pool"></div>
-            
+
+            <!-- EINREICH-BEREICH MIT 2/3 ÜBERLAPPENDEN KARTEN -->
             <div id="leader-error" class="error-toast"></div>
-            <button class="btn" id="submit-btn" onclick="openSubmitConfirmModal()">Lösung senden</button>
-            <div id="success-message" class="success-msg">Lösung wurde eingereicht</div>
-            <button class="btn btn-outline" onclick="leaveCurrentTeam()">Team verlassen / Zurück zum Start</button>
+            <div class="submit-dock-wrapper" id="submit-dock-wrapper">
+                <div class="selected-cards-dock" id="selected-cards-dock"></div>
+                <button class="btn submit-btn-elevated" id="submit-btn" onclick="openSubmitConfirmModal()">Lösung senden (0/5)</button>
+            </div>
+            <div id="success-message" class="success-msg">Eure Lösung wurde eingereicht!</div>
+
+            <!-- EIGENE KARTEN STANDARDMÄSSIG EINGEKLAPPT DARUNTER -->
+            <div class="collapsible-own-box">
+                <button type="button" class="collapsible-own-header" onclick="toggleOwnCards('leader')">
+                    <span>Eigene Karten (<span id="leader-own-count">3</span>)</span>
+                    <span id="leader-own-arrow">▸ Ausklappen</span>
+                </button>
+                <div class="collapsible-own-body" id="leader-own-body">
+                    <div class="cylinder-wrapper" id="carousel-leader-own"></div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline" onclick="leaveCurrentTeam()">Team verlassen</button>
         </div>
 
-        <!-- MEMBER VIEW -->
+        <!-- 3. MEMBER VIEW (Kompakt: Pool oben -> Eingeklappte eigene Karten) -->
         <div id="view-member">
-            <div class="role-banner role-member"><b>Du bist im Team</b><br>Recherchiert gemeinsam (1–5 Punkte pro Kategorie)<br>Die Teamleitung wählt die Karten aus</div>
-            <h2 style="margin: 5px 0;">Team: <span id="member-team-name"></span></h2>
-            <p style="margin: 5px 0;">PIN: <b id="member-team-pin" style="font-size: 1.5em; color: var(--primary);"></b></p>
-
-            <!-- Live Mitglieder-Übersicht -->
-            <div class="members-box">
-                <div class="members-header">
-                    <span>Team-Mitglieder:</span>
-                    <span id="member-member-count">1 / 5 Personen</span>
+            <div class="team-compact-header">
+                <span class="team-pin-pill">PIN: <span id="member-team-pin"></span></span>
+                <span class="team-name-center" id="member-team-name"></span>
+                <div class="mini-qr-btn" onclick="openJoinQrModal()" title="QR-Code vergrößern">
+                    <div id="member-mini-qr"></div>
                 </div>
-                <div id="member-member-list"></div>
             </div>
-            
-            <hr style="margin: 18px 0;">
-            <h3>Eigene Karten:</h3>
-            <div class="cylinder-wrapper" id="carousel-member-own"></div>
 
-            <h3>Karten-Pool des gesamten Teams:</h3>
+            <div class="sub-meta-row">
+                <span class="role-pill-compact member">Teammitglied • Gemeinsam beraten</span>
+                <button type="button" class="members-toggle-pill" id="member-members-toggle" onclick="toggleMembersDrawer('member')">
+                    1/5 Teammitglieder ▾
+                </button>
+            </div>
+            <div class="members-drawer" id="member-members-drawer"></div>
+
+            <!-- TEAM POOL GANZ OBEN -->
+            <h3 class="section-heading">Karten-Pool des Teams</h3>
             <p class="swipe-hint">Drehen, um alle Karten des Teams zu sehen</p>
             <div class="cylinder-wrapper" id="carousel-member-pool"></div>
-            <button class="btn btn-outline" onclick="leaveCurrentTeam()">Team verlassen / Zurück zum Start</button>
+
+            <!-- EIGENE KARTEN STANDARDMÄSSIG EINGEKLAPPT DARUNTER -->
+            <div class="collapsible-own-box">
+                <button type="button" class="collapsible-own-header" onclick="toggleOwnCards('member')">
+                    <span>Eigene Karten (<span id="member-own-count">3</span>)</span>
+                    <span id="member-own-arrow">▸ Ausklappen</span>
+                </button>
+                <div class="collapsible-own-body" id="member-own-body">
+                    <div class="cylinder-wrapper" id="carousel-member-own"></div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline" onclick="leaveCurrentTeam()">Team verlassen</button>
         </div>
     </div>
 
@@ -603,35 +994,31 @@
             appId: "1:212430356994:web:9a3947fbe34701bfbcdd1b",
             measurementId: "G-J8YP14HRVM"
         };
-        
+
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
         const MAX_TEAM_SIZE = 5;
         const MAX_SAVED_TEAMS = 3;
 
+        // Alte unsichere Deck-Speicherung aus localStorage entfernen
+        localStorage.removeItem("myInformaticsTCGDeck_v2");
+
         function sanitizeText(raw, maxLen) {
             if (typeof raw !== "string") return "";
             return raw.replace(/[<>"'`\\/;{}[\]$]/g, "").trim().slice(0, maxLen);
         }
-
-        function sanitizeTeamName(raw) {
-            return sanitizeText(raw, 25);
-        }
-
-        function sanitizePlayerName(raw) {
-            return sanitizeText(raw, 20);
-        }
-
+        function sanitizeTeamName(raw) { return sanitizeText(raw, 25); }
+        function sanitizePlayerName(raw) { return sanitizeText(raw, 20); }
         function sanitizePin(raw) {
             if (typeof raw !== "string") return "";
             return raw.replace(/[^0-9]/g, "").slice(0, 4);
         }
 
-        // Persistente Spieler-ID & Spieler-Name
+        // Persistente User-ID (nur ID im localStorage, Karten liegen im Backend!)
         let myPlayerId = localStorage.getItem("myTCGPlayerId");
-        if (!myPlayerId || !/^[a-zA-Z0-9_]+$/.test(myPlayerId)) {
-            myPlayerId = "p_" + Math.random().toString(36).substring(2, 10);
+        if (!myPlayerId || !/^[a-zA-Z0-9_]{4,32}$/.test(myPlayerId)) {
+            myPlayerId = "p_" + Math.random().toString(36).substring(2, 12);
             localStorage.setItem("myTCGPlayerId", myPlayerId);
         }
 
@@ -640,417 +1027,66 @@
             myPlayerName = "Studi-" + myPlayerId.slice(-3);
             localStorage.setItem("myTCGPlayerName", myPlayerName);
         }
-        document.getElementById("player-name-display").textContent = myPlayerName;
-        document.getElementById("player-name-input").value = myPlayerName;
-        document.getElementById("tut-name-input").value = myPlayerName.startsWith("Studi-") ? "" : myPlayerName;
 
-        // --- Onboarding / Tutorial Steuerung ---
-        function openTutorialModal() {
-            document.getElementById("tut-name-input").value = myPlayerName.startsWith("Studi-") ? "" : myPlayerName;
-            document.getElementById("tutorial-modal").style.display = "flex";
-        }
-
-        function closeTutorialModal() {
-            const tutName = sanitizePlayerName(document.getElementById("tut-name-input").value);
-            if (tutName) {
-                myPlayerName = tutName;
-                localStorage.setItem("myTCGPlayerName", myPlayerName);
-                document.getElementById("player-name-display").textContent = myPlayerName;
-                document.getElementById("player-name-input").value = myPlayerName;
-                if (currentRoom.length === 4) {
-                    db.ref(`rooms/${currentRoom}/members/${myPlayerId}/name`).set(myPlayerName);
-                }
-            }
-            localStorage.setItem("tcgTutorialSeen_v1", "true");
-            document.getElementById("tutorial-modal").style.display = "none";
-        }
-
-        function toggleNameEdit() {
-            const box = document.getElementById("name-edit-box");
-            box.style.display = box.style.display === "block" ? "none" : "block";
-        }
-
-        function savePlayerName() {
-            const cleaned = sanitizePlayerName(document.getElementById("player-name-input").value);
-            if (!cleaned) return;
-            myPlayerName = cleaned;
-            localStorage.setItem("myTCGPlayerName", myPlayerName);
+        function syncNameDisplays() {
             document.getElementById("player-name-display").textContent = myPlayerName;
-            document.getElementById("name-edit-box").style.display = "none";
-
-            if (currentRoom.length === 4) {
-                db.ref(`rooms/${currentRoom}/members/${myPlayerId}/name`).set(myPlayerName);
-            }
+            document.getElementById("player-name-input").value = myPlayerName;
         }
-
-        document.getElementById("tut-name-input").addEventListener("input", function() {
-            const clean = this.value.replace(/[<>"'`\\/;{}[\]$]/g, "").slice(0, 20);
-            if (this.value !== clean) this.value = clean;
-        });
-        document.getElementById("player-name-input").addEventListener("input", function() {
-            const clean = this.value.replace(/[<>"'`\\/;{}[\]$]/g, "").slice(0, 20);
-            if (this.value !== clean) this.value = clean;
-        });
-        document.getElementById("team-name").addEventListener("input", function() {
-            const clean = this.value.replace(/[<>"'`\\/;{}[\]$]/g, "").slice(0, 25);
-            if (this.value !== clean) this.value = clean;
-        });
-        document.getElementById("join-pin").addEventListener("input", function() {
-            const clean = sanitizePin(this.value);
-            if (this.value !== clean) this.value = clean;
-        });
-        document.getElementById("trade-pin-input").addEventListener("input", function() {
-            const clean = sanitizePin(this.value);
-            if (this.value !== clean) this.value = clean;
-        });
+        syncNameDisplays();
 
         const allCards = {
-            chwarizmi: {
-                name: "Muhammad ibn Musa al-Chwarizmi",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/1983_CPA_5426_(1).png",
-                pos: "50% 32%",
-                link: "https://de.wikipedia.org/wiki/Muhammad_ibn_Musa_al-Chwarizmi",
-                desc: "Persischer Universalgelehrter; Namensgeber des Begriffs Algorithmus und Wegbereiter der Algebra."
-            },
-            schickard: {
-                name: "Wilhelm Schickard",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Wilhelm_Schickard.jpg",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/Wilhelm_Schickard",
-                desc: "Konstruierte 1623 die erste urkundlich erwähnte mechanische Rechenmaschine."
-            },
-            newton: {
-                name: "Isaac Newton",
-                img: "https://upload.wikimedia.org/wikipedia/commons/3/39/GodfreyKneller-IsaacNewton-1689.jpg",
-                pos: "50% 10%",
-                link: "https://de.wikipedia.org/wiki/Isaac_Newton",
-                desc: "Schuf mit der Infinitesimalrechnung das mathematische Fundament für Physik-Engines und Computergrafik."
-            },
-            leibniz: {
-                name: "Gottfried Wilhelm Leibniz",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Christoph_Bernhard_Francke_-_Bildnis_des_Philosophen_Leibniz_(ca._1695).jpg",
-                pos: "50% 1%",
-                link: "https://de.wikipedia.org/wiki/Gottfried_Wilhelm_Leibniz",
-                desc: "Dokumentierte das binäre Zahlensystem (0 und 1) als Grundlage der modernen Digitaltechnik."
-            },
-            babbage: {
-                name: "Charles Babbage",
-                img: "https://upload.wikimedia.org/wikipedia/commons/6/6b/Charles_Babbage_-_1860.jpg",
-                pos: "50% 9%",
-                link: "https://de.wikipedia.org/wiki/Charles_Babbage",
-                desc: "Entwarf mit der Analytical Engine die Architektur des ersten frei programmierbaren Computers."
-            },
-            lovelace: {
-                name: "Ada Lovelace",
-                img: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Ada_Lovelace_portrait.jpg",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/Ada_Lovelace",
-                desc: "Schrieb 1843 den ersten veröffentlichten Algorithmus für eine Rechenmaschine und erkannte deren universelles Potenzial."
-            },
-            boole: {
-                name: "George Boole",
-                img: "https://upload.wikimedia.org/wikipedia/commons/c/ce/George_Boole_color.jpg",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/George_Boole",
-                desc: "Begründer der Booleschen Algebra (AND, OR, NOT), auf der alle digitalen Logikschaltungen basieren."
-            },
-            hollerith: {
-                name: "Herman Hollerith",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Hollerith.jpg/330px-Hollerith.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "50% 18%",
-                link: "https://de.wikipedia.org/wiki/Herman_Hollerith",
-                desc: "Baute die erste elektromechanische Lochkarten-Tabelliermaschine und legte den Grundstein für IBM."
-            },
-            noether: {
-                name: "Emmy Noether",
-                img: "https://upload.wikimedia.org/wikipedia/commons/e/e5/Noether.jpg",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/Emmy_Noether",
-                desc: "Revolutionierte die abstrakte Algebra und prägte das strukturelle Fundament moderner Typsysteme."
-            },
-            clarke: {
-                name: "Edith Clarke",
-                img: "https://upload.wikimedia.org/wikipedia/commons/9/92/Edith_Clarke.jpg",
-                pos: "50% 29%",
-                link: "https://de.wikipedia.org/wiki/Edith_Clarke",
-                desc: "Erste Elektroingenieurin am MIT; erfand den grafischen Clarke-Rechner für komplexe Stromnetze."
-            },
-            rhodes: {
-                name: "Ida Rhodes",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Ida_Rhodes_at_NBS_002.jpg/330px-Ida_Rhodes_at_NBS_002.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "50% 5%",
-                link: "https://de.wikipedia.org/wiki/Ida_Rhodes",
-                desc: "Pionierin der maschinellen Sprachübersetzung; sagte bereits 1952 vernetzte Arbeitsplatzrechner voraus."
-            },
-            neumann: {
-                name: "John von Neumann",
-                img: "https://upload.wikimedia.org/wikipedia/commons/5/5e/JohnvonNeumann-LosAlamos.gif",
-                pos: "50% 48%",
-                link: "https://de.wikipedia.org/wiki/John_von_Neumann",
-                desc: "Prägte die Von-Neumann-Architektur des speicherprogrammierten Computers, auf der fast alle heutigen Rechner basieren."
-            },
-            peter: {
-                name: "Rózsa Péter",
-                img: "https://upload.wikimedia.org/wikipedia/commons/7/7e/RozsaPeter.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/R%C3%B3zsa_P%C3%A9ter",
-                desc: "Begründerin der Theorie der rekursiven Funktionen und deren Anwendung in Programmiersprachen."
-            },
-            hopper: {
-                name: "Grace Hopper",
-                img: "https://upload.wikimedia.org/wikipedia/commons/a/ad/Commodore_Grace_M._Hopper%2C_USN_%28covered%29.jpg",
-                pos: "50% 16%",
-                link: "https://de.wikipedia.org/wiki/Grace_Hopper",
-                desc: "Entwickelte den ersten Compiler (A-0) und legte den Grundstein für maschinenunabhängige Sprachen."
-            },
-            vaughan: {
-                name: "Dorothy Vaughan",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Dorothy_Vaughan.jpg",
-                pos: "50% 24%",
-                link: "https://de.wikipedia.org/wiki/Dorothy_Vaughan",
-                desc: "Leitete die West Computers der NASA und führte ihr Team erfolgreich in das Zeitalter der FORTRAN-Programmierung."
-            },
-            turing: {
-                name: "Alan Turing",
-                img: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Alan_Turing_Aged_16.jpg",
-                pos: "50% 7%",
-                link: "https://de.wikipedia.org/wiki/Alan_Turing",
-                desc: "Pionier der theoretischen Informatik und Kryptoanalyse; schuf das Konzept der Turingmaschine."
-            },
-            keller: {
-                name: "Mary Keller",
-                img: "https://upload.wikimedia.org/wikipedia/commons/f/f0/Elizabeth_kneels_before_Mary._Engraving_by_F._Keller_after_F_Wellcome_V0034593.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-                pos: "50% 100%",
-                link: "https://de.wikipedia.org/wiki/Mary_Kenneth_Keller",
-                desc: "Erste US-Promovierte in Informatik; setzte sich für den breiten Bildungseinsatz von BASIC ein."
-            },
-            lamarr: {
-                name: "Hedy Lamarr",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Hedy_Lamarr_in_The_Heavenly_Body_1944.jpg",
-                pos: "50% 18%",
-                link: "https://de.wikipedia.org/wiki/Hedy_Lamarr",
-                desc: "Erfand 1942 das Frequenzsprungverfahren, eine Schlüsseltechnologie hinter Bluetooth und WLAN."
-            },
-            holberton: {
-                name: "Frances Holberton",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Betty_Holberton.jpg",
-                pos: "50% 8%",
-                link: "https://de.wikipedia.org/wiki/Betty_Holberton",
-                desc: "ENIAC-Pionierin; entwickelte erste Sortier-Algorithmen und prägte das ergonomische Design des UNIVAC."
-            },
-            antonelli: {
-                name: "Kathleen Antonelli",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/ENIAC_Penn1.jpg",
-                pos: "50% 100%",
-                link: "https://de.wikipedia.org/wiki/Kathleen_Antonelli",
-                desc: "Gehörte zu den ersten sechs ENIAC-Programmiererinnen und erfand das Konzept der Subroutine am Röhrenrechner."
-            },
-            meltzer: {
-                name: "Marlyn Meltzer",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/ENIAC_Penn2.jpg",
-                pos: "50% 100%",
-                link: "https://de.wikipedia.org/wiki/Marlyn_Meltzer",
-                desc: "Berechnete komplexe ballistische Flugbahnen als Teil des ersten ENIAC-Programmier-Teams."
-            },
-            spence: {
-                name: "Frances Spence",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Two_women_operating_ENIAC_%28full_resolution%29.jpg/330px-Two_women_operating_ENIAC_%28full_resolution%29.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "34% 50%",
-                link: "https://de.wikipedia.org/wiki/Frances_Spence",
-                desc: "ENIAC-Programmiererin der ersten Stunde; spezialisiert auf numerische Integration und Master-Routinen."
-            },
-            estrin: {
-                name: "Thelma Estrin",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Thelma_and_gerald_estrin.jpg/330px-Thelma_and_gerald_estrin.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "50% 5%",
-                link: "https://de.wikipedia.org/wiki/Thelma_Estrin",
-                desc: "Verband Informatik und Hirnforschung als Wegbereiterin des Biomedical Engineering."
-            },
-            bartik: {
-                name: "Jean Bartik",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Two_women_operating_ENIAC_%28full_resolution%29.jpg/330px-Two_women_operating_ENIAC_%28full_resolution%29.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "34% 50%",
-                link: "https://de.wikipedia.org/wiki/Jean_Bartik",
-                desc: "Leitete den Umbau des ENIAC zum Speicherprogrammrechner und entwarf Software für BINAC und UNIVAC I."
-            },
-            teitelbaum: {
-                name: "Ruth Teitelbaum",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Two_women_operating_ENIAC.gif",
-                pos: "50% 50%",
-                link: "https://de.wikipedia.org/wiki/Ruth_Teitelbaum",
-                desc: "ENIAC-Pionierin, die Differentialgleichungen auf dem Röhrenrechner implementierte und neue Fachkräfte in der Programmierung ausbildete."
-            },
-            engelbart: {
-                name: "Douglas Engelbart",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Douglas_Engelbart_in_2008.jpg",
-                pos: "50% 37%",
-                link: "https://de.wikipedia.org/wiki/Douglas_C._Engelbart",
-                desc: "Erfand die Computermaus und präsentierte 1968 Hypertext, Videokonferenzen und grafische Fenster."
-            },
-            hoover: {
-                name: "Erna Schneider Hoover",
-                img: "https://upload.wikimedia.org/wikipedia/commons/9/9a/Erna_Schneider_1944_yearbook_photo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-                pos: "50% 19%",
-                link: "https://de.wikipedia.org/wiki/Erna_Schneider_Hoover",
-                desc: "Erfand die computergesteuerte Telefonvermittlung und erhielt eines der ersten Softwarepatente der Geschichte."
-            },
-            sammet: {
-                name: "Jean Sammet",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Jean_Sammet_UMD_1979.jpg/330px-Jean_Sammet_UMD_1979.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "0% 50%",
-                link: "https://de.wikipedia.org/wiki/Jean_E._Sammet",
-                desc: "Entwickelte die Sprache FORMAC und prägte COBOL sowie die Spezifikation der Programmiersprache Ada."
-            },
-            windsor: {
-                name: "Edith Windsor",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Edie_Windsor_and_Secretary_Jewell_2016.jpg/330px-Edie_Windsor_and_Secretary_Jewell_2016.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "50% 54%",
-                link: "https://de.wikipedia.org/wiki/Edith_Windsor",
-                desc: "Leitende IBM-Systemprogrammiererin für frühe Betriebssysteme und historische Bürgerrechts-Ikone."
-            },
-            goto: {
-                name: "Eiichi Goto",
-                img: "https://upload.wikimedia.org/wikipedia/commons/c/c6/Fujitsu_FACOM_201_Parametron_Computer_-_Ridai_Museum_of_Modern_Science%2C_Tokyo_-_DSC07668.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-                pos: "100% 50%",
-                link: "https://en.wikipedia.org/wiki/Eiichi_Goto",
-                desc: "Erfand das Parametron und konstruierte mit dem PC-1 den ersten robusten Digitalrechner Japans."
-            },
-            allen: {
-                name: "Frances E. Allen",
-                img: "https://upload.wikimedia.org/wikipedia/commons/1/15/Allen_mg_2528-3750K-b.jpg",
-                pos: "50% 16%",
-                link: "https://de.wikipedia.org/wiki/Frances_E._Allen",
-                desc: "Revolutionierte die Compiler-Optimierung und parallele Ausführung bei Hochleistungsrechnern."
-            },
-            shirley: {
-                name: "Stephanie Shirley",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Dame_Stephanie_Shirley_2015.jpg/330px-Dame_Stephanie_Shirley_2015.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/Stephanie_Shirley",
-                desc: "Gründete 1962 eines der ersten unabhängigen Softwarehäuser, das fast ausschließlich Frauen in Heimarbeit beschäftigte."
-            },
-            ulery: {
-                name: "Dana Ulery",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Dana_Ulery.jpg/330px-Dana_Ulery.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "50% 66%",
-                link: "https://de.wikipedia.org/wiki/Dana_Ulery",
-                desc: "Erste Ingenieurin am NASA JPL; entwickelte Echtzeit-Tracking-Algorithmen für das Deep Space Network."
-            },
-            milhon: {
-                name: "Jude Milhon",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Jude%27s_mugshot.jpg/330px-Jude%27s_mugshot.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "0% 50%",
-                link: "https://de.wikipedia.org/wiki/Jude_Milhon",
-                desc: "Mitbegründerin der Cypherpunks; kämpfte für starke Verschlüsselung, Bürgerrechte und Frauen im Netz."
-            },
-            liskov: {
-                name: "Barbara Liskov",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Barbara_Liskov_MIT_computer_scientist_2010.jpg",
-                pos: "50% 11%",
-                link: "https://de.wikipedia.org/wiki/Barbara_Liskov",
-                desc: "Turing-Preisträgerin; prägte mit Datenabstraktion und dem Liskovschen Substitutionsprinzip die moderne OOP."
-            },
-            ellis: {
-                name: "Clarence Ellis",
-                img: "https://siebelschool.illinois.edu/_sitemanager/viewphoto.aspx?id=9149&s=1200",
-                pos: "50% 0%",
-                link: "https://en.wikipedia.org/wiki/Clarence_Ellis_(computer_scientist)",
-                desc: "Wegbereiter von Groupware und kollaborativen Systemen für gleichzeitiges Arbeiten am PC."
-            },
-            c_floyd: {
-                name: "Christiane Floyd",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Christiane_Floyd.jpg",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/Christiane_Floyd",
-                desc: "Erste Informatik-Professorin Deutschlands; stellte mit STEPS den Menschen ins Zentrum der Softwareentwicklung."
-            },
-            goldberg: {
-                name: "Adele Goldberg",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Adele_Goldberg_(2007).jpg",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/Adele_Goldberg",
-                desc: "Entwickelte Smalltalk-80 und frühe grafische Benutzeroberflächen am Xerox PARC."
-            },
-            s_floyd: {
-                name: "Sally Floyd",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Internet_map_1024.jpg",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/Sally_Floyd",
-                desc: "Entwickelte Staukontroll-Algorithmen für TCP, die das stabile Wachstum des Internets ermöglichten."
-            },
-            perlman: {
-                name: "Radia Perlman",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Radia_Perlman_2009.jpg",
-                pos: "50% 7%",
-                link: "https://de.wikipedia.org/wiki/Radia_Perlman",
-                desc: "Erfand das Spanning Tree Protocol (STP), das große Ethernet-Netzwerke ausfallsicher und skalierbar machte."
-            },
-            williams: {
-                name: "Roberta Williams",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Roberta_Williams_headshot.jpg/330px-Roberta_Williams_headshot.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "50% 2%",
-                link: "https://de.wikipedia.org/wiki/Roberta_Williams",
-                desc: "Begründete mit Mystery House und King's Quest das Genre der grafischen Computerspiel-Adventures."
-            },
-            kare: {
-                name: "Susan Kare",
-                img: "https://upload.wikimedia.org/wikipedia/commons/8/88/SusanKare2019photo.jpg",
-                pos: "50% 20%",
-                link: "https://de.wikipedia.org/wiki/Susan_Kare",
-                desc: "Prägte die visuelle Sprache früher grafischer Benutzeroberflächen durch ikonische Pixel-Art."
-            },
-            jobs: {
-                name: "Steve Jobs",
-                img: "https://upload.wikimedia.org/wikipedia/commons/d/dc/Steve_Jobs_Headshot_2010-CROP_%28cropped_2%29.jpg",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/Steve_Jobs",
-                desc: "Prägte durch kompromisslosen Fokus auf Industriedesign und UX die Verbreitung von PCs und Smartphones."
-            },
-            gates: {
-                name: "Bill Gates",
-                img: "https://upload.wikimedia.org/wikipedia/commons/a/a8/Bill_Gates_2017_%28cropped%29.jpg",
-                pos: "50% 20%",
-                link: "https://de.wikipedia.org/wiki/Bill_Gates",
-                desc: "Etablierte Standardsoftware als globalen Massenmarkt und brachte den PC mit MS-DOS und Windows in jeden Haushalt."
-            },
-            tardos: {
-                name: "Eva Tardos",
-                img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Eva_Tardos%2C_Cornell-Microsoft_Research_International_Symposium_%282007%29.jpg/330px-Eva_Tardos%2C_Cornell-Microsoft_Research_International_Symposium_%282007%29.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/Eva_Tardos",
-                desc: "Führende Forscherin der algorithmischen Spieltheorie und der Effizienz dezentraler Netzwerke."
-            },
-            wilson: {
-                name: "Sophie Wilson",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Sophie_Wilson.jpg",
-                pos: "50% 0%",
-                link: "https://de.wikipedia.org/wiki/Sophie_Wilson",
-                desc: "Entwickelte den Befehlssatz des ersten ARM-Prozessors, der heute nahezu jedes Smartphone antreibt."
-            },
-            asakawa: {
-                name: "Chieko Asakawa",
-                img: "https://upload.wikimedia.org/wikipedia/commons/d/df/Field_experiment_in_Nihonbashi%2C_Tokyo_%28Feb_2017%29_1-19_screenshot.png?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-                pos: "50% 10%",
-                link: "https://de.wikipedia.org/wiki/Chieko_Asakawa",
-                desc: "Machte das Web mit dem IBM Home Page Reader für Millionen blinde und sehbehinderte Menschen zugänglich."
-            },
-            goldwasser: {
-                name: "Shafi Goldwasser",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Shafi_Goldwasser.JPG",
-                pos: "50% 19%",
-                link: "https://de.wikipedia.org/wiki/Shafi_Goldwasser",
-                desc: "Schuf mit Zero-Knowledge-Beweisen und probabilistischer Verschlüsselung die Basis moderner Kryptographie."
-            },
-            mayer: {
-                name: "Marissa Mayer",
-                img: "https://commons.wikimedia.org/wiki/Special:FilePath/Marissa_Mayer_May_2014_(cropped).jpg",
-                pos: "50% 29%",
-                link: "https://de.wikipedia.org/wiki/Marissa_Mayer",
-                desc: "Erste Ingenieurin bei Google; prägte das minimalistische Design der Google-Suche sowie Gmail und Google Maps."
-            }
+            chwarizmi: { name: "Muhammad ibn Musa al-Chwarizmi", img: "https://commons.wikimedia.org/wiki/Special:FilePath/1983_CPA_5426_(1).png", pos: "50% 32%", link: "https://de.wikipedia.org/wiki/Muhammad_ibn_Musa_al-Chwarizmi", desc: "Persischer Universalgelehrter; Namensgeber des Begriffs Algorithmus und Wegbereiter der Algebra." },
+            schickard: { name: "Wilhelm Schickard", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Wilhelm_Schickard.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Wilhelm_Schickard", desc: "Konstruierte 1623 die erste urkundlich erwähnte mechanische Rechenmaschine." },
+            newton: { name: "Isaac Newton", img: "https://upload.wikimedia.org/wikipedia/commons/3/39/GodfreyKneller-IsaacNewton-1689.jpg", pos: "50% 10%", link: "https://de.wikipedia.org/wiki/Isaac_Newton", desc: "Schuf mit der Infinitesimalrechnung das mathematische Fundament für Physik-Engines und Computergrafik." },
+            leibniz: { name: "Gottfried Wilhelm Leibniz", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Christoph_Bernhard_Francke_-_Bildnis_des_Philosophen_Leibniz_(ca._1695).jpg", pos: "50% 1%", link: "https://de.wikipedia.org/wiki/Gottfried_Wilhelm_Leibniz", desc: "Dokumentierte das binäre Zahlensystem (0 und 1) als Grundlage der modernen Digitaltechnik." },
+            babbage: { name: "Charles Babbage", img: "https://upload.wikimedia.org/wikipedia/commons/6/6b/Charles_Babbage_-_1860.jpg", pos: "50% 9%", link: "https://de.wikipedia.org/wiki/Charles_Babbage", desc: "Entwarf mit der Analytical Engine die Architektur des ersten frei programmierbaren Computers." },
+            lovelace: { name: "Ada Lovelace", img: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Ada_Lovelace_portrait.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Ada_Lovelace", desc: "Schrieb 1843 den ersten veröffentlichten Algorithmus für eine Rechenmaschine und erkannte deren universelles Potenzial." },
+            boole: { name: "George Boole", img: "https://upload.wikimedia.org/wikipedia/commons/c/ce/George_Boole_color.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/George_Boole", desc: "Begründer der Booleschen Algebra (AND, OR, NOT), auf der alle digitalen Logikschaltungen basieren." },
+            hollerith: { name: "Herman Hollerith", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Hollerith.jpg/330px-Hollerith.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 18%", link: "https://de.wikipedia.org/wiki/Herman_Hollerith", desc: "Baute die erste elektromechanische Lochkarten-Tabelliermaschine und legte den Grundstein für IBM." },
+            noether: { name: "Emmy Noether", img: "https://upload.wikimedia.org/wikipedia/commons/e/e5/Noether.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Emmy_Noether", desc: "Revolutionierte die abstrakte Algebra und prägte das strukturelle Fundament moderner Typsysteme." },
+            clarke: { name: "Edith Clarke", img: "https://upload.wikimedia.org/wikipedia/commons/9/92/Edith_Clarke.jpg", pos: "50% 29%", link: "https://de.wikipedia.org/wiki/Edith_Clarke", desc: "Erste Elektroingenieurin am MIT; erfand den grafischen Clarke-Rechner für komplexe Stromnetze." },
+            rhodes: { name: "Ida Rhodes", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Ida_Rhodes_at_NBS_002.jpg/330px-Ida_Rhodes_at_NBS_002.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 5%", link: "https://de.wikipedia.org/wiki/Ida_Rhodes", desc: "Pionierin der maschinellen Sprachübersetzung; sagte bereits 1952 vernetzte Arbeitsplatzrechner voraus." },
+            neumann: { name: "John von Neumann", img: "https://upload.wikimedia.org/wikipedia/commons/5/5e/JohnvonNeumann-LosAlamos.gif", pos: "50% 48%", link: "https://de.wikipedia.org/wiki/John_von_Neumann", desc: "Prägte die Von-Neumann-Architektur des speicherprogrammierten Computers, auf der fast alle heutigen Rechner basieren." },
+            peter: { name: "Rózsa Péter", img: "https://upload.wikimedia.org/wikipedia/commons/7/7e/RozsaPeter.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/R%C3%B3zsa_P%C3%A9ter", desc: "Begründerin der Theorie der rekursiven Funktionen und deren Anwendung in Programmiersprachen." },
+            hopper: { name: "Grace Hopper", img: "https://upload.wikimedia.org/wikipedia/commons/a/ad/Commodore_Grace_M._Hopper%2C_USN_%28covered%29.jpg", pos: "50% 16%", link: "https://de.wikipedia.org/wiki/Grace_Hopper", desc: "Entwickelte den ersten Compiler (A-0) und legte den Grundstein für maschinenunabhängige Sprachen." },
+            vaughan: { name: "Dorothy Vaughan", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Dorothy_Vaughan.jpg", pos: "50% 24%", link: "https://de.wikipedia.org/wiki/Dorothy_Vaughan", desc: "Leitete die West Computers der NASA und führte ihr Team erfolgreich in das Zeitalter der FORTRAN-Programmierung." },
+            turing: { name: "Alan Turing", img: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Alan_Turing_Aged_16.jpg", pos: "50% 7%", link: "https://de.wikipedia.org/wiki/Alan_Turing", desc: "Pionier der theoretischen Informatik und Kryptoanalyse; schuf das Konzept der Turingmaschine." },
+            keller: { name: "Mary Keller", img: "https://upload.wikimedia.org/wikipedia/commons/f/f0/Elizabeth_kneels_before_Mary._Engraving_by_F._Keller_after_F_Wellcome_V0034593.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original", pos: "50% 100%", link: "https://de.wikipedia.org/wiki/Mary_Kenneth_Keller", desc: "Erste US-Promovierte in Informatik; setzte sich für den breiten Bildungseinsatz von BASIC ein." },
+            lamarr: { name: "Hedy Lamarr", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Hedy_Lamarr_in_The_Heavenly_Body_1944.jpg", pos: "50% 18%", link: "https://de.wikipedia.org/wiki/Hedy_Lamarr", desc: "Erfand 1942 das Frequenzsprungverfahren, eine Schlüsseltechnologie hinter Bluetooth und WLAN." },
+            holberton: { name: "Frances Holberton", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Betty_Holberton.jpg", pos: "50% 8%", link: "https://de.wikipedia.org/wiki/Betty_Holberton", desc: "ENIAC-Pionierin; entwickelte erste Sortier-Algorithmen und prägte das ergonomische Design des UNIVAC." },
+            antonelli: { name: "Kathleen Antonelli", img: "https://commons.wikimedia.org/wiki/Special:FilePath/ENIAC_Penn1.jpg", pos: "50% 100%", link: "https://de.wikipedia.org/wiki/Kathleen_Antonelli", desc: "Gehörte zu den ersten sechs ENIAC-Programmiererinnen und erfand das Konzept der Subroutine am Röhrenrechner." },
+            meltzer: { name: "Marlyn Meltzer", img: "https://commons.wikimedia.org/wiki/Special:FilePath/ENIAC_Penn2.jpg", pos: "50% 100%", link: "https://de.wikipedia.org/wiki/Marlyn_Meltzer", desc: "Berechnete komplexe ballistische Flugbahnen als Teil des ersten ENIAC-Programmier-Teams." },
+            spence: { name: "Frances Spence", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Two_women_operating_ENIAC_%28full_resolution%29.jpg/330px-Two_women_operating_ENIAC_%28full_resolution%29.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "34% 50%", link: "https://de.wikipedia.org/wiki/Frances_Spence", desc: "ENIAC-Programmiererin der ersten Stunde; spezialisiert auf numerische Integration und Master-Routinen." },
+            estrin: { name: "Thelma Estrin", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Thelma_and_gerald_estrin.jpg/330px-Thelma_and_gerald_estrin.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 5%", link: "https://de.wikipedia.org/wiki/Thelma_Estrin", desc: "Verband Informatik und Hirnforschung als Wegbereiterin des Biomedical Engineering." },
+            bartik: { name: "Jean Bartik", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Two_women_operating_ENIAC_%28full_resolution%29.jpg/330px-Two_women_operating_ENIAC_%28full_resolution%29.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "34% 50%", link: "https://de.wikipedia.org/wiki/Jean_Bartik", desc: "Leitete den Umbau des ENIAC zum Speicherprogrammrechner und entwarf Software für BINAC und UNIVAC I." },
+            teitelbaum: { name: "Ruth Teitelbaum", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Two_women_operating_ENIAC.gif", pos: "50% 50%", link: "https://de.wikipedia.org/wiki/Ruth_Teitelbaum", desc: "ENIAC-Pionierin, die Differentialgleichungen auf dem Röhrenrechner implementierte und neue Fachkräfte in der Programmierung ausbildete." },
+            engelbart: { name: "Douglas Engelbart", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Douglas_Engelbart_in_2008.jpg", pos: "50% 37%", link: "https://de.wikipedia.org/wiki/Douglas_C._Engelbart", desc: "Erfand die Computermaus und präsentierte 1968 Hypertext, Videokonferenzen und grafische Fenster." },
+            hoover: { name: "Erna Schneider Hoover", img: "https://upload.wikimedia.org/wikipedia/commons/9/9a/Erna_Schneider_1944_yearbook_photo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled", pos: "50% 19%", link: "https://de.wikipedia.org/wiki/Erna_Schneider_Hoover", desc: "Erfand die computergesteuerte Telefonvermittlung und erhielt eines der ersten Softwarepatente der Geschichte." },
+            sammet: { name: "Jean Sammet", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Jean_Sammet_UMD_1979.jpg/330px-Jean_Sammet_UMD_1979.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "0% 50%", link: "https://de.wikipedia.org/wiki/Jean_E._Sammet", desc: "Entwickelte die Sprache FORMAC und prägte COBOL sowie die Spezifikation der Programmiersprache Ada." },
+            windsor: { name: "Edith Windsor", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Edie_Windsor_and_Secretary_Jewell_2016.jpg/330px-Edie_Windsor_and_Secretary_Jewell_2016.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 54%", link: "https://de.wikipedia.org/wiki/Edith_Windsor", desc: "Leitende IBM-Systemprogrammiererin für frühe Betriebssysteme und historische Bürgerrechts-Ikone." },
+            goto: { name: "Eiichi Goto", img: "https://upload.wikimedia.org/wikipedia/commons/c/c6/Fujitsu_FACOM_201_Parametron_Computer_-_Ridai_Museum_of_Modern_Science%2C_Tokyo_-_DSC07668.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original", pos: "100% 50%", link: "https://en.wikipedia.org/wiki/Eiichi_Goto", desc: "Erfand das Parametron und konstruierte mit dem PC-1 den ersten robusten Digitalrechner Japans." },
+            allen: { name: "Frances E. Allen", img: "https://upload.wikimedia.org/wikipedia/commons/1/15/Allen_mg_2528-3750K-b.jpg", pos: "50% 16%", link: "https://de.wikipedia.org/wiki/Frances_E._Allen", desc: "Revolutionierte die Compiler-Optimierung und parallele Ausführung bei Hochleistungsrechnern." },
+            shirley: { name: "Stephanie Shirley", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Dame_Stephanie_Shirley_2015.jpg/330px-Dame_Stephanie_Shirley_2015.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Stephanie_Shirley", desc: "Gründete 1962 eines der ersten unabhängigen Softwarehäuser, das fast ausschließlich Frauen in Heimarbeit beschäftigte." },
+            ulery: { name: "Dana Ulery", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Dana_Ulery.jpg/330px-Dana_Ulery.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 66%", link: "https://de.wikipedia.org/wiki/Dana_Ulery", desc: "Erste Ingenieurin am NASA JPL; entwickelte Echtzeit-Tracking-Algorithmen für das Deep Space Network." },
+            milhon: { name: "Jude Milhon", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Jude%27s_mugshot.jpg/330px-Jude%27s_mugshot.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "0% 50%", link: "https://de.wikipedia.org/wiki/Jude_Milhon", desc: "Mitbegründerin der Cypherpunks; kämpfte für starke Verschlüsselung, Bürgerrechte und Frauen im Netz." },
+            liskov: { name: "Barbara Liskov", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Barbara_Liskov_MIT_computer_scientist_2010.jpg", pos: "50% 11%", link: "https://de.wikipedia.org/wiki/Barbara_Liskov", desc: "Turing-Preisträgerin; prägte mit Datenabstraktion und dem Liskovschen Substitutionsprinzip die moderne OOP." },
+            ellis: { name: "Clarence Ellis", img: "https://siebelschool.illinois.edu/_sitemanager/viewphoto.aspx?id=9149&s=1200", pos: "50% 0%", link: "https://en.wikipedia.org/wiki/Clarence_Ellis_(computer_scientist)", desc: "Wegbereiter von Groupware und kollaborativen Systemen für gleichzeitiges Arbeiten am PC." },
+            c_floyd: { name: "Christiane Floyd", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Christiane_Floyd.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Christiane_Floyd", desc: "Erste Informatik-Professorin Deutschlands; stellte mit STEPS den Menschen ins Zentrum der Softwareentwicklung." },
+            goldberg: { name: "Adele Goldberg", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Adele_Goldberg_(2007).jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Adele_Goldberg", desc: "Entwickelte Smalltalk-80 und frühe grafische Benutzeroberflächen am Xerox PARC." },
+            s_floyd: { name: "Sally Floyd", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Internet_map_1024.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Sally_Floyd", desc: "Entwickelte Staukontroll-Algorithmen für TCP, die das stabile Wachstum des Internets ermöglichten." },
+            perlman: { name: "Radia Perlman", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Radia_Perlman_2009.jpg", pos: "50% 7%", link: "https://de.wikipedia.org/wiki/Radia_Perlman", desc: "Erfand das Spanning Tree Protocol (STP), das große Ethernet-Netzwerke ausfallsicher und skalierbar machte." },
+            williams: { name: "Roberta Williams", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Roberta_Williams_headshot.jpg/330px-Roberta_Williams_headshot.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 2%", link: "https://de.wikipedia.org/wiki/Roberta_Williams", desc: "Begründete mit Mystery House und King's Quest das Genre der grafischen Computerspiel-Adventures." },
+            kare: { name: "Susan Kare", img: "https://upload.wikimedia.org/wikipedia/commons/8/88/SusanKare2019photo.jpg", pos: "50% 20%", link: "https://de.wikipedia.org/wiki/Susan_Kare", desc: "Prägte die visuelle Sprache früher grafischer Benutzeroberflächen durch ikonische Pixel-Art." },
+            jobs: { name: "Steve Jobs", img: "https://upload.wikimedia.org/wikipedia/commons/d/dc/Steve_Jobs_Headshot_2010-CROP_%28cropped_2%29.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Steve_Jobs", desc: "Prägte durch kompromisslosen Fokus auf Industriedesign und UX die Verbreitung von PCs und Smartphones." },
+            gates: { name: "Bill Gates", img: "https://upload.wikimedia.org/wikipedia/commons/a/a8/Bill_Gates_2017_%28cropped%29.jpg", pos: "50% 20%", link: "https://de.wikipedia.org/wiki/Bill_Gates", desc: "Etablierte Standardsoftware als globalen Massenmarkt und brachte den PC mit MS-DOS und Windows in jeden Haushalt." },
+            tardos: { name: "Eva Tardos", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Eva_Tardos%2C_Cornell-Microsoft_Research_International_Symposium_%282007%29.jpg/330px-Eva_Tardos%2C_Cornell-Microsoft_Research_International_Symposium_%282007%29.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Eva_Tardos", desc: "Führende Forscherin der algorithmischen Spieltheorie und der Effizienz dezentraler Netzwerke." },
+            wilson: { name: "Sophie Wilson", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Sophie_Wilson.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Sophie_Wilson", desc: "Entwickelte den Befehlssatz des ersten ARM-Prozessors, der heute nahezu jedes Smartphone antreibt." },
+            asakawa: { name: "Chieko Asakawa", img: "https://upload.wikimedia.org/wikipedia/commons/d/df/Field_experiment_in_Nihonbashi%2C_Tokyo_%28Feb_2017%29_1-19_screenshot.png?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled", pos: "50% 10%", link: "https://de.wikipedia.org/wiki/Chieko_Asakawa", desc: "Machte das Web mit dem IBM Home Page Reader für Millionen blinde und sehbehinderte Menschen zugänglich." },
+            goldwasser: { name: "Shafi Goldwasser", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Shafi_Goldwasser.JPG", pos: "50% 19%", link: "https://de.wikipedia.org/wiki/Shafi_Goldwasser", desc: "Schuf mit Zero-Knowledge-Beweisen und probabilistischer Verschlüsselung die Basis moderner Kryptographie." },
+            mayer: { name: "Marissa Mayer", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Marissa_Mayer_May_2014_(cropped).jpg", pos: "50% 29%", link: "https://de.wikipedia.org/wiki/Marissa_Mayer", desc: "Erste Ingenieurin bei Google; prägte das minimalistische Design der Google-Suche sowie Gmail und Google Maps." }
         };
 
-        // --- 3D Zylinder-Karussell Klasse ---
+        // --- 3D Zylinder-Karussell ---
         class CylinderCarousel {
             constructor(wrapperId, onFrontCardClick) {
                 this.wrapper = document.getElementById(wrapperId);
@@ -1130,22 +1166,20 @@
                 let isDown = false;
                 this.dragMoved = false;
 
-                const onStart = (clientX) => {
+                const onStart = clientX => {
                     if (this.cards.length <= 1) return;
                     isDown = true;
                     this.dragMoved = false;
                     startX = clientX;
                     startTarget = this.targetPos;
                 };
-
-                const onMove = (clientX) => {
+                const onMove = clientX => {
                     if (!isDown) return;
                     const dx = clientX - startX;
                     if (Math.abs(dx) > 8) this.dragMoved = true;
-                    this.targetPos = startTarget - dx / 130;
+                    this.targetPos = startTarget - dx / 120;
                     this.startAnimation();
                 };
-
                 const onEnd = () => {
                     if (!isDown) return;
                     isDown = false;
@@ -1156,7 +1190,6 @@
                 this.stage.addEventListener("touchstart", e => onStart(e.touches[0].clientX), { passive: true });
                 this.stage.addEventListener("touchmove", e => onMove(e.touches[0].clientX), { passive: true });
                 this.stage.addEventListener("touchend", onEnd);
-
                 this.stage.addEventListener("mousedown", e => onStart(e.clientX));
                 window.addEventListener("mousemove", e => onMove(e.clientX));
                 window.addEventListener("mouseup", onEnd);
@@ -1172,7 +1205,7 @@
                         this.animFrame = null;
                         return;
                     }
-                    this.currentPos += diff * 0.18;
+                    this.currentPos += diff * 0.2;
                     this.updateLayout();
                     this.animFrame = requestAnimationFrame(tick);
                 };
@@ -1189,8 +1222,8 @@
                 this.indicator.innerText = `${activeIdx + 1} / ${N}`;
 
                 const slots = Math.max(N, 5);
-                const radiusX = 135;
-                const radiusZ = 140;
+                const radiusX = 115;
+                const radiusZ = 120;
 
                 this.cards.forEach((card, i) => {
                     let d = (i - this.currentPos) % N;
@@ -1203,15 +1236,12 @@
 
                     const x = radiusX * sinT;
                     const z = radiusZ * (cosT - 1);
-                    const rotY = -sinT * 42;
+                    const rotY = -sinT * 40;
                     const scale = 0.72 + 0.28 * ((cosT + 1) / 2);
 
-                    let opacity = 1;
-                    if (N <= 5) {
-                        opacity = 0.35 + 0.65 * ((cosT + 1) / 2);
-                    } else {
-                        opacity = Math.max(0, Math.min(1, (cosT + 0.35) / 1.35));
-                    }
+                    let opacity = N <= 5
+                        ? (0.35 + 0.65 * ((cosT + 1) / 2))
+                        : Math.max(0, Math.min(1, (cosT + 0.35) / 1.35));
 
                     const isFront = Math.abs(d) < 0.45;
                     card.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
@@ -1223,57 +1253,275 @@
             }
         }
 
-        let startCarousel, leaderOwnCarousel, leaderPoolCarousel, memberOwnCarousel, memberPoolCarousel;
-
-        // Deck laden oder initial 3 zufällige aus allen 49 ziehen
+        // State
         let myDeck = [];
-        try {
-            const savedDeck = JSON.parse(localStorage.getItem("myInformaticsTCGDeck_v2") || "null");
-            if (Array.isArray(savedDeck) && savedDeck.length > 0 && savedDeck.every(k => Object.prototype.hasOwnProperty.call(allCards, k))) {
-                myDeck = savedDeck;
-            }
-        } catch (e) {
-            myDeck = [];
-        }
+        let claimedBoostersMap = {};
+        let isUserDeckLoaded = false;
 
-        if (myDeck.length === 0) {
-            let startKeys = Object.keys(allCards);
-            for (let i = startKeys.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [startKeys[i], startKeys[j]] = [startKeys[j], startKeys[i]];
-            }
-            myDeck = startKeys.slice(0, 3);
-            localStorage.setItem("myInformaticsTCGDeck_v2", JSON.stringify(myDeck));
-        }
-
+        let startCarousel, leaderOwnCarousel, leaderPoolCarousel, memberOwnCarousel, memberPoolCarousel;
         let currentRoom = "";
         let teamName = "";
         let currentRoundId = "round01";
         let currentSessionId = "round01";
         let currentRoundStatus = "waiting";
+        let currentEndedAt = null;
+        let currentCeremonyFinishedAt = null;
+
         let currentRoomSubmitted = false;
-        let currentRoomMembersList = [];
         let teamPoolSet = new Set();
         let selectedCards = [];
+
+        let userListenerRef = null;
         let membersListenerRef = null;
         let roomSubmittedListenerRef = null;
+        let roundResultListenerRef = null;
+        let rankRevealTimeout = null;
         let activeTradeListenerRef = null;
         let activeTradePin = "";
+        let activeTransferPin = "";
+        let transferListenerRef = null;
 
-        // --- Geräte-Sperre pro Session (wird bei Runden-Reset automatisch entsperrt) ---
+        // --- Backend User-Deck laden / initialisieren ---
+        function generateStarterDeck() {
+            const keys = Object.keys(allCards);
+            for (let i = keys.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [keys[i], keys[j]] = [keys[j], keys[i]];
+            }
+            return keys.slice(0, 3);
+        }
+
+        function attachUserBackendListener(uid, onReady) {
+            if (userListenerRef) userListenerRef.off();
+            userListenerRef = db.ref('users/' + uid);
+            userListenerRef.on('value', snap => {
+                if (!snap.exists()) {
+                    const starter = generateStarterDeck();
+                    db.ref('users/' + uid).set({
+                        name: myPlayerName,
+                        deck: starter,
+                        claimedBoosters: {},
+                        createdAt: Date.now()
+                    });
+                    return;
+                }
+
+                const uData = snap.val() || {};
+                const validDeck = Array.isArray(uData.deck)
+                    ? uData.deck.filter(k => Object.prototype.hasOwnProperty.call(allCards, k))
+                    : [];
+
+                if (validDeck.length === 0) {
+                    const starter = generateStarterDeck();
+                    db.ref(`users/${uid}/deck`).set(starter);
+                    return;
+                }
+
+                myDeck = validDeck;
+                claimedBoostersMap = uData.claimedBoosters || {};
+                if (uData.name && sanitizePlayerName(uData.name)) {
+                    myPlayerName = sanitizePlayerName(uData.name);
+                    localStorage.setItem("myTCGPlayerName", myPlayerName);
+                    syncNameDisplays();
+                }
+
+                refreshAllOwnDecksUI();
+
+                if (currentRoom.length === 4) {
+                    db.ref(`rooms/${currentRoom}/members/${uid}/cards`).set(myDeck);
+                }
+
+                if (!isUserDeckLoaded) {
+                    isUserDeckLoaded = true;
+                    if (onReady) onReady();
+                }
+
+                checkEligibleBoosterPack();
+            });
+        }
+
+        function refreshAllOwnDecksUI() {
+            document.getElementById("deck-count").textContent = myDeck.length;
+            document.getElementById("leader-own-count").textContent = myDeck.length;
+            document.getElementById("member-own-count").textContent = myDeck.length;
+
+            if (startCarousel) {
+                startCarousel.clear();
+                myDeck.forEach(c => {
+                    const el = createCardElement(c, false);
+                    if (el) startCarousel.addCardElement(el, c);
+                });
+            }
+            if (leaderOwnCarousel) {
+                leaderOwnCarousel.clear();
+                myDeck.forEach(c => {
+                    const el = createCardElement(c, false);
+                    if (el) leaderOwnCarousel.addCardElement(el, c);
+                });
+            }
+            if (memberOwnCarousel) {
+                memberOwnCarousel.clear();
+                myDeck.forEach(c => {
+                    const el = createCardElement(c, false);
+                    if (el) memberOwnCarousel.addCardElement(el, c);
+                });
+            }
+        }
+
+        // --- Geräte-Transfer per QR-Code ---
+        function openTransferModal() {
+            document.getElementById("transfer-error").textContent = "";
+            activeTransferPin = Math.floor(1000 + Math.random() * 9000).toString();
+            const token = Math.random().toString(36).substring(2, 10);
+
+            document.getElementById("transfer-pin-text").textContent = activeTransferPin;
+            document.getElementById("transfer-status-msg").textContent = "Warte auf neues Gerät...";
+
+            const qrTarget = document.getElementById("transfer-qr-target");
+            qrTarget.innerHTML = "";
+            const transferUrl = `${window.location.href.split('?')[0]}?transferPin=${activeTransferPin}&transferToken=${token}`;
+            new QRCode(qrTarget, { text: transferUrl, width: 140, height: 140 });
+
+            db.ref('deviceTransfers/' + activeTransferPin).set({
+                userId: myPlayerId,
+                token: token,
+                status: "pending",
+                createdAt: Date.now()
+            });
+
+            if (transferListenerRef) transferListenerRef.off();
+            transferListenerRef = db.ref('deviceTransfers/' + activeTransferPin);
+            transferListenerRef.on('value', snap => {
+                if (!snap.exists()) return;
+                const t = snap.val();
+                if (t.status === "claimed") {
+                    // Auf altem Gerät sofort aus den Browserdaten löschen!
+                    db.ref('deviceTransfers/' + activeTransferPin).remove();
+                    localStorage.removeItem("myTCGPlayerId");
+                    localStorage.removeItem("myTCGPlayerName");
+                    localStorage.removeItem("activeTCGSession");
+                    localStorage.removeItem("mySavedTCGTeams_v2");
+                    localStorage.removeItem("lastActiveTeamPin");
+                    localStorage.removeItem("tcgSubmittedSessionsByDevice_v1");
+                    window.location.href = window.location.pathname;
+                }
+            });
+
+            document.getElementById("transfer-modal").style.display = "flex";
+        }
+
+        function closeTransferModal() {
+            if (transferListenerRef) {
+                transferListenerRef.off();
+                transferListenerRef = null;
+            }
+            if (activeTransferPin) {
+                db.ref('deviceTransfers/' + activeTransferPin).remove();
+                activeTransferPin = "";
+            }
+            document.getElementById("transfer-modal").style.display = "none";
+        }
+
+        function claimDeviceTransferByCode(urlPin, urlToken) {
+            const pin = sanitizePin(urlPin || document.getElementById("transfer-code-input").value);
+            const errEl = document.getElementById("transfer-error");
+            errEl.textContent = "";
+
+            if (pin.length !== 4) {
+                errEl.textContent = "Bitte 4-stelligen Transfer-Code eingeben.";
+                return;
+            }
+
+            db.ref('deviceTransfers/' + pin).once('value').then(snap => {
+                if (!snap.exists()) {
+                    errEl.textContent = "Transfer-Code ungültig oder abgelaufen.";
+                    return;
+                }
+                const data = snap.val();
+                if (urlToken && data.token !== urlToken) {
+                    errEl.textContent = "Ungültiger Transfer-Token.";
+                    return;
+                }
+                if (!data.userId || data.userId === myPlayerId) {
+                    errEl.textContent = "Dieser Code gehört bereits zu diesem Gerät.";
+                    return;
+                }
+
+                myPlayerId = data.userId;
+                localStorage.setItem("myTCGPlayerId", myPlayerId);
+                db.ref('deviceTransfers/' + pin).update({ status: "claimed" }).then(() => {
+                    window.location.href = window.location.pathname;
+                });
+            });
+        }
+
+        // --- Tutorial & Name ---
+        function openTutorialModal() {
+            document.getElementById("tut-name-input").value = myPlayerName.startsWith("Studi-") ? "" : myPlayerName;
+            document.getElementById("tutorial-modal").style.display = "flex";
+        }
+
+        function closeTutorialModal() {
+            const tutName = sanitizePlayerName(document.getElementById("tut-name-input").value);
+            if (tutName) {
+                myPlayerName = tutName;
+                localStorage.setItem("myTCGPlayerName", myPlayerName);
+                syncNameDisplays();
+                db.ref(`users/${myPlayerId}/name`).set(myPlayerName);
+                if (currentRoom.length === 4) {
+                    db.ref(`rooms/${currentRoom}/members/${myPlayerId}/name`).set(myPlayerName);
+                }
+            }
+            localStorage.setItem("tcgTutorialSeen_v1", "true");
+            document.getElementById("tutorial-modal").style.display = "none";
+        }
+
+        function toggleNameEdit() {
+            const box = document.getElementById("name-edit-box");
+            box.style.display = box.style.display === "block" ? "none" : "block";
+        }
+
+        function savePlayerName() {
+            const cleaned = sanitizePlayerName(document.getElementById("player-name-input").value);
+            if (!cleaned) return;
+            myPlayerName = cleaned;
+            localStorage.setItem("myTCGPlayerName", myPlayerName);
+            syncNameDisplays();
+            document.getElementById("name-edit-box").style.display = "none";
+
+            db.ref(`users/${myPlayerId}/name`).set(myPlayerName);
+            if (currentRoom.length === 4) {
+                db.ref(`rooms/${currentRoom}/members/${myPlayerId}/name`).set(myPlayerName);
+            }
+        }
+
+        ["tut-name-input", "player-name-input"].forEach(id => {
+            document.getElementById(id).addEventListener("input", function() {
+                const clean = this.value.replace(/[<>"'`\\/;{}[\]$]/g, "").slice(0, 20);
+                if (this.value !== clean) this.value = clean;
+            });
+        });
+        document.getElementById("team-name").addEventListener("input", function() {
+            const clean = this.value.replace(/[<>"'`\\/;{}[\]$]/g, "").slice(0, 25);
+            if (this.value !== clean) this.value = clean;
+        });
+        ["join-pin", "trade-pin-input", "transfer-code-input"].forEach(id => {
+            document.getElementById(id).addEventListener("input", function() {
+                const clean = sanitizePin(this.value);
+                if (this.value !== clean) this.value = clean;
+            });
+        });
+
+        // --- Geräte-Sperre pro Session ---
         function getDeviceSubmittedSessions() {
             try {
                 const arr = JSON.parse(localStorage.getItem("tcgSubmittedSessionsByDevice_v1") || "[]");
                 return Array.isArray(arr) ? arr : [];
-            } catch (e) {
-                return [];
-            }
+            } catch (e) { return []; }
         }
-
         function hasDeviceSubmittedSession(sessionId) {
             return getDeviceSubmittedSessions().includes(sessionId);
         }
-
         function markDeviceSubmittedSession(sessionId) {
             const arr = getDeviceSubmittedSessions();
             if (!arr.includes(sessionId)) {
@@ -1282,90 +1530,143 @@
             }
         }
 
+        // --- Selected Cards Dock (2/3 hinter dem Submit-Button) ---
+        function renderSelectedCardsDock() {
+            const dock = document.getElementById("selected-cards-dock");
+            const countSpan = document.getElementById("selected-count");
+            const submitBtn = document.getElementById("submit-btn");
+
+            countSpan.textContent = selectedCards.length;
+            submitBtn.textContent = `Lösung senden (${selectedCards.length}/5)`;
+
+            dock.innerHTML = "";
+            if (selectedCards.length === 0) {
+                dock.classList.remove("has-cards");
+                return;
+            }
+            dock.classList.add("has-cards");
+
+            selectedCards.forEach(cardKey => {
+                const card = allCards[cardKey];
+                if (!card) return;
+                const mini = document.createElement("div");
+                mini.className = "docked-mini-card";
+                mini.title = `${card.name} (Antippen zum Entfernen)`;
+                mini.innerHTML = `<img alt=""><span></span>`;
+                const img = mini.querySelector("img");
+                img.src = card.img;
+                img.alt = card.name;
+                img.style.objectPosition = card.pos || "50% 20%";
+                mini.querySelector("span").textContent = card.name;
+
+                mini.onclick = () => {
+                    if (currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId)) return;
+                    const idx = selectedCards.indexOf(cardKey);
+                    if (idx !== -1) {
+                        selectedCards.splice(idx, 1);
+                        rebuildLeaderPoolCarousel();
+                        renderSelectedCardsDock();
+                        updateSubmitButtonState();
+                    }
+                };
+                dock.appendChild(mini);
+            });
+        }
+
+        function rebuildLeaderPoolCarousel() {
+            if (!leaderPoolCarousel) return;
+            leaderPoolCarousel.clear();
+            teamPoolSet.forEach(cardKey => {
+                // Ausgewählte Karten verschwinden aus dem Pool-Karussell
+                if (selectedCards.includes(cardKey)) return;
+                const el = createCardElement(cardKey, true);
+                if (el) leaderPoolCarousel.addCardElement(el, cardKey);
+            });
+        }
+
         function updateSubmitButtonState() {
             const submitBtn = document.getElementById("submit-btn");
+            const dockWrapper = document.getElementById("submit-dock-wrapper");
             const successMsg = document.getElementById("success-message");
             const errBox = document.getElementById("leader-error");
             if (!submitBtn) return;
 
             if (currentRoomSubmitted) {
-                submitBtn.style.display = "none";
+                dockWrapper.style.display = "none";
                 successMsg.style.display = "block";
                 return;
             }
 
-            submitBtn.style.display = "block";
+            dockWrapper.style.display = "block";
             successMsg.style.display = "none";
 
             if (hasDeviceSubmittedSession(currentSessionId)) {
                 submitBtn.disabled = true;
-                errBox.innerText = "Dein Gerät hat in dieser Runde bereits eine Lösung eingereicht.";
+                errBox.textContent = "Dein Gerät hat in dieser Runde bereits eine Lösung eingereicht.";
                 return;
             }
 
-            if (errBox.innerText === "Dein Gerät hat in dieser Runde bereits eine Lösung eingereicht.") {
-                errBox.innerText = "";
+            if (errBox.textContent === "Dein Gerät hat in dieser Runde bereits eine Lösung eingereicht.") {
+                errBox.textContent = "";
             }
             submitBtn.disabled = selectedCards.length === 0;
         }
 
-        // --- Gespeicherte Teams (Maximal die 3 letzten Teams) ---
+        // --- Gespeicherte Teams ---
         function getSavedTeamsList() {
             try {
-                let list = JSON.parse(localStorage.getItem("mySavedTCGTeams_v2") || "[]");
-                if (!Array.isArray(list)) list = [];
-                let oldSingle = JSON.parse(localStorage.getItem("mySavedTCGTeam") || "null");
-                if (oldSingle && oldSingle.pin && oldSingle.name) {
-                    if (!list.some(t => t.pin === oldSingle.pin)) {
-                        list.unshift({ pin: sanitizePin(oldSingle.pin), name: sanitizeTeamName(oldSingle.name) });
-                    }
-                    localStorage.removeItem("mySavedTCGTeam");
-                }
+                const list = JSON.parse(localStorage.getItem("mySavedTCGTeams_v2") || "[]");
+                if (!Array.isArray(list)) return [];
                 return list.filter(t => sanitizePin(t.pin).length === 4 && sanitizeTeamName(t.name).length > 0).slice(0, MAX_SAVED_TEAMS);
-            } catch (e) {
-                return [];
-            }
+            } catch (e) { return []; }
         }
-
         function saveTeamToHistory(pin, name) {
             const cleanPin = sanitizePin(pin);
             const cleanName = sanitizeTeamName(name);
             if (cleanPin.length !== 4 || !cleanName) return;
-
             let list = getSavedTeamsList().filter(t => t.pin !== cleanPin);
             list.unshift({ pin: cleanPin, name: cleanName });
-            list = list.slice(0, MAX_SAVED_TEAMS);
-            localStorage.setItem("mySavedTCGTeams_v2", JSON.stringify(list));
+            localStorage.setItem("mySavedTCGTeams_v2", JSON.stringify(list.slice(0, MAX_SAVED_TEAMS)));
             localStorage.setItem("lastActiveTeamPin", cleanPin);
         }
 
-        // --- Aktuellen Runden- & Session-Status abonnieren ---
+        // --- Runden-Status, Booster Pack & Platzierung abonnieren ---
         db.ref('gameState').on('value', snap => {
-            if (snap.exists()) {
-                let gs = snap.val();
-                const nextRoundId = gs.roundId || "round01";
-                const nextSessionId = gs.sessionId || nextRoundId;
-                const sessionChanged = (nextRoundId !== currentRoundId || nextSessionId !== currentSessionId);
+            if (!snap.exists()) return;
+            const gs = snap.val();
+            const nextRoundId = gs.roundId || "round01";
+            const nextSessionId = gs.sessionId || nextRoundId;
+            const sessionChanged = (nextRoundId !== currentRoundId || nextSessionId !== currentSessionId);
 
-                currentRoundId = nextRoundId;
-                currentSessionId = nextSessionId;
-                currentRoundStatus = gs.status || "waiting";
+            currentRoundId = nextRoundId;
+            currentSessionId = nextSessionId;
+            currentRoundStatus = gs.status || "waiting";
+            currentEndedAt = gs.endedAt || null;
+            currentCeremonyFinishedAt = gs.ceremonyFinishedAt || null;
 
-                let statusLabel = "Vorbereitung (Kartentausch offen)";
-                if (currentRoundStatus === "active") statusLabel = "Runde läuft!";
-                if (currentRoundStatus === "ended") statusLabel = "Runde beendet (Kartentausch offen)";
+            let statusLabel = "Vorbereitung";
+            if (currentRoundStatus === "active") statusLabel = "Runde läuft!";
+            if (currentRoundStatus === "ended") statusLabel = "Runde beendet";
+            document.getElementById("active-round-banner").textContent = `${gs.roundTitle || currentRoundId} — ${statusLabel}`;
 
-                document.getElementById("active-round-banner").textContent =
-                    (gs.roundTitle || currentRoundId) + " — " + statusLabel;
+            updateTradeAvailability();
 
-                updateTradeAvailability();
-                if (sessionChanged) {
-                    currentRoomSubmitted = false;
-                    if (currentRoom.length === 4) {
-                        subscribeToRoomSubmissionStatus(currentRoom);
-                    }
+            if (sessionChanged) {
+                currentRoomSubmitted = false;
+                selectedCards = [];
+                document.getElementById("rank-result-banner").style.display = "none";
+                if (rankRevealTimeout) { clearTimeout(rankRevealTimeout); rankRevealTimeout = null; }
+                renderSelectedCardsDock();
+                rebuildLeaderPoolCarousel();
+                if (currentRoom.length === 4) {
+                    subscribeToRoomSubmissionStatus(currentRoom);
                 }
-                updateSubmitButtonState();
+            }
+            updateSubmitButtonState();
+
+            if (currentRoundStatus === "ended") {
+                checkEligibleBoosterPack();
+                scheduleTeamRankReveal();
             }
         });
 
@@ -1373,11 +1674,153 @@
             const isRoundRunning = (currentRoundStatus === "active");
             document.getElementById("trade-locked-msg").style.display = isRoundRunning ? "block" : "none";
             document.getElementById("trade-controls").style.display = isRoundRunning ? "none" : "block";
-            if (isRoundRunning && activeTradePin) {
-                cancelTradeSession();
-            }
+            if (isRoundRunning && activeTradePin) cancelTradeSession();
         }
 
+        // ==========================================
+        // INTERAKTIVES BOOSTER PACK (2 ZUFÄLLIGE UNBEKANNTE KARTEN)
+        // ==========================================
+        let boosterOpenedInSession = "";
+
+        function checkEligibleBoosterPack() {
+            if (!isUserDeckLoaded || currentRoundStatus !== "ended") return;
+            if (boosterOpenedInSession === currentSessionId) return;
+            if (claimedBoostersMap && claimedBoostersMap[currentSessionId]) return;
+
+            const teamPinToCheck = currentRoom.length === 4
+                ? currentRoom
+                : sanitizePin(localStorage.getItem("lastActiveTeamPin") || "");
+
+            if (teamPinToCheck.length !== 4) return;
+
+            db.ref(`rooms/${teamPinToCheck}/submittedRounds/${currentRoundId}`).once('value').then(subSnap => {
+                const subVal = subSnap.val();
+                const participated = (subVal === currentSessionId) || (subVal === true && currentSessionId === currentRoundId);
+                if (!participated) return;
+                if (boosterOpenedInSession === currentSessionId) return;
+
+                boosterOpenedInSession = currentSessionId;
+                prepareAndShowBoosterPack();
+            });
+        }
+
+        function prepareAndShowBoosterPack() {
+            // 2 zufällige Karten wählen, die die Person noch NICHT hat
+            const unowned = Object.keys(allCards).filter(k => !myDeck.includes(k));
+            for (let i = unowned.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [unowned[i], unowned[j]] = [unowned[j], unowned[i]];
+            }
+            const drawnCards = unowned.slice(0, 2);
+
+            if (drawnCards.length === 0) {
+                db.ref(`users/${myPlayerId}/claimedBoosters/${currentSessionId}`).set(true);
+                return;
+            }
+
+            // Sofort sicher im Backend speichern
+            const updatedDeck = [...myDeck, ...drawnCards];
+            const updates = {};
+            updates[`users/${myPlayerId}/deck`] = updatedDeck;
+            updates[`users/${myPlayerId}/claimedBoosters/${currentSessionId}`] = true;
+            db.ref().update(updates);
+
+            // Overlay zurücksetzen & öffnen
+            const flap = document.getElementById("booster-top-flap");
+            const body = document.getElementById("booster-body");
+            const cardsStage = document.getElementById("booster-cards-stage");
+            const cardsRow = document.getElementById("booster-cards-row");
+            const progressBar = document.getElementById("tear-progress-bar");
+
+            flap.classList.remove("torn-off");
+            body.classList.remove("opened");
+            cardsStage.style.display = "none";
+            progressBar.style.width = "0%";
+            document.getElementById("booster-heading").textContent = "Booster Pack erhalten!";
+            document.getElementById("booster-sub").textContent = "Wische oben über die Packung, um sie aufzureißen!";
+
+            cardsRow.innerHTML = "";
+            drawnCards.forEach(cKey => {
+                const el = createCardElement(cKey, false);
+                if (el) cardsRow.appendChild(el);
+            });
+
+            document.getElementById("booster-overlay").style.display = "flex";
+            initBoosterSwipeGesture();
+        }
+
+        function initBoosterSwipeGesture() {
+            const flap = document.getElementById("booster-top-flap");
+            const progressBar = document.getElementById("tear-progress-bar");
+            let startX = null;
+            let isTorn = false;
+
+            const triggerOpen = () => {
+                if (isTorn) return;
+                isTorn = true;
+                progressBar.style.width = "100%";
+                flap.classList.add("torn-off");
+                document.getElementById("booster-body").classList.add("opened");
+                document.getElementById("booster-heading").textContent = "Neue Karten freigeschaltet!";
+                document.getElementById("booster-sub").textContent = "";
+
+                setTimeout(() => {
+                    document.getElementById("booster-cards-stage").style.display = "flex";
+                }, 320);
+            };
+
+            const onStart = x => { startX = x; };
+            const onMove = x => {
+                if (startX === null || isTorn) return;
+                const dist = Math.abs(x - startX);
+                const pct = Math.min(100, (dist / 120) * 100);
+                progressBar.style.width = pct + "%";
+                if (pct >= 85) triggerOpen();
+            };
+            const onEnd = () => { startX = null; };
+
+            flap.ontouchstart = e => onStart(e.touches[0].clientX);
+            flap.ontouchmove = e => onMove(e.touches[0].clientX);
+            flap.ontouchend = onEnd;
+            flap.onmousedown = e => onStart(e.clientX);
+            flap.onmousemove = e => onMove(e.clientX);
+            flap.onmouseup = onEnd;
+            flap.onclick = () => triggerOpen(); // Fallback für schnellen Tap
+        }
+
+        function finishBoosterOpening() {
+            document.getElementById("booster-overlay").style.display = "none";
+        }
+
+        // ==========================================
+        // PLATZIERUNGS-ANZEIGE (~10 SEK NACH SIEGEREHRUNG)
+        // ==========================================
+        function scheduleTeamRankReveal() {
+            const teamPinToCheck = currentRoom.length === 4
+                ? currentRoom
+                : sanitizePin(localStorage.getItem("lastActiveTeamPin") || "");
+            if (teamPinToCheck.length !== 4) return;
+
+            if (roundResultListenerRef) roundResultListenerRef.off();
+            roundResultListenerRef = db.ref(`roundResults/${currentRoundId}/${teamPinToCheck}`);
+            roundResultListenerRef.on('value', snap => {
+                if (!snap.exists()) return;
+                const res = snap.val();
+                if (res.sessionId && res.sessionId !== currentSessionId) return;
+
+                const referenceTime = currentCeremonyFinishedAt || currentEndedAt || Date.now();
+                const waitMs = Math.max(0, (referenceTime + 10000) - Date.now());
+
+                if (rankRevealTimeout) clearTimeout(rankRevealTimeout);
+                rankRevealTimeout = setTimeout(() => {
+                    const banner = document.getElementById("rank-result-banner");
+                    banner.textContent = `🏆 Euer Team (${res.teamName}): Platz ${res.rank} von ${res.totalTeams} (${res.error} Fehlerpunkte)`;
+                    banner.style.display = "block";
+                }, waitMs);
+            });
+        }
+
+        // --- Karten-DOM & Karussells ---
         function createCardElement(cardKey, isSelectable) {
             if (!Object.prototype.hasOwnProperty.call(allCards, cardKey)) return null;
             const card = allCards[cardKey];
@@ -1390,15 +1833,14 @@
                     <div>
                         <div class="tcg-card-header-bar">
                             <div class="tcg-card-title"></div>
-                            <a target="_blank" rel="noopener noreferrer" class="info-btn" title="Wikipedia öffnen" onclick="event.stopPropagation()">i</a>
+                            <a target="_blank" rel="noopener noreferrer" class="info-btn" title="Wikipedia" onclick="event.stopPropagation()">i</a>
                         </div>
                         <div class="tcg-art-frame">
                             <img alt="">
                         </div>
-                        <div class="tcg-type-banner">${isSelectable ? "Tippen zum Auswählen" : "Persönlichkeit der Informatik"}</div>
+                        <div class="tcg-type-banner">${isSelectable ? "Tippen zum Wählen" : "Informatik-Pionier:in"}</div>
                     </div>
                     <div class="tcg-card-desc"></div>
-                    <div class="tcg-card-footer">TU WIEN • INFORMATICS TCG</div>
                 </div>
             `;
             div.querySelector(".tcg-card-title").textContent = card.name;
@@ -1411,26 +1853,15 @@
             return div;
         }
 
-        function refreshStartCarousel() {
-            document.getElementById("deck-count").innerText = myDeck.length;
-            if (!startCarousel) {
-                startCarousel = new CylinderCarousel("carousel-start");
-            } else {
-                startCarousel.clear();
-            }
-            myDeck.forEach(c => {
-                const el = createCardElement(c, false);
-                if (el) startCarousel.addCardElement(el, c);
-            });
-        }
-
         function initStartScreen() {
             document.getElementById("view-leader").style.display = "none";
             document.getElementById("view-member").style.display = "none";
-            document.getElementById("view-reward").style.display = "none";
             document.getElementById("view-start").style.display = "block";
 
-            refreshStartCarousel();
+            if (!startCarousel) {
+                startCarousel = new CylinderCarousel("carousel-start");
+            }
+            refreshAllOwnDecksUI();
 
             const savedList = getSavedTeamsList();
             const selectEl = document.getElementById("saved-teams-select");
@@ -1452,23 +1883,29 @@
             }
         }
 
-        // --- Routing & Automatische Sitzungs-Wiederherstellung bei Reload ---
+        // --- App Start & Routing ---
         const urlParams = new URLSearchParams(window.location.search);
         const urlRoom = sanitizePin(urlParams.get('room') || "");
         const urlTrade = sanitizePin(urlParams.get('trade') || "");
-        const urlNewCard = (urlParams.get('newcard') || "").replace(/[^a-zA-Z0-9_]/g, "");
-        const urlRound = (urlParams.get('round') || "").replace(/[^a-zA-Z0-9_-]/g, "");
-        const urlToken = (urlParams.get('token') || "").replace(/[^a-zA-Z0-9]/g, "");
+        const urlTransferPin = sanitizePin(urlParams.get('transferPin') || "");
+        const urlTransferToken = (urlParams.get('transferToken') || "").replace(/[^a-zA-Z0-9]/g, "");
 
-        if (urlNewCard && Object.prototype.hasOwnProperty.call(allCards, urlNewCard)) {
-            verifyAndClaimReward(urlNewCard, urlRound, urlToken);
-        } else if (urlRoom.length === 4) {
-            document.getElementById("join-pin").value = urlRoom;
-            joinTeam(false);
-        } else if (urlTrade.length === 4) {
-            initStartScreen();
-            document.getElementById("trade-pin-input").value = urlTrade;
-        } else {
+        attachUserBackendListener(myPlayerId, () => {
+            if (urlTransferPin.length === 4 && urlTransferToken) {
+                claimDeviceTransferByCode(urlTransferPin, urlTransferToken);
+                return;
+            }
+            if (urlRoom.length === 4) {
+                document.getElementById("join-pin").value = urlRoom;
+                joinTeam(false);
+                return;
+            }
+            if (urlTrade.length === 4) {
+                initStartScreen();
+                document.getElementById("trade-pin-input").value = urlTrade;
+                return;
+            }
+
             try {
                 const activeSession = JSON.parse(localStorage.getItem("activeTCGSession") || "null");
                 if (activeSession && sanitizePin(activeSession.pin).length === 4) {
@@ -1497,69 +1934,63 @@
             } catch (e) {
                 initStartScreen();
             }
+        });
+
+        // --- Kompakte UI Interaktionen (Mitglieder Drawer, Eigene Karten, Vollbild Join-QR) ---
+        function toggleMembersDrawer(role) {
+            const drawer = document.getElementById(role + "-members-drawer");
+            drawer.style.display = (drawer.style.display === "block") ? "none" : "block";
+        }
+
+        function toggleOwnCards(role) {
+            const body = document.getElementById(role + "-own-body");
+            const arrow = document.getElementById(role + "-own-arrow");
+            const isOpen = body.style.display === "block";
+            body.style.display = isOpen ? "none" : "block";
+            arrow.textContent = isOpen ? "▸ Ausklappen" : "▾ Einklappen";
+            if (!isOpen) {
+                if (role === "leader" && leaderOwnCarousel) leaderOwnCarousel.updateLayout();
+                if (role === "member" && memberOwnCarousel) memberOwnCarousel.updateLayout();
+            }
+        }
+
+        function openJoinQrModal() {
+            if (currentRoom.length !== 4) return;
+            const joinUrl = `${window.location.href.split('?')[0]}?room=${currentRoom}`;
+            const target = document.getElementById("join-qr-large");
+            target.innerHTML = "";
+            new QRCode(target, { text: joinUrl, width: 220, height: 220 });
+            document.getElementById("join-qr-modal-title").textContent = teamName;
+            document.getElementById("join-qr-modal-pin").textContent = currentRoom;
+            document.getElementById("join-qr-modal").style.display = "flex";
+        }
+
+        function closeJoinQrModal() {
+            document.getElementById("join-qr-modal").style.display = "none";
+        }
+
+        function renderMiniJoinQr(containerId, pin) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            el.innerHTML = "";
+            const joinUrl = `${window.location.href.split('?')[0]}?room=${pin}`;
+            new QRCode(el, { text: joinUrl, width: 34, height: 34 });
         }
 
         function leaveCurrentTeam() {
-            if (membersListenerRef) {
-                membersListenerRef.off();
-                membersListenerRef = null;
-            }
-            if (roomSubmittedListenerRef) {
-                roomSubmittedListenerRef.off();
-                roomSubmittedListenerRef = null;
-            }
+            if (membersListenerRef) { membersListenerRef.off(); membersListenerRef = null; }
+            if (roomSubmittedListenerRef) { roomSubmittedListenerRef.off(); roomSubmittedListenerRef = null; }
+            if (roundResultListenerRef) { roundResultListenerRef.off(); roundResultListenerRef = null; }
             localStorage.removeItem("activeTCGSession");
             currentRoom = "";
             currentRoomSubmitted = false;
-            currentRoomMembersList = [];
             teamPoolSet.clear();
             selectedCards = [];
             window.history.replaceState({}, document.title, window.location.pathname);
             initStartScreen();
         }
 
-        // --- Belohnungs-Prüfung ---
-        function verifyAndClaimReward(cardKey, roundParam, tokenParam) {
-            document.getElementById("view-reward").style.display = "block";
-            let titleEl = document.getElementById("reward-title");
-            let statusEl = document.getElementById("reward-status-text");
-            let myLastTeam = sanitizePin(localStorage.getItem("lastActiveTeamPin") || "");
-
-            if (myLastTeam.length !== 4 || !roundParam || !tokenParam) {
-                titleEl.innerText = "Nicht berechtigt";
-                statusEl.innerText = "Du hast in dieser Runde an keinem Team teilgenommen.";
-                return;
-            }
-
-            db.ref('gameState').once('value').then(gsSnap => {
-                let gs = gsSnap.val() || {};
-                if (gs.status !== "ended" || gs.roundId !== roundParam || gs.rewardToken !== tokenParam) {
-                    titleEl.innerText = "Code abgelaufen";
-                    statusEl.innerText = "Dieser Belohnungs-Code ist nicht mehr aktiv.";
-                    return;
-                }
-
-                db.ref(`rooms/${myLastTeam}/submittedRounds/${roundParam}`).once('value').then(subSnap => {
-                    const subVal = subSnap.val();
-                    const isEligible = (subVal === true) || (typeof subVal === "string" && subVal.startsWith(roundParam));
-                    if (isEligible) {
-                        if (!myDeck.includes(cardKey)) {
-                            myDeck.push(cardKey);
-                            localStorage.setItem("myInformaticsTCGDeck_v2", JSON.stringify(myDeck));
-                        }
-                        titleEl.innerText = "Neue Karte freigeschaltet!";
-                        statusEl.innerText = "Danke fürs Mitspielen! Diese Karte ist jetzt in deinem Deck:";
-                        const el = createCardElement(cardKey, false);
-                        if (el) document.getElementById("reward-card-container").appendChild(el);
-                    } else {
-                        titleEl.innerText = "Keine Einreichung gefunden";
-                        statusEl.innerText = "Dein Team (" + myLastTeam + ") hat in dieser Runde leider keine Lösung eingereicht.";
-                    }
-                });
-            });
-        }
-
-        // --- Team gründen, reaktivieren & beitreten ---
+        // --- Team gründen & beitreten ---
         function createTeam() {
             teamName = sanitizeTeamName(document.getElementById("team-name").value) || "Anonymes Team";
             currentRoom = Math.floor(1000 + Math.random() * 9000).toString();
@@ -1567,12 +1998,9 @@
         }
 
         function reactivateSavedTeam() {
-            const selectEl = document.getElementById("saved-teams-select");
-            const chosenPin = sanitizePin(selectEl.value);
-            const savedList = getSavedTeamsList();
-            const found = savedList.find(t => t.pin === chosenPin);
-            if (!found) return;
-            openLeaderRoom(found.pin, found.name, false);
+            const chosenPin = sanitizePin(document.getElementById("saved-teams-select").value);
+            const found = getSavedTeamsList().find(t => t.pin === chosenPin);
+            if (found) openLeaderRoom(found.pin, found.name, false);
         }
 
         function subscribeToRoomSubmissionStatus(roomPin) {
@@ -1581,11 +2009,8 @@
             roomSubmittedListenerRef = db.ref(`rooms/${roomPin}/submittedRounds/${currentRoundId}`);
             roomSubmittedListenerRef.on('value', snap => {
                 const val = snap.val();
-                // Nur als eingereicht werten, wenn der Eintrag zur aktuellen Session gehört
                 currentRoomSubmitted = (val === currentSessionId) || (val === true && currentSessionId === currentRoundId);
-                if (currentRoomSubmitted) {
-                    markDeviceSubmittedSession(currentSessionId);
-                }
+                if (currentRoomSubmitted) markDeviceSubmittedSession(currentSessionId);
                 updateSubmitButtonState();
             });
         }
@@ -1594,54 +2019,43 @@
             currentRoom = sanitizePin(pin);
             teamName = sanitizeTeamName(name) || "Anonymes Team";
             saveTeamToHistory(currentRoom, teamName);
-            localStorage.setItem("activeTCGSession", JSON.stringify({
-                pin: currentRoom,
-                name: teamName,
-                role: "leader"
-            }));
+            localStorage.setItem("activeTCGSession", JSON.stringify({ pin: currentRoom, name: teamName, role: "leader" }));
 
             document.getElementById("view-start").style.display = "none";
             document.getElementById("view-member").style.display = "none";
             document.getElementById("view-leader").style.display = "block";
             document.getElementById("team-pin-display").textContent = currentRoom;
             document.getElementById("leader-team-name").textContent = teamName;
+            renderMiniJoinQr("leader-mini-qr", currentRoom);
+
+            // Eigene Karten standardmäßig eingeklappt
+            document.getElementById("leader-own-body").style.display = "none";
+            document.getElementById("leader-own-arrow").textContent = "▸ Ausklappen";
+
             currentRoomSubmitted = false;
             selectedCards = [];
             teamPoolSet.clear();
-            document.getElementById("selected-count").innerText = "0";
+            renderSelectedCardsDock();
             updateSubmitButtonState();
 
-            let joinUrl = window.location.href.split('?')[0] + "?room=" + currentRoom;
-            document.getElementById("qrcode").innerHTML = "";
-            new QRCode(document.getElementById("qrcode"), { text: joinUrl, width: 128, height: 128 });
-
             leaderOwnCarousel = new CylinderCarousel("carousel-leader-own");
-            myDeck.forEach(c => {
-                const el = createCardElement(c, false);
-                if (el) leaderOwnCarousel.addCardElement(el, c);
-            });
+            refreshAllOwnDecksUI();
 
             leaderPoolCarousel = new CylinderCarousel("carousel-leader-pool", (cardEl, cardKey) => {
                 if (currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId)) return;
-                let errBox = document.getElementById("leader-error");
-                errBox.innerText = "";
-                const banner = cardEl.querySelector(".tcg-type-banner");
+                const errBox = document.getElementById("leader-error");
+                errBox.textContent = "";
 
-                if (cardEl.classList.contains("selected")) {
-                    cardEl.classList.remove("selected");
-                    banner.innerText = "Tippen zum Auswählen";
-                    selectedCards.splice(selectedCards.indexOf(cardKey), 1);
-                } else {
+                if (!selectedCards.includes(cardKey)) {
                     if (selectedCards.length < 5) {
-                        cardEl.classList.add("selected");
-                        banner.innerText = "Ausgewählt für Lösung";
                         selectedCards.push(cardKey);
+                        rebuildLeaderPoolCarousel();
+                        renderSelectedCardsDock();
+                        updateSubmitButtonState();
                     } else {
-                        errBox.innerText = "Maximal 5 Karten pro Team!";
+                        errBox.textContent = "Maximal 5 Karten pro Team!";
                     }
                 }
-                document.getElementById("selected-count").innerText = selectedCards.length;
-                updateSubmitButtonState();
             });
 
             if (!isReconnect) {
@@ -1663,21 +2077,22 @@
 
             subscribeToRoomSubmissionStatus(currentRoom);
             subscribeToRoomMembers(currentRoom, true);
+            if (currentRoundStatus === "ended") scheduleTeamRankReveal();
         }
 
         function joinTeam(isReconnect) {
-            let errorBox = document.getElementById("join-error");
-            errorBox.innerText = ""; 
-            
-            let pinInput = sanitizePin(document.getElementById("join-pin").value);
+            const errorBox = document.getElementById("join-error");
+            errorBox.textContent = "";
+
+            const pinInput = sanitizePin(document.getElementById("join-pin").value);
             if (pinInput.length !== 4) {
-                errorBox.innerText = "Die PIN muss aus genau 4 Zahlen bestehen.";
+                errorBox.textContent = "Die PIN muss aus genau 4 Zahlen bestehen.";
                 return;
             }
 
-            db.ref('rooms/' + pinInput).once('value').then((snapshot) => {
+            db.ref('rooms/' + pinInput).once('value').then(snapshot => {
                 if (!snapshot.exists() || !snapshot.val().info) {
-                    errorBox.innerText = "Dieses Team existiert nicht!";
+                    errorBox.textContent = "Dieses Team existiert nicht!";
                     return;
                 }
 
@@ -1693,32 +2108,28 @@
                 }
 
                 if (!alreadyInRoom && memberKeys.length >= MAX_TEAM_SIZE) {
-                    errorBox.innerText = "Dieses Team ist für diese Runde bereits voll (max. 5 Personen).";
+                    errorBox.textContent = "Dieses Team ist bereits voll (max. 5 Personen).";
                     return;
                 }
 
                 currentRoom = pinInput;
                 teamName = sanitizeTeamName(info.name) || "Team " + currentRoom;
                 saveTeamToHistory(currentRoom, teamName);
-                localStorage.setItem("activeTCGSession", JSON.stringify({
-                    pin: currentRoom,
-                    name: teamName,
-                    role: "member"
-                }));
-                
+                localStorage.setItem("activeTCGSession", JSON.stringify({ pin: currentRoom, name: teamName, role: "member" }));
+
                 document.getElementById("view-start").style.display = "none";
                 document.getElementById("view-leader").style.display = "none";
                 document.getElementById("view-member").style.display = "block";
                 document.getElementById("member-team-pin").textContent = currentRoom;
                 document.getElementById("member-team-name").textContent = teamName;
+                renderMiniJoinQr("member-mini-qr", currentRoom);
+
+                document.getElementById("member-own-body").style.display = "none";
+                document.getElementById("member-own-arrow").textContent = "▸ Ausklappen";
+
                 teamPoolSet.clear();
-
                 memberOwnCarousel = new CylinderCarousel("carousel-member-own");
-                myDeck.forEach(c => {
-                    const el = createCardElement(c, false);
-                    if (el) memberOwnCarousel.addCardElement(el, c);
-                });
-
+                refreshAllOwnDecksUI();
                 memberPoolCarousel = new CylinderCarousel("carousel-member-pool");
 
                 db.ref(`rooms/${currentRoom}/members/${myPlayerId}`).set({
@@ -1728,6 +2139,7 @@
                 });
 
                 subscribeToRoomMembers(currentRoom, false);
+                if (currentRoundStatus === "ended") scheduleTeamRankReveal();
             });
         }
 
@@ -1735,57 +2147,52 @@
             if (membersListenerRef) membersListenerRef.off();
             membersListenerRef = db.ref('rooms/' + roomPin + '/members');
 
-            membersListenerRef.on('value', (snapshot) => {
+            membersListenerRef.on('value', snapshot => {
                 const membersObj = snapshot.val() || {};
                 const memberIds = Object.keys(membersObj);
-                currentRoomMembersList = [];
 
-                const countEl = document.getElementById(isLeader ? "leader-member-count" : "member-member-count");
-                const listEl = document.getElementById(isLeader ? "leader-member-list" : "member-member-list");
-                countEl.textContent = `${memberIds.length} / ${MAX_TEAM_SIZE} Personen`;
-                listEl.innerHTML = "";
+                const toggleBtn = document.getElementById(isLeader ? "leader-members-toggle" : "member-members-toggle");
+                const drawerEl = document.getElementById(isLeader ? "leader-members-drawer" : "member-members-drawer");
+                toggleBtn.textContent = `${memberIds.length}/${MAX_TEAM_SIZE} Teammitglieder ▾`;
+                drawerEl.innerHTML = "";
 
                 memberIds.forEach(pid => {
                     const entry = membersObj[pid];
                     const cardsArr = Array.isArray(entry) ? entry : (entry && Array.isArray(entry.cards) ? entry.cards : []);
                     const mName = (entry && entry.name) ? sanitizePlayerName(entry.name) : "Teammitglied";
                     const mLeader = Boolean(entry && entry.isLeader);
-                    const displayLabel = mLeader ? `${mName} (Leitung)` : mName;
-
-                    currentRoomMembersList.push(displayLabel);
 
                     const badge = document.createElement("span");
                     badge.className = "member-badge" + (mLeader ? " leader" : "");
-                    badge.textContent = displayLabel;
-                    listEl.appendChild(badge);
+                    badge.textContent = mLeader ? `${mName} (Leitung)` : mName;
+                    drawerEl.appendChild(badge);
 
-                    addCardsToPool(cardsArr, isLeader);
+                    cardsArr.forEach(cardKey => {
+                        if (!Object.prototype.hasOwnProperty.call(allCards, cardKey)) return;
+                        if (teamPoolSet.has(cardKey)) return;
+                        teamPoolSet.add(cardKey);
+                        if (isLeader) {
+                            if (!selectedCards.includes(cardKey) && leaderPoolCarousel) {
+                                const el = createCardElement(cardKey, true);
+                                if (el) leaderPoolCarousel.addCardElement(el, cardKey);
+                            }
+                        } else if (memberPoolCarousel) {
+                            const el = createCardElement(cardKey, false);
+                            if (el) memberPoolCarousel.addCardElement(el, cardKey);
+                        }
+                    });
                 });
             });
         }
 
-        function addCardsToPool(cardsArray, isLeader) {
-            const targetCarousel = isLeader ? leaderPoolCarousel : memberPoolCarousel;
-            if (!targetCarousel) return;
-
-            cardsArray.forEach(cardKey => {
-                if (!Object.prototype.hasOwnProperty.call(allCards, cardKey)) return;
-                if (teamPoolSet.has(cardKey)) return;
-                teamPoolSet.add(cardKey);
-                
-                const el = createCardElement(cardKey, isLeader);
-                if (el) targetCarousel.addCardElement(el, cardKey);
-            });
-        }
-
-        // --- Bestätigungs-Dialog vor Einreichung ---
+        // --- Bestätigungs-Dialog & Einreichen ---
         function openSubmitConfirmModal() {
-            let errBox = document.getElementById("leader-error");
-            errBox.innerText = "";
+            const errBox = document.getElementById("leader-error");
+            errBox.textContent = "";
 
             if (currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId) || selectedCards.length === 0) return;
             if (currentRoundStatus !== "active") {
-                errBox.innerText = "Die Runde ist noch nicht gestartet oder bereits beendet.";
+                errBox.textContent = "Die Runde läuft gerade nicht.";
                 return;
             }
 
@@ -1810,27 +2217,18 @@
         function confirmSubmitSolution() {
             closeSubmitConfirmModal();
             if (currentRoomSubmitted || hasDeviceSubmittedSession(currentSessionId) || selectedCards.length === 0) return;
-            let errBox = document.getElementById("leader-error");
-            if (currentRoundStatus !== "active") {
-                errBox.innerText = "Die Runde ist noch nicht gestartet oder bereits beendet.";
-                return;
-            }
+            if (currentRoundStatus !== "active") return;
 
             currentRoomSubmitted = true;
             markDeviceSubmittedSession(currentSessionId);
 
             const validSelection = selectedCards.filter(k => Object.prototype.hasOwnProperty.call(allCards, k)).slice(0, 5);
-            const playedCardNames = validSelection.map(k => allCards[k].name);
-            const membersSnapshot = currentRoomMembersList.length > 0 ? currentRoomMembersList : [`${myPlayerName} (Leitung)`];
 
+            // DSGVO: Im öffentlichen Leaderboard nur Team-PIN, Teamname & gespielte Karten speichern
             db.ref(`leaderboard/${currentRoundId}/${currentRoom}`).set({
                 teamPin: currentRoom,
                 teamName: teamName,
-                members: membersSnapshot,
-                submittedBy: myPlayerId,
-                submittedByName: myPlayerName,
                 playedCards: validSelection,
-                playedCardNames: playedCardNames,
                 sessionId: currentSessionId,
                 timestamp: Date.now()
             });
@@ -1840,34 +2238,20 @@
         }
 
         // ==========================================
-        // 1-ZU-1 KARTENTAUSCH-SYSTEM
+        // 1-ZU-1 KARTENTAUSCH-SYSTEM (Über Backend-Deck)
         // ==========================================
-        function getCompletedTrades() {
-            try {
-                return JSON.parse(localStorage.getItem("completedTCGTrades") || "[]");
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function markTradeCompleted(tradeId) {
-            let list = getCompletedTrades();
-            if (!list.includes(tradeId)) {
-                list.push(tradeId);
-                localStorage.setItem("completedTCGTrades", JSON.stringify(list.slice(-30)));
-            }
-        }
+        let completedTradesLocal = new Set();
 
         function createTradeOffer() {
             const errEl = document.getElementById("trade-error");
-            errEl.innerText = "";
+            errEl.textContent = "";
             if (currentRoundStatus === "active") {
-                errEl.innerText = "Während einer laufenden Runde ist kein Tausch möglich.";
+                errEl.textContent = "Während einer laufenden Runde gesperrt.";
                 return;
             }
             const offeredCard = startCarousel ? startCarousel.getFrontCardKey() : null;
             if (!offeredCard || !myDeck.includes(offeredCard)) {
-                errEl.innerText = "Bitte wähle zuerst eine gültige Karte im Karussell aus.";
+                errEl.textContent = "Wähle zuerst eine Karte im Karussell aus.";
                 return;
             }
 
@@ -1891,32 +2275,32 @@
 
         function joinTradeOffer() {
             const errEl = document.getElementById("trade-error");
-            errEl.innerText = "";
+            errEl.textContent = "";
             if (currentRoundStatus === "active") {
-                errEl.innerText = "Während einer laufenden Runde ist kein Tausch möglich.";
+                errEl.textContent = "Während einer laufenden Runde gesperrt.";
                 return;
             }
 
             const pin = sanitizePin(document.getElementById("trade-pin-input").value);
             if (pin.length !== 4) {
-                errEl.innerText = "Bitte gib einen 4-stelligen Tausch-Code ein.";
+                errEl.textContent = "Bitte 4-stelligen Tausch-Code eingeben.";
                 return;
             }
 
             const myOfferedCard = startCarousel ? startCarousel.getFrontCardKey() : null;
             if (!myOfferedCard || !myDeck.includes(myOfferedCard)) {
-                errEl.innerText = "Drehe dein Deck zuerst auf die Karte, die du tauschen möchtest.";
+                errEl.textContent = "Drehe dein Deck auf die Karte, die du tauschen möchtest.";
                 return;
             }
 
             db.ref('trades/' + pin).once('value').then(snap => {
                 if (!snap.exists()) {
-                    errEl.innerText = "Kein offenes Tausch-Angebot unter diesem Code gefunden.";
+                    errEl.textContent = "Kein Tausch-Angebot unter diesem Code gefunden.";
                     return;
                 }
                 const t = snap.val();
                 if (t.status !== "open" && t.partnerId !== myPlayerId) {
-                    errEl.innerText = "Dieser Tausch ist bereits belegt oder abgeschlossen.";
+                    errEl.textContent = "Dieser Tausch ist bereits belegt oder abgeschlossen.";
                     return;
                 }
                 if (t.hostId === myPlayerId) {
@@ -1924,11 +2308,11 @@
                     return;
                 }
                 if (myDeck.includes(t.hostCard)) {
-                    errEl.innerText = `Du besitzt "${allCards[t.hostCard].name}" bereits in deinem Deck!`;
+                    errEl.textContent = `Du besitzt "${allCards[t.hostCard].name}" bereits!`;
                     return;
                 }
                 if (t.hostCard === myOfferedCard) {
-                    errEl.innerText = "Ihr könnt nicht zweimal dieselbe Karte miteinander tauschen.";
+                    errEl.textContent = "Ihr könnt nicht zweimal dieselbe Karte tauschen.";
                     return;
                 }
 
@@ -1952,8 +2336,8 @@
             const qrContainer = document.getElementById("trade-qrcode");
             qrContainer.innerHTML = "";
             if (isHost) {
-                const tradeUrl = window.location.href.split('?')[0] + "?trade=" + pin;
-                new QRCode(qrContainer, { text: tradeUrl, width: 110, height: 110 });
+                const tradeUrl = `${window.location.href.split('?')[0]}?trade=${pin}`;
+                new QRCode(qrContainer, { text: tradeUrl, width: 105, height: 105 });
             }
 
             if (activeTradeListenerRef) activeTradeListenerRef.off();
@@ -1975,20 +2359,20 @@
                     summaryEl.textContent = `${t.hostName} bietet "${hostCardName}". Warte auf Tauschpartner:in...`;
                     confirmBtn.style.display = "none";
                 } else if (t.status === "proposed") {
-                    summaryEl.textContent = `${t.hostName} gibt "${hostCardName}"  ⇄  ${t.partnerName} gibt "${partnerCardName}"`;
+                    summaryEl.textContent = `${t.hostName} gibt "${hostCardName}" ⇄ ${t.partnerName} gibt "${partnerCardName}"`;
                     if (isHost) {
                         if (myDeck.includes(t.partnerCard)) {
-                            errEl.innerText = `Du besitzt "${partnerCardName}" bereits! Tausch nicht möglich.`;
+                            errEl.textContent = `Du besitzt "${partnerCardName}" bereits!`;
                             confirmBtn.style.display = "none";
                         } else {
                             confirmBtn.style.display = "block";
                         }
                     } else {
-                        summaryEl.textContent += " (Warte auf Bestätigung durch " + t.hostName + "...)";
+                        summaryEl.textContent += " (Warte auf Bestätigung...)";
                         confirmBtn.style.display = "none";
                     }
                 } else if (t.status === "completed") {
-                    executeLocalCardSwap(t);
+                    executeBackendCardSwap(t);
                 }
             });
         }
@@ -2000,21 +2384,15 @@
                 const t = snap.val();
                 if (t.hostId !== myPlayerId || t.status !== "proposed") return;
                 if (!myDeck.includes(t.hostCard) || myDeck.includes(t.partnerCard)) return;
-
-                db.ref('trades/' + activeTradePin).update({
-                    status: "completed"
-                });
+                db.ref('trades/' + activeTradePin).update({ status: "completed" });
             });
         }
 
-        function executeLocalCardSwap(t) {
-            if (!t || !t.tradeId) return;
-            const doneList = getCompletedTrades();
-            if (doneList.includes(t.tradeId)) return;
+        function executeBackendCardSwap(t) {
+            if (!t || !t.tradeId || completedTradesLocal.has(t.tradeId)) return;
 
             let cardToGive = "";
             let cardToReceive = "";
-
             if (t.hostId === myPlayerId) {
                 cardToGive = t.hostCard;
                 cardToReceive = t.partnerCard;
@@ -2027,17 +2405,17 @@
 
             const idx = myDeck.indexOf(cardToGive);
             if (idx !== -1 && Object.prototype.hasOwnProperty.call(allCards, cardToReceive)) {
-                myDeck.splice(idx, 1);
-                if (!myDeck.includes(cardToReceive)) {
-                    myDeck.push(cardToReceive);
+                const updatedDeck = [...myDeck];
+                updatedDeck.splice(idx, 1);
+                if (!updatedDeck.includes(cardToReceive)) {
+                    updatedDeck.push(cardToReceive);
                 }
-                localStorage.setItem("myInformaticsTCGDeck_v2", JSON.stringify(myDeck));
-                markTradeCompleted(t.tradeId);
-                refreshStartCarousel();
+                completedTradesLocal.add(t.tradeId);
+                db.ref(`users/${myPlayerId}/deck`).set(updatedDeck);
             }
 
-            const summaryEl = document.getElementById("trade-summary");
-            summaryEl.textContent = `Tausch erfolgreich abgeschlossen! Du hast "${allCards[cardToReceive].name}" erhalten und "${allCards[cardToGive].name}" abgegeben.`;
+            document.getElementById("trade-summary").textContent =
+                `Tausch abgeschlossen! "${allCards[cardToReceive].name}" erhalten, "${allCards[cardToGive].name}" abgegeben.`;
             document.getElementById("confirm-trade-btn").style.display = "none";
             document.getElementById("trade-qrcode").innerHTML = "";
         }
@@ -2056,7 +2434,7 @@
                 activeTradePin = "";
             }
             document.getElementById("trade-session-view").style.display = "none";
-            document.getElementById("trade-error").innerText = "";
+            document.getElementById("trade-error").textContent = "";
             updateTradeAvailability();
         }
     </script>
