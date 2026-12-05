@@ -743,7 +743,7 @@
                 Wählt gemeinsam <b>bis zu 5 Karten</b> aus, deren Punktesumme möglichst genau die Zielwerte am Beamer trifft. Nach Rundenende erhaltet ihr ein Booster Pack mit 2 neuen Karten!
             </div>
             <div style="margin-top: 10px;">
-                <label for="tut-name-input" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Dein Rufname / Nickname (bitte keine Matrikelnummer):</label>
+                <label for="tut-name-input" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Username:</label>
                 <input type="text" id="tut-name-input" maxlength="20" autocomplete="off" placeholder="z. B. Alex">
             </div>
             <button class="btn" onclick="closeTutorialModal()">Verstanden &amp; loslegen</button>
@@ -765,7 +765,6 @@
                 Warte auf neues Gerät...
             </div>
             <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 10px 0;">
-            <p style="font-size: 0.82rem; font-weight: 700; color: #334155; margin: 0 0 6px 0;">Oder Code von altem Gerät hier eingeben:</p>
             <input type="tel" id="transfer-code-input" maxlength="4" inputmode="numeric" placeholder="4-stelliger Transfer-Code">
             <button type="button" class="btn" style="background: #0f766e;" onclick="claimDeviceTransferByCode()">Deck von altem Gerät übernehmen</button>
             <div id="transfer-error" class="error-toast"></div>
@@ -809,7 +808,7 @@
         <div class="booster-pack-scene">
             <div class="booster-top-flap" id="booster-top-flap">
                 <div class="tear-progress-bar" id="tear-progress-bar"></div>
-                <span class="tear-label">✂ Oben wischen zum Öffnen ➔</span>
+                <span class="tear-label">hier wischen</span>
             </div>
             <div class="booster-body" id="booster-body">
                 <div class="booster-open-mouth"></div>
@@ -825,7 +824,7 @@
         <div class="booster-cards-stage" id="booster-cards-stage">
             <div class="booster-cards-row" id="booster-cards-row"></div>
             <button type="button" class="btn" style="max-width: 280px; pointer-events: auto; margin-top: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.4);" onclick="finishBoosterOpening()">
-                Karten ins Deck übernehmen
+                einsammeln
             </button>
         </div>
     </div>
@@ -1736,8 +1735,7 @@
             body.classList.remove("opened");
             cardsStage.style.display = "none";
             progressBar.style.width = "0%";
-            document.getElementById("booster-heading").textContent = "Booster Pack erhalten!";
-            document.getElementById("booster-sub").textContent = "Wische oben über die Packung, um sie aufzureißen!";
+            document.getElementById("booster-heading").textContent = "Booster Pack erhalten";
 
             cardsRow.innerHTML = "";
             drawnCards.forEach(cKey => {
