@@ -535,6 +535,16 @@
             transform: translateY(-2px);
             background: linear-gradient(135deg, #047857 0%, #059669 100%);
         }
+        #btn-trigger-ceremony {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2220;
+        }
+        #btn-trigger-ceremony:hover {
+            transform: translate(-50%, calc(-50% - 2px));
+        }
 
         .ceremony-list {
             width: 100%;
