@@ -290,9 +290,9 @@
             border-radius: 8px;
         }
         .lb-row:hover { background: #f0fdf4; }
-        .lb-rank-1 { background: #fef08a !important; font-weight: 800; }
+        .lb-rank-1 { background: #fef9c3 !important; font-weight: 800; }
         .lb-rank-2 { background: #e2e8f0 !important; font-weight: 700; }
-        .lb-rank-3 { background: #fed7aa !important; font-weight: 700; }
+        .lb-rank-3 { background: #ffedd5 !important; font-weight: 700; }
         .lb-details {
             padding: 12px 16px 16px 16px;
             background: #f8fafc;
@@ -440,12 +440,12 @@
         }
         .btn-movie-end:hover { background: #b91c1c; }
 
-        /* EPISCHE SIEGEREHRUNG (Vollbild-Overlay) */
+        /* SIEGEREHRUNG (Passend zum hellen, klaren Spielschema) */
         #ceremony-screen {
             position: fixed;
             inset: 0;
-            background: radial-gradient(circle at top, #065f46 0%, #0f172a 65%, #020617 100%);
-            color: #ffffff;
+            background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 55%, #f1f5f9 100%);
+            color: #0f172a;
             display: none;
             flex-direction: column;
             justify-content: space-between;
@@ -464,39 +464,47 @@
         }
         .ceremony-header {
             width: 100%;
-            max-width: 1100px;
+            max-width: 1040px;
+            background: #ffffff;
+            border: 2px solid #0f172a;
+            border-left: 6px solid #059669;
+            border-radius: 14px;
+            padding: 16px 22px;
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
+            align-items: center;
             gap: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
             z-index: 2210;
         }
         .ceremony-title {
             margin: 0;
-            font-size: clamp(1.45rem, 2.7vw, 2.45rem);
+            font-size: clamp(1.35rem, 2.4vw, 2.15rem);
             font-weight: 800;
-            letter-spacing: 0.3px;
-            line-height: 1.22;
+            letter-spacing: -0.2px;
+            line-height: 1.25;
+            color: #0f172a;
         }
         .ceremony-title-sub {
             display: block;
-            font-size: 0.86em;
+            font-size: 0.82em;
             font-weight: 700;
-            color: #a7f3d0;
+            color: #059669;
             margin-top: 2px;
         }
         .btn-ceremony-abort {
-            background: rgba(255,255,255,0.14);
-            color: #e2e8f0;
-            border: 1px solid rgba(255,255,255,0.28);
+            background: #f1f5f9;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
             padding: 10px 18px;
             border-radius: 8px;
             font-size: 0.95rem;
             font-weight: 700;
             cursor: pointer;
             flex-shrink: 0;
+            transition: background 0.15s;
         }
-        .btn-ceremony-abort:hover { background: rgba(255,255,255,0.24); }
+        .btn-ceremony-abort:hover { background: #e2e8f0; }
 
         .ceremony-stage {
             flex: 1;
@@ -506,29 +514,32 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 10px;
-            margin: 16px 0;
+            gap: 12px;
+            margin: 18px 0;
             z-index: 2210;
         }
         .btn-start-ceremony {
-            background: linear-gradient(135deg, #f59e0b 0%, #eab308 100%);
-            color: #0f172a;
-            border: none;
-            padding: 22px 44px;
-            border-radius: 16px;
-            font-size: clamp(1.3rem, 2.3vw, 2rem);
-            font-weight: 900;
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: #ffffff;
+            border: 2px solid #0f172a;
+            padding: 20px 42px;
+            border-radius: 14px;
+            font-size: clamp(1.25rem, 2.1vw, 1.85rem);
+            font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 0 35px rgba(245, 158, 11, 0.5);
-            transition: transform 0.15s;
+            box-shadow: 0 8px 22px rgba(5, 150, 105, 0.22);
+            transition: transform 0.15s, background 0.15s;
         }
-        .btn-start-ceremony:hover { transform: scale(1.04); }
+        .btn-start-ceremony:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #047857 0%, #059669 100%);
+        }
 
         .ceremony-list {
             width: 100%;
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 10px;
         }
         .podium-card {
             display: flex;
@@ -536,40 +547,55 @@
             align-items: center;
             padding: 13px 22px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #0f172a;
+            font-size: clamp(1.05rem, 1.55vw, 1.38rem);
             font-weight: 700;
-            animation: epicReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+            animation: cleanReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         .podium-card.place-3 {
-            background: linear-gradient(135deg, #7c2d12 0%, #cd7f32 50%, #9a3412 100%);
-            border: 2px solid #fdba74;
-            color: #ffffff;
-            font-size: clamp(1.2rem, 1.85vw, 1.65rem);
-            padding: 16px 24px;
-            box-shadow: 0 8px 25px rgba(205, 127, 50, 0.4);
+            background: #fff7ed;
+            border: 2px solid #c2410c;
+            border-left: 8px solid #c2410c;
+            color: #0f172a;
+            font-size: clamp(1.15rem, 1.75vw, 1.55rem);
+            padding: 15px 24px;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
         }
         .podium-card.place-2 {
-            background: linear-gradient(135deg, #475569 0%, #cbd5e1 50%, #64748b 100%);
-            border: 2px solid #f8fafc;
+            background: #f8fafc;
+            border: 2px solid #475569;
+            border-left: 8px solid #475569;
             color: #0f172a;
-            font-size: clamp(1.3rem, 2vw, 1.8rem);
-            padding: 18px 26px;
-            box-shadow: 0 10px 30px rgba(203, 213, 225, 0.45);
+            font-size: clamp(1.25rem, 1.9vw, 1.7rem);
+            padding: 17px 26px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
         }
         .podium-card.place-1 {
-            background: linear-gradient(135deg, #b45309 0%, #fde047 50%, #eab308 100%);
-            border: 3px solid #fef9c3;
+            background: #fefce8;
+            border: 2px solid #0f172a;
+            border-left: 10px solid #ca8a04;
             color: #0f172a;
-            font-size: clamp(1.45rem, 2.35vw, 2.15rem);
-            font-weight: 900;
-            padding: 22px 28px;
-            box-shadow: 0 0 45px rgba(250, 204, 21, 0.75);
+            font-size: clamp(1.38rem, 2.15vw, 1.95rem);
+            font-weight: 800;
+            padding: 20px 28px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.11);
         }
-        @keyframes epicReveal {
-            0% { opacity: 0; transform: scale(0.78) translateY(18px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
+        .podium-rank-tag {
+            display: inline-block;
+            min-width: 78px;
+            font-weight: 800;
+            color: #059669;
+        }
+        .place-1 .podium-rank-tag { color: #a16207; }
+        .place-2 .podium-rank-tag { color: #334155; }
+        .place-3 .podium-rank-tag { color: #c2410c; }
+
+        @keyframes cleanReveal {
+            0% { opacity: 0; transform: translateY(14px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
 
         /* Eigenes Bestätigungs-Modal */
@@ -697,7 +723,7 @@
         </div>
     </div>
 
-    <!-- EPISCHE SIEGEREHRUNG OVERLAY -->
+    <!-- SIEGEREHRUNG OVERLAY -->
     <div id="ceremony-screen">
         <canvas id="confetti-canvas"></canvas>
         <div class="ceremony-header">
@@ -713,8 +739,8 @@
         </div>
 
         <div style="z-index: 2210;">
-            <button type="button" class="btn-ceremony-abort" id="btn-ceremony-done" style="display: none; background: #10b981; color: #0f172a; border: none;" onclick="exitCeremonyToLeaderboard()">
-                Weiter zum Leaderboard →
+            <button type="button" class="btn-start-ceremony" id="btn-ceremony-done" style="display: none; padding: 13px 28px; font-size: 1.05rem;" onclick="exitCeremonyToLeaderboard()">
+                Weiter zum Leaderboard
             </button>
         </div>
     </div>
@@ -768,7 +794,7 @@
                 </div>
 
                 <p class="rules-caption">
-                    Jede Person hat pro Kategorie einen Wert zwischen 1 und 5. Wählt als Team bis zu fünf Karten aus, um möglichst nah an diese Zielwerte zu kommen
+                    Jede Person hat pro Kategorie einen Wert zwischen 1 und 5. Wählt als Team bis zu fünf Karten aus, um möglichst nah an diese Zielwerte zu kommen.
                 </p>
             </section>
 
@@ -973,7 +999,7 @@
                         <span class="timer-readout">${formatTime(timerSeconds)}</span>
                         <button type="button" class="btn-time-step" onclick="adjustTimer(1)">+ 1 Min</button>
                     </div>
-                    <button type="button" class="btn-movie-start" onclick="startTimer()">▶ Runde starten</button>
+                    <button type="button" class="btn-movie-start" onclick="startTimer()">Runde starten</button>
                 `;
             } else if (roundState === "active") {
                 const elapsed = Math.max(0, initialDurationSeconds - timerSeconds);
@@ -983,8 +1009,8 @@
                 barContent.innerHTML = `
                     <div class="timer-readout">${formatTime(timerSeconds)} <span style="font-size: 0.65em; font-weight: 600; color: #334155;">/ ${formatTime(initialDurationSeconds)}</span></div>
                     <div class="running-status-stack">
-                        <span class="running-badge">● Läuft</span>
-                        <button type="button" class="btn-movie-end" onclick="requestEndRound()">■ Runde beenden</button>
+                        <span class="running-badge">Läuft</span>
+                        <button type="button" class="btn-movie-end" onclick="requestEndRound()">Runde beenden</button>
                     </div>
                 `;
             } else {
@@ -1308,7 +1334,7 @@
         }
 
         // ==========================================
-        // EPISCHE SIEGEREHRUNG & KONFETTI
+        // SIEGEREHRUNG & KONFETTI
         // ==========================================
         function openCeremonyOverlay() {
             clearCeremonyTimers();
@@ -1359,22 +1385,21 @@
             for (let i = top10.length - 1; i >= 0; i--) {
                 const rank = i + 1;
                 const team = top10[i];
-                const stepDelay = (rank <= 3) ? 1250 : 950;
+                const stepDelay = (rank <= 3) ? 1200 : 900;
 
                 const tId = setTimeout(() => {
                     const card = document.createElement("div");
-                    let medal = `#${rank}`;
+                    const rankLabel = (rank <= 3) ? `${rank}. Platz` : `#${rank}`;
                     let extraClass = "";
-                    if (rank === 3) { medal = "🥉 #3"; extraClass = "place-3"; }
-                    else if (rank === 2) { medal = "🥈 #2"; extraClass = "place-2"; }
-                    else if (rank === 1) { medal = "🏆 #1"; extraClass = "place-1"; }
+                    if (rank === 3) extraClass = "place-3";
+                    else if (rank === 2) extraClass = "place-2";
+                    else if (rank === 1) extraClass = "place-1";
 
                     card.className = `podium-card ${extraClass}`;
                     card.innerHTML = `
-                        <span>${medal} &nbsp; ${escapeHtml(team.teamName)}</span>
+                        <span><span class="podium-rank-tag">${rankLabel}</span> ${escapeHtml(team.teamName)}</span>
                         <span>${team.error} Fehlerpunkte</span>
                     `;
-                    // Immer oben einfügen, sodass Platz 1 ganz oben thront
                     listEl.insertBefore(card, listEl.firstChild);
 
                     if (rank === 1) {
@@ -1404,17 +1429,17 @@
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
 
-            const colors = ["#fde047", "#10b981", "#38bdf8", "#f43f5e", "#a855f7", "#ffffff"];
-            const pieces = Array.from({ length: 160 }, () => ({
+            const colors = ["#10b981", "#059669", "#0284c7", "#ca8a04", "#64748b"];
+            const pieces = Array.from({ length: 75 }, () => ({
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height - canvas.height,
-                w: 8 + Math.random() * 8,
-                h: 6 + Math.random() * 10,
+                w: 7 + Math.random() * 6,
+                h: 5 + Math.random() * 7,
                 color: colors[Math.floor(Math.random() * colors.length)],
-                vy: 2.5 + Math.random() * 4.5,
-                vx: -2 + Math.random() * 4,
+                vy: 2 + Math.random() * 3.2,
+                vx: -1.4 + Math.random() * 2.8,
                 rot: Math.random() * 360,
-                vRot: -6 + Math.random() * 12
+                vRot: -4 + Math.random() * 8
             }));
 
             function draw() {
@@ -1468,7 +1493,7 @@
                         const mObj = snap.val() || {};
                         const names = Object.keys(mObj).map(pid => {
                             const entry = mObj[pid];
-                            return (entry && entry.name) ? String(entry.name).slice(0, 25) : "Mitspieler";
+                            return (entry && entry.name) ? String(entry.name).slice(0, 25) : "Teammitglied";
                         });
                         if (names.length > 0) {
                             membersContainer.innerHTML = names
@@ -1532,7 +1557,7 @@
                         </div>
                         <div class="lb-details" id="details-${index}" style="display: none;" onclick="event.stopPropagation()">
                             <div style="margin-bottom: 10px;">
-                                <div><strong>Mitspieler:</strong></div>
+                                <div><strong>Teammitglieder:</strong></div>
                                 <div id="members-list-${index}" data-loaded="${hasMembers ? "true" : "false"}">${membersHtml}</div>
                             </div>
                             <div><strong>Gespielte Karten:</strong></div>
