@@ -762,7 +762,7 @@
                 <label for="tut-name-input" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Username:</label>
                 <input type="text" id="tut-name-input" maxlength="20" autocomplete="off" placeholder="z. B. Alex">
             </div>
-            <button class="btn" onclick="closeTutorialModal()">Verstanden &amp; loslegen</button>
+            <button type="button" class="btn" onclick="closeTutorialModal()">Verstanden &amp; loslegen</button>
         </div>
     </div>
 
@@ -876,7 +876,7 @@
         </div>
         <div class="name-edit-box" id="name-edit-box">
             <input type="text" id="player-name-input" maxlength="20" autocomplete="off" placeholder="Rufname / Nickname (max. 20 Zeichen)">
-            <button class="btn" style="padding: 8px;" onclick="savePlayerName()">Speichern</button>
+            <button type="button" class="btn" style="padding: 8px;" onclick="savePlayerName()">Speichern</button>
         </div>
 
         <!-- HINWEIS NACH GERÄTE-RESET -->
@@ -897,15 +897,15 @@
                     <b>Bisheriges Semester-Team weiterführen:</b>
                 </div>
                 <select id="saved-teams-select"></select>
-                <button class="btn" style="margin-top: 2px; background: #2563eb; padding: 9px;" onclick="reactivateSavedTeam()">Team für diese Runde öffnen</button>
+                <button type="button" class="btn" style="margin-top: 2px; background: #2563eb; padding: 9px;" onclick="reactivateSavedTeam()">Team für diese Runde öffnen</button>
             </div>
 
             <div class="start-team-box">
                 <input type="text" id="team-name" maxlength="25" autocomplete="off" placeholder="Neuer Team-Name">
-                <button class="btn" style="padding: 10px;" onclick="createTeam()">Neues Team gründen</button>
+                <button type="button" class="btn" style="padding: 10px;" onclick="createTeam()">Neues Team gründen</button>
                 <hr style="margin: 10px 0; border: none; border-top: 1px solid #a7f3d0;">
                 <input type="tel" id="join-pin" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Team-PIN (4 Zahlen)">
-                <button class="btn" style="background: var(--primary); padding: 10px;" onclick="joinTeam(false)">Team beitreten</button>
+                <button type="button" class="btn" style="background: var(--primary); padding: 10px;" onclick="joinTeam(false)">Team beitreten</button>
                 <div id="join-error" class="error-toast"></div>
             </div>
 
@@ -921,10 +921,10 @@
                 </p>
 
                 <div id="trade-controls">
-                    <button class="btn" style="background: #9333ea; padding: 9px;" onclick="createTradeOffer()">Vorderste Karte anbieten</button>
+                    <button type="button" class="btn" style="background: #9333ea; padding: 9px;" onclick="createTradeOffer()">Vorderste Karte anbieten</button>
                     <div style="display: flex; gap: 6px; margin-top: 8px;">
                         <input type="tel" id="trade-pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Tausch-PIN" style="margin-bottom: 0; flex: 1;">
-                        <button class="btn" style="background: var(--primary); margin-top: 0; width: auto; padding: 9px 14px;" onclick="joinTradeOffer()">Tauschen</button>
+                        <button type="button" class="btn" style="background: var(--primary); margin-top: 0; width: auto; padding: 9px 14px;" onclick="joinTradeOffer()">Tauschen</button>
                     </div>
                 </div>
 
@@ -932,8 +932,8 @@
                     <div>Tausch-Code: <b id="trade-pin-display" style="font-size: 1.15rem; color: #701a75;"></b></div>
                     <div id="trade-qrcode" style="display: flex; justify-content: center; margin: 8px 0;"></div>
                     <div id="trade-summary" style="font-size: 0.84rem; margin: 8px 0;"></div>
-                    <button class="btn" id="confirm-trade-btn" style="display: none; background: #16a34a;" onclick="confirmTradeSwap()">Tausch abschließen</button>
-                    <button class="btn btn-outline" onclick="cancelTradeSession()">Schließen</button>
+                    <button type="button" class="btn" id="confirm-trade-btn" style="display: none; background: #16a34a;" onclick="confirmTradeSwap()">Tausch abschließen</button>
+                    <button type="button" class="btn btn-outline" onclick="cancelTradeSession()">Schließen</button>
                 </div>
                 <div id="trade-error" class="error-toast"></div>
             </div>
@@ -966,7 +966,7 @@
             <div id="leader-error" class="error-toast"></div>
             <div class="submit-dock-wrapper" id="submit-dock-wrapper">
                 <div class="selected-cards-dock" id="selected-cards-dock"></div>
-                <button class="btn submit-btn-elevated" id="submit-btn" onclick="openSubmitConfirmModal()">Lösung senden (0/5)</button>
+                <button type="button" class="btn submit-btn-elevated" id="submit-btn" onclick="openSubmitConfirmModal()">Lösung senden (0/5)</button>
             </div>
             <div id="success-message" class="success-msg">Eure Lösung wurde eingereicht!</div>
 
@@ -981,7 +981,7 @@
                 </div>
             </div>
 
-            <button class="btn btn-outline" onclick="leaveCurrentTeam()">Team verlassen</button>
+            <button type="button" class="btn btn-outline" onclick="leaveCurrentTeam()">Team verlassen</button>
         </div>
 
         <!-- 3. MEMBER VIEW -->
@@ -1018,7 +1018,7 @@
                 </div>
             </div>
 
-            <button class="btn btn-outline" onclick="leaveCurrentTeam()">Team verlassen</button>
+            <button type="button" class="btn btn-outline" onclick="leaveCurrentTeam()">Team verlassen</button>
         </div>
     </div>
 
@@ -1564,7 +1564,13 @@
 
         function toggleNameEdit() {
             const box = document.getElementById("name-edit-box");
-            box.style.display = box.style.display === "block" ? "none" : "block";
+            const willOpen = box.style.display !== "block";
+            box.style.display = willOpen ? "block" : "none";
+            if (willOpen) {
+                const input = document.getElementById("player-name-input");
+                input.focus();
+                input.select();
+            }
         }
 
         function savePlayerName() {
@@ -2583,6 +2589,39 @@
             document.getElementById("trade-error").textContent = "";
             updateTradeAvailability();
         }
+
+        // --- Enter-Taste in allen Textfeldern als Bestätigung nutzen ---
+        document.addEventListener("keydown", e => {
+            if (e.key !== "Enter" || e.isComposing) return;
+            const el = document.activeElement;
+            if (!el || el.tagName !== "INPUT") return;
+
+            const inputType = (el.type || "text").toLowerCase();
+            const textLikeTypes = ["text", "tel", "number", "password", "search", "email", "url"];
+            if (!textLikeTypes.includes(inputType)) return;
+
+            e.preventDefault();
+
+            const enterActions = {
+                "tut-name-input": () => closeTutorialModal(),
+                "player-name-input": () => savePlayerName(),
+                "transfer-code-input": () => requestClaimDeviceTransfer(),
+                "team-name": () => createTeam(),
+                "join-pin": () => joinTeam(false),
+                "trade-pin-input": () => joinTradeOffer()
+            };
+
+            if (enterActions[el.id]) {
+                enterActions[el.id]();
+                return;
+            }
+
+            const container = el.closest(".modal-card, .name-edit-box, .start-team-box, .trade-box, div");
+            if (container) {
+                const confirmBtn = container.querySelector("button.btn:not(.btn-outline):not([disabled])");
+                if (confirmBtn) confirmBtn.click();
+            }
+        });
     </script>
 </body>
 </html>
