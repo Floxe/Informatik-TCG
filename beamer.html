@@ -715,7 +715,7 @@
         <div class="login-box">
             <h2>Beamer-Freischaltung</h2>
             <input type="password" id="admin-pass" maxlength="64" autocomplete="off" placeholder="Passwort">
-            <button onclick="loginAdmin()">Entsperren</button>
+            <button type="button" onclick="loginAdmin()">Entsperren</button>
             <div id="login-error" class="error-msg"></div>
         </div>
     </div>
@@ -981,10 +981,36 @@
             document.getElementById("qr-fullscreen-modal").style.display = "none";
         }
 
+        // Globale Tastatursteuerung: Escape schließt Modals, Enter bestätigt in allen Textfeldern
         document.addEventListener("keydown", e => {
             if (e.key === "Escape") {
                 closeQrModal();
                 closeConfirmModal();
+                return;
+            }
+
+            if (e.key === "Enter" && !e.isComposing) {
+                const el = document.activeElement;
+                if (!el || el.tagName !== "INPUT") return;
+
+                const inputType = (el.type || "text").toLowerCase();
+                const textLikeTypes = ["text", "password", "tel", "number", "search", "email", "url"];
+                if (!textLikeTypes.includes(inputType)) return;
+
+                e.preventDefault();
+
+                if (el.id === "admin-pass") {
+                    loginAdmin();
+                    return;
+                }
+
+                const container = el.closest(".login-box, .beamer-modal-card, form, section, div");
+                if (container) {
+                    const confirmBtn = container.querySelector(
+                        "button[data-enter-confirm], .btn-confirm, .btn-movie-start, button:not(.btn-cancel):not([disabled])"
+                    );
+                    if (confirmBtn) confirmBtn.click();
+                }
             }
         });
 
@@ -1000,6 +1026,8 @@
                 height: 156
             });
             renderMovieControlBar();
+            const passInput = document.getElementById("admin-pass");
+            if (passInput) passInput.focus();
         };
 
         function formatTime(sec) {
