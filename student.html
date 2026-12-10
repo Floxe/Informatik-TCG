@@ -121,7 +121,7 @@
             font-weight: 700;
         }
 
-        /* Team-Header-Zeile: PIN | Teamname | Mini-QR (Smaragdgrün + dunkler Akzent) */
+        /* Team-Header-Zeile: PIN | Teamname | Mini-QR */
         .team-compact-header {
             display: flex;
             align-items: center;
@@ -219,7 +219,7 @@
         }
         .member-badge.leader { background: #fef3c7; color: #92400e; }
 
-        /* Platzierungs-Banner (passend zum Gesamtschema, verschwindet bei Aktivität) */
+        /* Platzierungs-Banner */
         .rank-result-banner {
             display: none;
             background: #f0fdf4;
@@ -235,7 +235,7 @@
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
         }
 
-        /* 3D Zylinder-Karussell (Kompakte Mobile-Höhe) */
+        /* 3D Zylinder-Karussell */
         .section-heading {
             margin: 4px 0 2px 0;
             font-size: 0.95rem;
@@ -286,7 +286,7 @@
             min-width: 54px;
         }
 
-        /* Trading Card Design (kompakt & vollständig deckend) */
+        /* Trading Card Design */
         .tcg-card {
             position: absolute;
             top: 4px;
@@ -392,7 +392,7 @@
             overflow-y: auto;
         }
 
-        /* AUSGEWÄHLTE KARTEN: Hängen zu 2/3 hinter dem Einreichen-Button */
+        /* AUSGEWÄHLTE KARTEN */
         .submit-dock-wrapper {
             position: relative;
             margin-top: 8px;
@@ -484,9 +484,7 @@
             padding: 6px 4px 8px 4px;
         }
 
-        /* ==========================================
-           INTERAKTIVES TU WIEN BOOSTER PACK OVERLAY
-           ========================================== */
+        /* BOOSTER PACK OVERLAY */
         #booster-overlay {
             position: fixed;
             inset: 0;
@@ -515,7 +513,6 @@
             color: #cbd5e1;
             margin: 0;
         }
-
         .booster-pack-scene {
             position: relative;
             width: 240px;
@@ -525,8 +522,6 @@
             align-items: center;
             justify-content: flex-end;
         }
-
-        /* Oberer Reiß-Streifen (zum Wischen) */
         .booster-top-flap {
             position: relative;
             width: 230px;
@@ -568,8 +563,6 @@
             color: #f3e5ab;
             letter-spacing: 0.4px;
         }
-
-        /* Hauptkörper des Booster Packs */
         .booster-body {
             position: relative;
             width: 230px;
@@ -601,8 +594,6 @@
         .booster-body.opened .booster-open-mouth {
             opacity: 1;
         }
-
-        /* TU Wien Emblem & Grafik */
         .tu-logo-emblem {
             background: #ffffff;
             color: #006699;
@@ -640,8 +631,6 @@
             padding: 4px 12px;
             border-radius: 999px;
         }
-
-        /* Herausfliegende 2 Karten (sauberer Abstand unter Überschrift) */
         .booster-cards-stage {
             display: none;
             flex-direction: column;
@@ -766,7 +755,7 @@
         </div>
     </div>
 
-    <!-- GERÄTE-TRANSFER MODAL (User-ID per QR übertragen) -->
+    <!-- GERÄTE-TRANSFER MODAL -->
     <div id="transfer-modal" class="modal-backdrop" onclick="closeTransferModal()">
         <div class="modal-card" onclick="event.stopPropagation()">
             <h2>Deck auf neues Gerät übertragen</h2>
@@ -788,7 +777,7 @@
         </div>
     </div>
 
-    <!-- BESTÄTIGUNGS-MODAL FÜR GERÄTE-TRANSFER (Auf dem scannenden/empfangenden Gerät) -->
+    <!-- BESTÄTIGUNGS-MODAL FÜR GERÄTE-TRANSFER -->
     <div id="transfer-confirm-modal" class="modal-backdrop" style="z-index: 2700;">
         <div class="modal-card">
             <h2>Gerät überschreiben?</h2>
@@ -884,7 +873,7 @@
             Dein Deck wurde auf das neue Gerät übertragen. Dieses Gerät wurde mit 3 neuen Startkarten zurückgesetzt.
         </div>
 
-        <!-- PLATZIERUNGS-BANNER (passend zum Gesamtschema, verschwindet bei Aktivität) -->
+        <!-- PLATZIERUNGS-BANNER -->
         <div id="rank-result-banner" class="rank-result-banner"></div>
 
         <!-- 1. START VIEW -->
@@ -958,11 +947,11 @@
             <div class="members-drawer" id="leader-members-drawer"></div>
 
             <!-- TEAM POOL GANZ OBEN -->
-            <h3 class="section-heading">Team-Pool (<span id="selected-count">0</span>/5 gewählt)</h3>
+            <h3 class="section-heading">Team-Pool (<span id="leader-pool-total">0</span> Karten • <span id="selected-count">0</span>/5 gewählt)</h3>
             <p class="swipe-hint">Vorderste Karte antippen zum Auswählen</p>
             <div class="cylinder-wrapper" id="carousel-leader-pool"></div>
 
-            <!-- EINREICH-BEREICH MIT 2/3 ÜBERLAPPENDEN KARTEN -->
+            <!-- EINREICH-BEREICH -->
             <div id="leader-error" class="error-toast"></div>
             <div class="submit-dock-wrapper" id="submit-dock-wrapper">
                 <div class="selected-cards-dock" id="selected-cards-dock"></div>
@@ -1003,7 +992,7 @@
             <div class="members-drawer" id="member-members-drawer"></div>
 
             <!-- TEAM POOL GANZ OBEN -->
-            <h3 class="section-heading">Karten-Pool des Teams</h3>
+            <h3 class="section-heading">Karten-Pool des Teams (<span id="member-pool-total">0</span> Karten)</h3>
             <p class="swipe-hint">Drehen, um alle Karten des Teams zu sehen</p>
             <div class="cylinder-wrapper" id="carousel-member-pool"></div>
 
@@ -1058,7 +1047,7 @@
             return raw.replace(/[^0-9]/g, "").slice(0, 4);
         }
 
-        // Persistente User-ID (nur ID im localStorage, Karten liegen im Backend!)
+        // Persistente User-ID
         let myPlayerId = localStorage.getItem("myTCGPlayerId");
         if (!myPlayerId || !/^[a-zA-Z0-9_]{4,32}$/.test(myPlayerId)) {
             myPlayerId = "p_" + Math.random().toString(36).substring(2, 12);
@@ -1300,9 +1289,12 @@
         let myDeck = [];
         let claimedBoostersMap = {};
         let isUserDeckLoaded = false;
+        let isGameStateLoaded = false;
+        let hasInitialBootRouted = false;
 
         let startCarousel, leaderOwnCarousel, leaderPoolCarousel, memberOwnCarousel, memberPoolCarousel;
         let currentRoom = "";
+        let currentRole = ""; // "leader" | "member" | ""
         let teamName = "";
         let currentRoundId = "round01";
         let currentSessionId = "round01";
@@ -1337,7 +1329,7 @@
             return keys.slice(0, 3);
         }
 
-        function attachUserBackendListener(uid, onReady) {
+        function attachUserBackendListener(uid) {
             if (userListenerRef) userListenerRef.off();
             userListenerRef = db.ref('users/' + uid);
             userListenerRef.on('value', snap => {
@@ -1373,13 +1365,18 @@
 
                 refreshAllOwnDecksUI();
 
-                if (currentRoom.length === 4) {
-                    db.ref(`rooms/${currentRoom}/members/${uid}/cards`).set(myDeck);
+                if (currentRoom.length === 4 && isGameStateLoaded) {
+                    db.ref(`rooms/${currentRoom}/members/${uid}`).update({
+                        name: myPlayerName,
+                        cards: myDeck,
+                        isLeader: (currentRole === "leader"),
+                        sessionId: currentSessionId
+                    });
                 }
 
                 if (!isUserDeckLoaded) {
                     isUserDeckLoaded = true;
-                    if (onReady) onReady();
+                    tryRunInitialBootRouting();
                 }
 
                 checkEligibleBoosterPack();
@@ -1622,7 +1619,7 @@
             }
         }
 
-        // --- Selected Cards Dock (2/3 hinter dem Submit-Button) ---
+        // --- Selected Cards Dock ---
         function renderSelectedCardsDock() {
             const dock = document.getElementById("selected-cards-dock");
             const countSpan = document.getElementById("selected-count");
@@ -1667,6 +1664,7 @@
 
         function rebuildLeaderPoolCarousel() {
             if (!leaderPoolCarousel) return;
+            const prevPos = leaderPoolCarousel.targetPos;
             leaderPoolCarousel.clear();
             const hideSelected = (currentRoundStatus !== "ended");
             teamPoolSet.forEach(cardKey => {
@@ -1674,6 +1672,26 @@
                 const el = createCardElement(cardKey, currentRoundStatus === "active");
                 if (el) leaderPoolCarousel.addCardElement(el, cardKey);
             });
+            if (leaderPoolCarousel.cards.length > 0) {
+                leaderPoolCarousel.targetPos = prevPos;
+                leaderPoolCarousel.currentPos = prevPos;
+                leaderPoolCarousel.updateLayout();
+            }
+        }
+
+        function rebuildMemberPoolCarousel() {
+            if (!memberPoolCarousel) return;
+            const prevPos = memberPoolCarousel.targetPos;
+            memberPoolCarousel.clear();
+            teamPoolSet.forEach(cardKey => {
+                const el = createCardElement(cardKey, false);
+                if (el) memberPoolCarousel.addCardElement(el, cardKey);
+            });
+            if (memberPoolCarousel.cards.length > 0) {
+                memberPoolCarousel.targetPos = prevPos;
+                memberPoolCarousel.currentPos = prevPos;
+                memberPoolCarousel.updateLayout();
+            }
         }
 
         function updateSubmitButtonState() {
@@ -1734,7 +1752,7 @@
             const gs = snap.val();
             const nextRoundId = gs.roundId || "round01";
             const nextSessionId = gs.sessionId || nextRoundId;
-            const sessionChanged = (nextRoundId !== currentRoundId || nextSessionId !== currentSessionId);
+            const sessionChanged = isGameStateLoaded && (nextRoundId !== currentRoundId || nextSessionId !== currentSessionId);
 
             currentRoundId = nextRoundId;
             currentSessionId = nextSessionId;
@@ -1749,6 +1767,11 @@
 
             updateTradeAvailability();
 
+            if (!isGameStateLoaded) {
+                isGameStateLoaded = true;
+                tryRunInitialBootRouting();
+            }
+
             if (sessionChanged) {
                 currentRoomSubmitted = false;
                 selectedCards = [];
@@ -1756,8 +1779,38 @@
                 dismissedRankSessionId = "";
                 renderSelectedCardsDock();
                 rebuildLeaderPoolCarousel();
+
                 if (currentRoom.length === 4) {
                     subscribeToRoomSubmissionStatus(currentRoom);
+
+                    // Bei neuer Session/Runde: Raum-Mitglieder auf tatsächlich aktive Spieler zurücksetzen
+                    if (currentRole === "leader") {
+                        db.ref('rooms/' + currentRoom + '/info').set({
+                            name: teamName,
+                            leaderId: myPlayerId,
+                            roundId: currentRoundId,
+                            sessionId: currentSessionId
+                        });
+                        const freshMembers = {};
+                        freshMembers[myPlayerId] = {
+                            name: myPlayerName,
+                            cards: myDeck,
+                            isLeader: true,
+                            sessionId: currentSessionId
+                        };
+                        db.ref('rooms/' + currentRoom + '/members').set(freshMembers);
+                    } else if (currentRole === "member") {
+                        setTimeout(() => {
+                            if (currentRoom.length === 4 && currentRole === "member") {
+                                db.ref(`rooms/${currentRoom}/members/${myPlayerId}`).set({
+                                    name: myPlayerName,
+                                    cards: myDeck,
+                                    isLeader: false,
+                                    sessionId: currentSessionId
+                                });
+                            }
+                        }, 400);
+                    }
                 }
             }
             updateSubmitButtonState();
@@ -1780,12 +1833,12 @@
         }
 
         // ==========================================
-        // INTERAKTIVES BOOSTER PACK (2 ZUFÄLLIGE UNBEKANNTE KARTEN)
+        // INTERAKTIVES BOOSTER PACK
         // ==========================================
         let boosterOpenedInSession = "";
 
         function checkEligibleBoosterPack() {
-            if (!isUserDeckLoaded || currentRoundStatus !== "ended") return;
+            if (!isUserDeckLoaded || !isGameStateLoaded || currentRoundStatus !== "ended") return;
             if (boosterOpenedInSession === currentSessionId) return;
             if (claimedBoostersMap && claimedBoostersMap[currentSessionId]) return;
 
@@ -1902,7 +1955,7 @@
         }
 
         // ==========================================
-        // PLATZIERUNGS-ANZEIGE (ERST NACH SIEGEREHRUNG, VERSCHWINDET BEI AKTIVITÄT)
+        // PLATZIERUNGS-ANZEIGE
         // ==========================================
         function hideRankResultBanner(clearLastPin = false) {
             if (rankRevealTimeout) {
@@ -1987,6 +2040,8 @@
 
         function initStartScreen() {
             hideRankResultBanner(true);
+            currentRoom = "";
+            currentRole = "";
             document.getElementById("view-leader").style.display = "none";
             document.getElementById("view-member").style.display = "none";
             document.getElementById("view-start").style.display = "block";
@@ -2017,14 +2072,17 @@
             }
         }
 
-        // --- App Start & Routing ---
+        // --- App Start & Routing (erst wenn User-Deck UND gameState geladen sind) ---
         const urlParams = new URLSearchParams(window.location.search);
         const urlRoom = sanitizePin(urlParams.get('room') || "");
         const urlTrade = sanitizePin(urlParams.get('trade') || "");
         const urlTransferPin = sanitizePin(urlParams.get('transferPin') || "");
         const urlTransferToken = (urlParams.get('transferToken') || "").replace(/[^a-zA-Z0-9]/g, "");
 
-        attachUserBackendListener(myPlayerId, () => {
+        function tryRunInitialBootRouting() {
+            if (hasInitialBootRouted || !isUserDeckLoaded || !isGameStateLoaded) return;
+            hasInitialBootRouted = true;
+
             if (urlTransferPin.length === 4 && urlTransferToken) {
                 requestClaimDeviceTransfer(urlTransferPin, urlTransferToken);
                 return;
@@ -2068,7 +2126,9 @@
             } catch (e) {
                 initStartScreen();
             }
-        });
+        }
+
+        attachUserBackendListener(myPlayerId);
 
         // --- Kompakte UI Interaktionen ---
         function toggleMembersDrawer(role) {
@@ -2112,11 +2172,20 @@
         }
 
         function leaveCurrentTeam() {
+            const leavingRoom = currentRoom;
+            const leavingRole = currentRole;
+
             hideRankResultBanner(true);
             if (membersListenerRef) { membersListenerRef.off(); membersListenerRef = null; }
             if (roomSubmittedListenerRef) { roomSubmittedListenerRef.off(); roomSubmittedListenerRef = null; }
+
+            if (leavingRoom.length === 4 && leavingRole === "member") {
+                db.ref(`rooms/${leavingRoom}/members/${myPlayerId}`).remove();
+            }
+
             localStorage.removeItem("activeTCGSession");
             currentRoom = "";
+            currentRole = "";
             currentRoomSubmitted = false;
             currentRoomMemberNames = [];
             teamPoolSet.clear();
@@ -2155,6 +2224,7 @@
         function openLeaderRoom(pin, name, isReconnect) {
             hideRankResultBanner(false);
             currentRoom = sanitizePin(pin);
+            currentRole = "leader";
             teamName = sanitizeTeamName(name) || "Anonymes Team";
             saveTeamToHistory(currentRoom, teamName);
             localStorage.setItem("activeTCGSession", JSON.stringify({ pin: currentRoom, name: teamName, role: "leader" }));
@@ -2197,20 +2267,39 @@
                 }
             });
 
-            if (!isReconnect) {
+            const writeFreshLeaderRoom = () => {
                 db.ref('rooms/' + currentRoom + '/info').set({
                     name: teamName,
                     leaderId: myPlayerId,
-                    roundId: currentRoundId
+                    roundId: currentRoundId,
+                    sessionId: currentSessionId
                 });
                 const initialMembers = {};
-                initialMembers[myPlayerId] = { name: myPlayerName, cards: myDeck, isLeader: true };
-                db.ref('rooms/' + currentRoom + '/members').set(initialMembers);
-            } else {
-                db.ref(`rooms/${currentRoom}/members/${myPlayerId}`).set({
+                initialMembers[myPlayerId] = {
                     name: myPlayerName,
                     cards: myDeck,
-                    isLeader: true
+                    isLeader: true,
+                    sessionId: currentSessionId
+                };
+                db.ref('rooms/' + currentRoom + '/members').set(initialMembers);
+            };
+
+            if (!isReconnect) {
+                writeFreshLeaderRoom();
+            } else {
+                // Prüfen, ob der Raum aus einer älteren Session/Runde stammt -> falls ja, alte Mitglieder bereinigen
+                db.ref('rooms/' + currentRoom + '/info/sessionId').once('value').then(sSnap => {
+                    const roomSess = sSnap.val();
+                    if (roomSess !== currentSessionId) {
+                        writeFreshLeaderRoom();
+                    } else {
+                        db.ref(`rooms/${currentRoom}/members/${myPlayerId}`).set({
+                            name: myPlayerName,
+                            cards: myDeck,
+                            isLeader: true,
+                            sessionId: currentSessionId
+                        });
+                    }
                 });
             }
 
@@ -2239,20 +2328,26 @@
                 const roomData = snapshot.val();
                 const info = roomData.info;
                 const membersObj = roomData.members || {};
-                const memberKeys = Object.keys(membersObj);
-                const alreadyInRoom = Object.prototype.hasOwnProperty.call(membersObj, myPlayerId);
 
                 if (info.leaderId === myPlayerId) {
                     openLeaderRoom(pinInput, info.name, isReconnect);
                     return;
                 }
 
-                if (!alreadyInRoom && memberKeys.length >= MAX_TEAM_SIZE) {
+                // Nur Mitglieder der aktuellen Session für das 5er-Limit zählen (keine Karteileichen aus alten Playtests)
+                const activeMemberKeys = Object.keys(membersObj).filter(pid => {
+                    const m = membersObj[pid];
+                    return m && m.sessionId === currentSessionId;
+                });
+                const alreadyInCurrentSession = activeMemberKeys.includes(myPlayerId);
+
+                if (!alreadyInCurrentSession && activeMemberKeys.length >= MAX_TEAM_SIZE) {
                     errorBox.textContent = "Dieses Team ist bereits voll (max. 5 Personen).";
                     return;
                 }
 
                 currentRoom = pinInput;
+                currentRole = "member";
                 teamName = sanitizeTeamName(info.name) || "Team " + currentRoom;
                 saveTeamToHistory(currentRoom, teamName);
                 localStorage.setItem("activeTCGSession", JSON.stringify({ pin: currentRoom, name: teamName, role: "member" }));
@@ -2277,7 +2372,8 @@
                 db.ref(`rooms/${currentRoom}/members/${myPlayerId}`).set({
                     name: myPlayerName,
                     cards: myDeck,
-                    isLeader: false
+                    isLeader: false,
+                    sessionId: currentSessionId
                 });
 
                 subscribeToRoomMembers(currentRoom, false);
@@ -2291,17 +2387,20 @@
 
             membersListenerRef.on('value', snapshot => {
                 const membersObj = snapshot.val() || {};
-                const memberIds = Object.keys(membersObj);
+                const activeMemberIds = Object.keys(membersObj).filter(pid => {
+                    const entry = membersObj[pid];
+                    return entry && entry.sessionId === currentSessionId;
+                });
 
                 const toggleBtn = document.getElementById(isLeader ? "leader-members-toggle" : "member-members-toggle");
                 const drawerEl = document.getElementById(isLeader ? "leader-members-drawer" : "member-members-drawer");
-                toggleBtn.textContent = `${memberIds.length}/${MAX_TEAM_SIZE} Teammitglieder ▾`;
+                toggleBtn.textContent = `${activeMemberIds.length}/${MAX_TEAM_SIZE} Teammitglieder ▾`;
                 drawerEl.innerHTML = "";
 
                 const namesList = [];
-                const hideSelected = (currentRoundStatus !== "ended");
+                const nextPool = new Set();
 
-                memberIds.forEach(pid => {
+                activeMemberIds.forEach(pid => {
                     const entry = membersObj[pid];
                     const cardsArr = Array.isArray(entry) ? entry : (entry && Array.isArray(entry.cards) ? entry.cards : []);
                     const mName = (entry && entry.name) ? sanitizePlayerName(entry.name) : "Teammitglied";
@@ -2315,22 +2414,34 @@
                     drawerEl.appendChild(badge);
 
                     cardsArr.forEach(cardKey => {
-                        if (!Object.prototype.hasOwnProperty.call(allCards, cardKey)) return;
-                        if (teamPoolSet.has(cardKey)) return;
-                        teamPoolSet.add(cardKey);
-                        if (isLeader) {
-                            if ((!hideSelected || !selectedCards.includes(cardKey)) && leaderPoolCarousel) {
-                                const el = createCardElement(cardKey, currentRoundStatus === "active");
-                                if (el) leaderPoolCarousel.addCardElement(el, cardKey);
-                            }
-                        } else if (memberPoolCarousel) {
-                            const el = createCardElement(cardKey, false);
-                            if (el) memberPoolCarousel.addCardElement(el, cardKey);
+                        if (Object.prototype.hasOwnProperty.call(allCards, cardKey)) {
+                            nextPool.add(cardKey);
                         }
                     });
                 });
 
                 currentRoomMemberNames = namesList;
+                teamPoolSet = nextPool;
+
+                const leaderPoolTotalEl = document.getElementById("leader-pool-total");
+                const memberPoolTotalEl = document.getElementById("member-pool-total");
+                if (leaderPoolTotalEl) leaderPoolTotalEl.textContent = teamPoolSet.size;
+                if (memberPoolTotalEl) memberPoolTotalEl.textContent = teamPoolSet.size;
+
+                if (isLeader && selectedCards.length > 0) {
+                    const filteredSelection = selectedCards.filter(k => teamPoolSet.has(k));
+                    if (filteredSelection.length !== selectedCards.length) {
+                        selectedCards = filteredSelection;
+                        renderSelectedCardsDock();
+                        updateSubmitButtonState();
+                    }
+                }
+
+                if (isLeader) {
+                    rebuildLeaderPoolCarousel();
+                } else {
+                    rebuildMemberPoolCarousel();
+                }
             });
         }
 
@@ -2388,7 +2499,7 @@
         }
 
         // ==========================================
-        // 1-ZU-1 KARTENTAUSCH-SYSTEM (Über Backend-Deck)
+        // 1-ZU-1 KARTENTAUSCH-SYSTEM
         // ==========================================
         let completedTradesLocal = new Set();
 
