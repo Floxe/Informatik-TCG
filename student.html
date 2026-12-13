@@ -7,6 +7,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="cards.js"></script>
+    <script src="backend.js"></script>
     <style>
         :root {
             --primary: #0f172a;
@@ -286,7 +288,7 @@
             min-width: 54px;
         }
 
-        /* Trading Card Design */
+        /* Trading Card Design + 3D Flip für private Notizen */
         .tcg-card {
             position: absolute;
             top: 4px;
@@ -294,6 +296,23 @@
             width: 184px;
             height: 264px;
             margin-left: -92px;
+            perspective: 900px;
+            text-align: left;
+            will-change: transform;
+        }
+        .tcg-card-flipper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tcg-card.is-flipped .tcg-card-flipper {
+            transform: rotateY(180deg);
+        }
+        .tcg-card-face {
+            position: absolute;
+            inset: 0;
             background: linear-gradient(160deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
             border: 5px solid #1e293b;
             border-radius: 13px;
@@ -302,9 +321,21 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            text-align: left;
             backface-visibility: hidden;
-            will-change: transform;
+            -webkit-backface-visibility: hidden;
+        }
+        .tcg-card-front {
+            pointer-events: auto;
+        }
+        .tcg-card.is-flipped .tcg-card-front {
+            pointer-events: none;
+        }
+        .tcg-card-back {
+            transform: rotateY(180deg);
+            pointer-events: none;
+        }
+        .tcg-card.is-flipped .tcg-card-back {
+            pointer-events: auto;
         }
         .tcg-card-inner {
             border: 1px solid rgba(212, 175, 55, 0.65);
@@ -320,25 +351,33 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 3px;
             background: linear-gradient(90deg, #1e293b, #334155);
             color: #f8fafc;
-            padding: 4px 6px;
+            padding: 4px 5px;
             border-radius: 4px;
             border: 1px solid var(--gold);
             margin-bottom: 4px;
         }
         .tcg-card-title {
             font-weight: 700;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             line-height: 1.12;
-            padding-right: 4px;
+            padding-right: 2px;
+            flex: 1;
             overflow: hidden;
             text-overflow: ellipsis;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
         }
-        .info-btn {
+        .card-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .info-btn, .note-flip-btn {
             flex-shrink: 0;
             background: var(--gold);
             color: #1e293b;
@@ -351,8 +390,24 @@
             text-decoration: none;
             font-size: 11px;
             font-weight: 800;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+        }
+        .info-btn {
             font-family: Georgia, serif;
             font-style: italic;
+        }
+        .note-flip-btn {
+            background: #e2e8f0;
+            color: #0f172a;
+            font-size: 10px;
+            position: relative;
+        }
+        .note-flip-btn.has-note {
+            background: #10b981;
+            color: #ffffff;
+            box-shadow: 0 0 0 1.5px #ffffff;
         }
         .tcg-art-frame {
             width: 100%;
@@ -392,10 +447,98 @@
             overflow-y: auto;
         }
 
-        /* AUSGEWÄHLTE KARTEN */
+        /* Rückseite: Private Werte-Vermutungen */
+        .note-back-subtitle {
+            font-size: 0.6rem;
+            font-weight: 800;
+            color: #334155;
+            text-align: center;
+            margin-bottom: 3px;
+        }
+        .note-attr-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .note-attr-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 2px 4px;
+        }
+        .note-attr-label {
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .note-rating-pills {
+            display: flex;
+            gap: 2px;
+        }
+        .note-pill {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 3px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.58rem;
+            font-weight: 800;
+            padding: 0;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .note-pill.selected {
+            background: #059669;
+            color: #ffffff;
+            border-color: #047857;
+        }
+        .note-text-input {
+            width: 100%;
+            resize: none;
+            font-family: inherit;
+            font-size: 0.62rem;
+            line-height: 1.2;
+            padding: 4px 5px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            background: #fdfbf7;
+            color: #0f172a;
+            margin-top: 4px;
+            text-align: left;
+        }
+        .note-save-status {
+            font-size: 0.56rem;
+            font-weight: 700;
+            color: #059669;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        /* AUSGEWÄHLTE KARTEN & ROTER RUNDEN-HINWEIS */
         .submit-dock-wrapper {
             position: relative;
             margin-top: 8px;
+        }
+        .round-inactive-notice {
+            display: none;
+            position: relative;
+            z-index: 6;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1.5px solid #fca5a5;
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            line-height: 1.3;
         }
         .selected-cards-dock {
             display: flex;
@@ -484,7 +627,7 @@
             padding: 6px 4px 8px 4px;
         }
 
-        /* BOOSTER PACK OVERLAY */
+        /* BOOSTER PACK OVERLAY (Standard + Top 3 Premium Edition) */
         #booster-overlay {
             position: fixed;
             inset: 0;
@@ -493,20 +636,27 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 24px 16px;
+            padding: 24px 14px;
             z-index: 2500;
             color: #ffffff;
             overflow: hidden;
         }
+        #booster-overlay.premium-mode {
+            background: radial-gradient(circle at center, rgba(120, 53, 15, 0.94) 0%, rgba(15, 23, 42, 0.96) 80%);
+        }
         .booster-header-group {
             text-align: center;
-            margin-bottom: 24px;
+            margin-bottom: 22px;
         }
         .booster-title-top {
             font-size: 1.35rem;
             font-weight: 800;
             margin: 0 0 6px 0;
             color: #f8fafc;
+        }
+        #booster-overlay.premium-mode .booster-title-top {
+            color: #fde68a;
+            text-shadow: 0 2px 12px rgba(245, 158, 11, 0.45);
         }
         .booster-sub-top {
             font-size: 0.9rem;
@@ -540,6 +690,10 @@
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
             transition: transform 0.45s ease-out, opacity 0.45s ease-out;
         }
+        #booster-overlay.premium-mode .booster-top-flap {
+            background: linear-gradient(135deg, #92400e 0%, #d97706 50%, #92400e 100%);
+            border-color: #fde68a;
+        }
         .booster-top-flap.torn-off {
             transform: translate(180px, -90px) rotate(28deg);
             opacity: 0;
@@ -551,7 +705,7 @@
             top: 0;
             bottom: 0;
             width: 0%;
-            background: rgba(212, 175, 55, 0.35);
+            background: rgba(212, 175, 55, 0.42);
             border-radius: 10px 0 0 0;
             pointer-events: none;
         }
@@ -580,6 +734,11 @@
             z-index: 10;
             overflow: hidden;
         }
+        #booster-overlay.premium-mode .booster-body {
+            background: linear-gradient(155deg, #78350f 0%, #d97706 48%, #451a03 100%);
+            border-color: #fde68a;
+            box-shadow: 0 18px 46px rgba(245, 158, 11, 0.42);
+        }
         .booster-open-mouth {
             position: absolute;
             top: 0;
@@ -603,6 +762,10 @@
             box-shadow: 0 6px 16px rgba(0,0,0,0.28);
             text-align: center;
             margin-top: 10px;
+        }
+        #booster-overlay.premium-mode .tu-logo-emblem {
+            color: #b45309;
+            border-color: #fde68a;
         }
         .tu-logo-emblem .tu-letters {
             font-size: 1.85rem;
@@ -636,27 +799,59 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 22px;
+            gap: 20px;
             width: 100%;
         }
         .booster-cards-row {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
+            width: 100%;
         }
         .booster-cards-row .tcg-card {
             position: relative;
             top: 0;
             left: 0;
             margin: 0;
-            width: 168px;
-            height: 248px;
+            width: 164px;
+            height: 244px;
             animation: cardFlyOut 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            box-shadow: inset 0 0 0 2px var(--gold), 0 14px 28px rgba(0, 0, 0, 0.45);
+        }
+        .booster-cards-row.three-cards {
+            gap: 6px;
+        }
+        .booster-cards-row.three-cards .tcg-card {
+            width: clamp(104px, 28.5vw, 148px);
+            height: clamp(182px, 46vw, 232px);
+        }
+        .booster-cards-row.three-cards .tcg-card-face {
+            padding: 4px;
+            border-width: 3px;
+        }
+        .booster-cards-row.three-cards .tcg-card-inner {
+            padding: 4px;
+        }
+        .booster-cards-row.three-cards .tcg-card-title {
+            font-size: 0.6rem;
+        }
+        .booster-cards-row.three-cards .tcg-art-frame {
+            height: clamp(66px, 16vw, 94px);
+        }
+        .booster-cards-row.three-cards .tcg-type-banner {
+            font-size: 0.48rem;
+            margin: 3px 0;
+        }
+        .booster-cards-row.three-cards .tcg-card-desc {
+            font-size: 0.55rem;
+            line-height: 1.16;
+            padding: 3px 4px;
         }
         .booster-cards-row .tcg-card:nth-child(2) {
             animation-delay: 0.14s;
+        }
+        .booster-cards-row .tcg-card:nth-child(3) {
+            animation-delay: 0.28s;
         }
         @keyframes cardFlyOut {
             0% {
@@ -725,6 +920,23 @@
         .saved-team-box { background: #eff6ff; border: 1.5px solid #93c5fd; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
         .start-team-box { background: #f0fdf4; padding: 11px; border-radius: 10px; border: 1.5px solid #a7f3d0; margin-bottom: 10px; }
         .trade-box { background: #fdf4ff; border: 1.5px solid #e9d5ff; padding: 12px; border-radius: 10px; margin-top: 12px; }
+        .trade-note-check {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #581c87;
+            margin: 7px 0 4px 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        .trade-note-check input {
+            width: auto;
+            margin: 0;
+            accent-color: #9333ea;
+        }
         .success-msg { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 12px; border-radius: 10px; margin-top: 8px; font-weight: 800; display: none; font-size: 0.92rem; }
         .error-toast { color: #dc2626; font-weight: 700; font-size: 0.82rem; min-height: 16px; margin-top: 4px; }
     </style>
@@ -736,16 +948,16 @@
         <div class="modal-card">
             <h2>So funktioniert History of Informatics TCG</h2>
             <div class="tut-step">
-                <strong>1. Warum sind die Kartenwerte verdeckt?</strong>
-                Jede Karte hat Werte von <b>1 bis 5 Punkten</b> in <i>Theorie, Software, Hardware, Design &amp; Vision</i>. Die Zahlen sind bewusst ausgeblendet, damit ihr euch im Team aktiv mit den Persönlichkeiten der Informatik und ihren historischen Beiträgen auseinandersetzt! Nutzt das <b>„i“</b> für Wikipedia.
+                <strong>1. Werte entdecken &amp; privat notieren</strong>
+                Jede Karte hat Werte von <b>1 bis 5 Punkten</b> in <i>Theorie, Software, Hardware, Design &amp; Vision</i>. Tippt auf das <b>„✎“</b>-Symbol einer eigenen Karte, um sie umzudrehen und eure Werte-Vermutungen privat zu notieren! Nutzt das <b>„i“</b> für Wikipedia.
             </div>
             <div class="tut-step">
                 <strong>2. Team bilden &amp; Karten-Pool</strong>
-                Gründet ein Team oder tretet per PIN / QR-Code bei (max. 5 Personen). Alle Karten eures Teams landen im gemeinsamen Team-Pool.
+                Gründet ein Team oder tretet per PIN / QR-Code bei (max. 5 Personen). Alle Karten eures Teams landen im gemeinsamen Team-Pool – eure privaten Notizen bleiben nur für euch sichtbar.
             </div>
             <div class="tut-step">
                 <strong>3. Meilenstein lösen &amp; Booster Pack öffnen</strong>
-                Wählt gemeinsam <b>bis zu 5 Karten</b> aus, deren Punktesumme möglichst genau die Zielwerte am Beamer trifft. Nach Rundenende erhaltet ihr ein Booster Pack mit 2 neuen Karten!
+                Wählt gemeinsam <b>bis zu 5 Karten</b> aus, deren Punktesumme möglichst genau die Zielwerte am Beamer trifft. Nach Rundenende erhaltet ihr ein Booster Pack (Top-3-Teams erhalten 3 Karten!).
             </div>
             <div id="tut-name-wrapper" style="margin-top: 10px;">
                 <label for="tut-name-input" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Username:</label>
@@ -760,7 +972,7 @@
         <div class="modal-card" onclick="event.stopPropagation()">
             <h2>Deck auf neues Gerät übertragen</h2>
             <p style="font-size: 0.86rem; color: #334155; margin: 0 0 10px 0;">
-                Scanne diesen QR-Code mit dem neuen Gerät (oder gib den 4-stelligen Code dort ein). Danach wird dein Deck auf diesem alten Gerät mit 3 neuen Karten zurückgesetzt.
+                Scanne diesen QR-Code mit dem neuen Gerät (oder gib den 4-stelligen Code dort ein). Dein Deck und deine privaten Notizen werden übertragen; dieses alte Gerät wird danach mit 3 neuen Karten zurückgesetzt.
             </p>
             <div id="transfer-qr-target" style="display: flex; justify-content: center; margin: 10px 0;"></div>
             <div style="text-align: center; font-size: 1.15rem; font-weight: 800; margin-bottom: 8px;">
@@ -840,8 +1052,8 @@
                     <span class="tu-letters">TU</span>
                     <span class="tu-sub">WIEN</span>
                 </div>
-                <div class="booster-pack-caption">History of Informatics<br>Trading Card Game</div>
-                <div class="booster-pack-badge">2 NEUE KARTEN</div>
+                <div class="booster-pack-caption" id="booster-pack-caption">History of Informatics<br>Trading Card Game</div>
+                <div class="booster-pack-badge" id="booster-pack-badge">2 NEUE KARTEN</div>
             </div>
         </div>
 
@@ -899,7 +1111,7 @@
             </div>
 
             <h3 class="section-heading">Dein Kartendeck (<span id="deck-count">3</span>)</h3>
-            <p class="swipe-hint">Wischen oder Pfeile nutzen • „i“ für Wikipedia</p>
+            <p class="swipe-hint">Wischen oder Pfeile nutzen • „✎“ Notizen • „i“ Wikipedia</p>
             <div class="cylinder-wrapper" id="carousel-start"></div>
 
             <!-- KARTENTAUSCH -->
@@ -911,7 +1123,11 @@
 
                 <div id="trade-controls">
                     <button type="button" class="btn" style="background: #9333ea; padding: 9px;" onclick="createTradeOffer()">Vorderste Karte anbieten</button>
-                    <div style="display: flex; gap: 6px; margin-top: 8px;">
+                    <label class="trade-note-check">
+                        <input type="checkbox" id="trade-include-notes">
+                        <span>Meine Notizen zu dieser Karte mittauschen</span>
+                    </label>
+                    <div style="display: flex; gap: 6px; margin-top: 6px;">
                         <input type="tel" id="trade-pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Tausch-PIN" style="margin-bottom: 0; flex: 1;">
                         <button type="button" class="btn" style="background: var(--primary); margin-top: 0; width: auto; padding: 9px 14px;" onclick="joinTradeOffer()">Tauschen</button>
                     </div>
@@ -948,12 +1164,15 @@
 
             <!-- TEAM POOL GANZ OBEN -->
             <h3 class="section-heading">Team-Pool (<span id="leader-pool-total">0</span> Karten • <span id="selected-count">0</span>/5 gewählt)</h3>
-            <p class="swipe-hint">Vorderste Karte antippen zum Auswählen</p>
+            <p class="swipe-hint">Vorderste Karte antippen zum Auswählen • „✎“ nur bei eigenen Karten</p>
             <div class="cylinder-wrapper" id="carousel-leader-pool"></div>
 
             <!-- EINREICH-BEREICH -->
             <div id="leader-error" class="error-toast"></div>
             <div class="submit-dock-wrapper" id="submit-dock-wrapper">
+                <div class="round-inactive-notice" id="round-inactive-notice">
+                    Aktuell läuft keine Runde – Einreichen erst nach Start am Beamer möglich.
+                </div>
                 <div class="selected-cards-dock" id="selected-cards-dock"></div>
                 <button type="button" class="btn submit-btn-elevated" id="submit-btn" onclick="openSubmitConfirmModal()">Lösung senden (0/5)</button>
             </div>
@@ -993,7 +1212,7 @@
 
             <!-- TEAM POOL GANZ OBEN -->
             <h3 class="section-heading">Karten-Pool des Teams (<span id="member-pool-total">0</span> Karten)</h3>
-            <p class="swipe-hint">Drehen, um alle Karten des Teams zu sehen</p>
+            <p class="swipe-hint">Drehen für Teamkarten • „✎“ Notizen nur bei eigenen Karten</p>
             <div class="cylinder-wrapper" id="carousel-member-pool"></div>
 
             <!-- EIGENE KARTEN STANDARDMÄSSIG EINGEKLAPPT DARUNTER -->
@@ -1012,20 +1231,6 @@
     </div>
 
     <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyCyHK3ffOccGryw03jQphYXMpP3tC6Xgpk",
-            authDomain: "informatik-tcg.firebaseapp.com",
-            projectId: "informatik-tcg",
-            databaseURL: "https://informatik-tcg-default-rtdb.europe-west1.firebasedatabase.app",
-            storageBucket: "informatik-tcg.firebasestorage.app",
-            messagingSenderId: "212430356994",
-            appId: "1:212430356994:web:9a3947fbe34701bfbcdd1b",
-            measurementId: "G-J8YP14HRVM"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-
         const MAX_TEAM_SIZE = 5;
         const MAX_SAVED_TEAMS = 3;
 
@@ -1066,57 +1271,69 @@
         }
         syncNameDisplays();
 
-        const allCards = {
-            chwarizmi: { name: "Muhammad ibn Musa al-Chwarizmi", img: "https://commons.wikimedia.org/wiki/Special:FilePath/1983_CPA_5426_(1).png", pos: "50% 32%", link: "https://de.wikipedia.org/wiki/Muhammad_ibn_Musa_al-Chwarizmi", desc: "Persischer Universalgelehrter; Namensgeber des Begriffs Algorithmus und Wegbereiter der Algebra." },
-            schickard: { name: "Wilhelm Schickard", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Wilhelm_Schickard.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Wilhelm_Schickard", desc: "Konstruierte 1623 die erste urkundlich erwähnte mechanische Rechenmaschine." },
-            newton: { name: "Isaac Newton", img: "https://upload.wikimedia.org/wikipedia/commons/3/39/GodfreyKneller-IsaacNewton-1689.jpg", pos: "50% 10%", link: "https://de.wikipedia.org/wiki/Isaac_Newton", desc: "Schuf mit der Infinitesimalrechnung das mathematische Fundament für Physik-Engines und Computergrafik." },
-            leibniz: { name: "Gottfried Wilhelm Leibniz", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Christoph_Bernhard_Francke_-_Bildnis_des_Philosophen_Leibniz_(ca._1695).jpg", pos: "50% 1%", link: "https://de.wikipedia.org/wiki/Gottfried_Wilhelm_Leibniz", desc: "Dokumentierte das binäre Zahlensystem (0 und 1) als Grundlage der modernen Digitaltechnik." },
-            babbage: { name: "Charles Babbage", img: "https://upload.wikimedia.org/wikipedia/commons/6/6b/Charles_Babbage_-_1860.jpg", pos: "50% 9%", link: "https://de.wikipedia.org/wiki/Charles_Babbage", desc: "Entwarf mit der Analytical Engine die Architektur des ersten frei programmierbaren Computers." },
-            lovelace: { name: "Ada Lovelace", img: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Ada_Lovelace_portrait.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Ada_Lovelace", desc: "Schrieb 1843 den ersten veröffentlichten Algorithmus für eine Rechenmaschine und erkannte deren universelles Potenzial." },
-            boole: { name: "George Boole", img: "https://upload.wikimedia.org/wikipedia/commons/c/ce/George_Boole_color.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/George_Boole", desc: "Begründer der Booleschen Algebra (AND, OR, NOT), auf der alle digitalen Logikschaltungen basieren." },
-            hollerith: { name: "Herman Hollerith", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Hollerith.jpg/330px-Hollerith.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 18%", link: "https://de.wikipedia.org/wiki/Herman_Hollerith", desc: "Baute die erste elektromechanische Lochkarten-Tabelliermaschine und legte den Grundstein für IBM." },
-            noether: { name: "Emmy Noether", img: "https://upload.wikimedia.org/wikipedia/commons/e/e5/Noether.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Emmy_Noether", desc: "Revolutionierte die abstrakte Algebra und prägte das strukturelle Fundament moderner Typsysteme." },
-            clarke: { name: "Edith Clarke", img: "https://upload.wikimedia.org/wikipedia/commons/9/92/Edith_Clarke.jpg", pos: "50% 29%", link: "https://de.wikipedia.org/wiki/Edith_Clarke", desc: "Erste Elektroingenieurin am MIT; erfand den grafischen Clarke-Rechner für komplexe Stromnetze." },
-            rhodes: { name: "Ida Rhodes", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Ida_Rhodes_at_NBS_002.jpg/330px-Ida_Rhodes_at_NBS_002.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 5%", link: "https://de.wikipedia.org/wiki/Ida_Rhodes", desc: "Pionierin der maschinellen Sprachübersetzung; sagte bereits 1952 vernetzte Arbeitsplatzrechner voraus." },
-            neumann: { name: "John von Neumann", img: "https://upload.wikimedia.org/wikipedia/commons/5/5e/JohnvonNeumann-LosAlamos.gif", pos: "50% 48%", link: "https://de.wikipedia.org/wiki/John_von_Neumann", desc: "Prägte die Von-Neumann-Architektur des speicherprogrammierten Computers, auf der fast alle heutigen Rechner basieren." },
-            peter: { name: "Rózsa Péter", img: "https://upload.wikimedia.org/wikipedia/commons/7/7e/RozsaPeter.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/R%C3%B3zsa_P%C3%A9ter", desc: "Begründerin der Theorie der rekursiven Funktionen und deren Anwendung in Programmiersprachen." },
-            hopper: { name: "Grace Hopper", img: "https://upload.wikimedia.org/wikipedia/commons/a/ad/Commodore_Grace_M._Hopper%2C_USN_%28covered%29.jpg", pos: "50% 16%", link: "https://de.wikipedia.org/wiki/Grace_Hopper", desc: "Entwickelte den ersten Compiler (A-0) und legte den Grundstein für maschinenunabhängige Sprachen." },
-            vaughan: { name: "Dorothy Vaughan", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Dorothy_Vaughan.jpg", pos: "50% 24%", link: "https://de.wikipedia.org/wiki/Dorothy_Vaughan", desc: "Leitete die West Computers der NASA und führte ihr Team erfolgreich in das Zeitalter der FORTRAN-Programmierung." },
-            turing: { name: "Alan Turing", img: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Alan_Turing_Aged_16.jpg", pos: "50% 7%", link: "https://de.wikipedia.org/wiki/Alan_Turing", desc: "Pionier der theoretischen Informatik und Kryptoanalyse; schuf das Konzept der Turingmaschine." },
-            keller: { name: "Mary Keller", img: "https://upload.wikimedia.org/wikipedia/commons/f/f0/Elizabeth_kneels_before_Mary._Engraving_by_F._Keller_after_F_Wellcome_V0034593.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original", pos: "50% 100%", link: "https://de.wikipedia.org/wiki/Mary_Kenneth_Keller", desc: "Erste US-Promovierte in Informatik; setzte sich für den breiten Bildungseinsatz von BASIC ein." },
-            lamarr: { name: "Hedy Lamarr", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Hedy_Lamarr_in_The_Heavenly_Body_1944.jpg", pos: "50% 18%", link: "https://de.wikipedia.org/wiki/Hedy_Lamarr", desc: "Erfand 1942 das Frequenzsprungverfahren, eine Schlüsseltechnologie hinter Bluetooth und WLAN." },
-            holberton: { name: "Frances Holberton", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Betty_Holberton.jpg", pos: "50% 8%", link: "https://de.wikipedia.org/wiki/Betty_Holberton", desc: "ENIAC-Pionierin; entwickelte erste Sortier-Algorithmen und prägte das ergonomische Design des UNIVAC." },
-            antonelli: { name: "Kathleen Antonelli", img: "https://commons.wikimedia.org/wiki/Special:FilePath/ENIAC_Penn1.jpg", pos: "50% 100%", link: "https://de.wikipedia.org/wiki/Kathleen_Antonelli", desc: "Gehörte zu den ersten sechs ENIAC-Programmiererinnen und erfand das Konzept der Subroutine am Röhrenrechner." },
-            meltzer: { name: "Marlyn Meltzer", img: "https://commons.wikimedia.org/wiki/Special:FilePath/ENIAC_Penn2.jpg", pos: "50% 100%", link: "https://de.wikipedia.org/wiki/Marlyn_Meltzer", desc: "Berechnete komplexe ballistische Flugbahnen als Teil des ersten ENIAC-Programmier-Teams." },
-            spence: { name: "Frances Spence", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Two_women_operating_ENIAC_%28full_resolution%29.jpg/330px-Two_women_operating_ENIAC_%28full_resolution%29.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "34% 50%", link: "https://de.wikipedia.org/wiki/Frances_Spence", desc: "ENIAC-Programmiererin der ersten Stunde; spezialisiert auf numerische Integration und Master-Routinen." },
-            estrin: { name: "Thelma Estrin", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Thelma_and_gerald_estrin.jpg/330px-Thelma_and_gerald_estrin.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 5%", link: "https://de.wikipedia.org/wiki/Thelma_Estrin", desc: "Verband Informatik und Hirnforschung als Wegbereiterin des Biomedical Engineering." },
-            bartik: { name: "Jean Bartik", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Two_women_operating_ENIAC_%28full_resolution%29.jpg/330px-Two_women_operating_ENIAC_%28full_resolution%29.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "34% 50%", link: "https://de.wikipedia.org/wiki/Jean_Bartik", desc: "Leitete den Umbau des ENIAC zum Speicherprogrammrechner und entwarf Software für BINAC und UNIVAC I." },
-            teitelbaum: { name: "Ruth Teitelbaum", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Two_women_operating_ENIAC.gif", pos: "50% 50%", link: "https://de.wikipedia.org/wiki/Ruth_Teitelbaum", desc: "ENIAC-Pionierin, die Differentialgleichungen auf dem Röhrenrechner implementierte und neue Fachkräfte in der Programmierung ausbildete." },
-            engelbart: { name: "Douglas Engelbart", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Douglas_Engelbart_in_2008.jpg", pos: "50% 37%", link: "https://de.wikipedia.org/wiki/Douglas_C._Engelbart", desc: "Erfand die Computermaus und präsentierte 1968 Hypertext, Videokonferenzen und grafische Fenster." },
-            hoover: { name: "Erna Schneider Hoover", img: "https://upload.wikimedia.org/wikipedia/commons/9/9a/Erna_Schneider_1944_yearbook_photo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled", pos: "50% 19%", link: "https://de.wikipedia.org/wiki/Erna_Schneider_Hoover", desc: "Erfand die computergesteuerte Telefonvermittlung und erhielt eines der ersten Softwarepatente der Geschichte." },
-            sammet: { name: "Jean Sammet", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Jean_Sammet_UMD_1979.jpg/330px-Jean_Sammet_UMD_1979.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "0% 50%", link: "https://de.wikipedia.org/wiki/Jean_E._Sammet", desc: "Entwickelte die Sprache FORMAC und prägte COBOL sowie die Spezifikation der Programmiersprache Ada." },
-            windsor: { name: "Edith Windsor", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Edie_Windsor_and_Secretary_Jewell_2016.jpg/330px-Edie_Windsor_and_Secretary_Jewell_2016.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 54%", link: "https://de.wikipedia.org/wiki/Edith_Windsor", desc: "Leitende IBM-Systemprogrammiererin für frühe Betriebssysteme und historische Bürgerrechts-Ikone." },
-            goto: { name: "Eiichi Goto", img: "https://upload.wikimedia.org/wikipedia/commons/c/c6/Fujitsu_FACOM_201_Parametron_Computer_-_Ridai_Museum_of_Modern_Science%2C_Tokyo_-_DSC07668.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original", pos: "100% 50%", link: "https://en.wikipedia.org/wiki/Eiichi_Goto", desc: "Erfand das Parametron und konstruierte mit dem PC-1 den ersten robusten Digitalrechner Japans." },
-            allen: { name: "Frances E. Allen", img: "https://upload.wikimedia.org/wikipedia/commons/1/15/Allen_mg_2528-3750K-b.jpg", pos: "50% 16%", link: "https://de.wikipedia.org/wiki/Frances_E._Allen", desc: "Revolutionierte die Compiler-Optimierung und parallele Ausführung bei Hochleistungsrechnern." },
-            shirley: { name: "Stephanie Shirley", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Dame_Stephanie_Shirley_2015.jpg/330px-Dame_Stephanie_Shirley_2015.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Stephanie_Shirley", desc: "Gründete 1962 eines der ersten unabhängigen Softwarehäuser, das fast ausschließlich Frauen in Heimarbeit beschäftigte." },
-            ulery: { name: "Dana Ulery", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Dana_Ulery.jpg/330px-Dana_Ulery.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 66%", link: "https://de.wikipedia.org/wiki/Dana_Ulery", desc: "Erste Ingenieurin am NASA JPL; entwickelte Echtzeit-Tracking-Algorithmen für das Deep Space Network." },
-            milhon: { name: "Jude Milhon", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Jude%27s_mugshot.jpg/330px-Jude%27s_mugshot.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "0% 50%", link: "https://de.wikipedia.org/wiki/Jude_Milhon", desc: "Mitbegründerin der Cypherpunks; kämpfte für starke Verschlüsselung, Bürgerrechte und Frauen im Netz." },
-            liskov: { name: "Barbara Liskov", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Barbara_Liskov_MIT_computer_scientist_2010.jpg", pos: "50% 11%", link: "https://de.wikipedia.org/wiki/Barbara_Liskov", desc: "Turing-Preisträgerin; prägte mit Datenabstraktion und dem Liskovschen Substitutionsprinzip die moderne OOP." },
-            ellis: { name: "Clarence Ellis", img: "https://siebelschool.illinois.edu/_sitemanager/viewphoto.aspx?id=9149&s=1200", pos: "50% 0%", link: "https://en.wikipedia.org/wiki/Clarence_Ellis_(computer_scientist)", desc: "Wegbereiter von Groupware und kollaborativen Systemen für gleichzeitiges Arbeiten am PC." },
-            c_floyd: { name: "Christiane Floyd", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Christiane_Floyd.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Christiane_Floyd", desc: "Erste Informatik-Professorin Deutschlands; stellte mit STEPS den Menschen ins Zentrum der Softwareentwicklung." },
-            goldberg: { name: "Adele Goldberg", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Adele_Goldberg_(2007).jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Adele_Goldberg", desc: "Entwickelte Smalltalk-80 und frühe grafische Benutzeroberflächen am Xerox PARC." },
-            s_floyd: { name: "Sally Floyd", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Internet_map_1024.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Sally_Floyd", desc: "Entwickelte Staukontroll-Algorithmen für TCP, die das stabile Wachstum des Internets ermöglichten." },
-            perlman: { name: "Radia Perlman", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Radia_Perlman_2009.jpg", pos: "50% 7%", link: "https://de.wikipedia.org/wiki/Radia_Perlman", desc: "Erfand das Spanning Tree Protocol (STP), das große Ethernet-Netzwerke ausfallsicher und skalierbar machte." },
-            williams: { name: "Roberta Williams", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Roberta_Williams_headshot.jpg/330px-Roberta_Williams_headshot.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 2%", link: "https://de.wikipedia.org/wiki/Roberta_Williams", desc: "Begründete mit Mystery House und King's Quest das Genre der grafischen Computerspiel-Adventures." },
-            kare: { name: "Susan Kare", img: "https://upload.wikimedia.org/wikipedia/commons/8/88/SusanKare2019photo.jpg", pos: "50% 20%", link: "https://de.wikipedia.org/wiki/Susan_Kare", desc: "Prägte die visuelle Sprache früher grafischer Benutzeroberflächen durch ikonische Pixel-Art." },
-            jobs: { name: "Steve Jobs", img: "https://upload.wikimedia.org/wikipedia/commons/d/dc/Steve_Jobs_Headshot_2010-CROP_%28cropped_2%29.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Steve_Jobs", desc: "Prägte durch kompromisslosen Fokus auf Industriedesign und UX die Verbreitung von PCs und Smartphones." },
-            gates: { name: "Bill Gates", img: "https://upload.wikimedia.org/wikipedia/commons/a/a8/Bill_Gates_2017_%28cropped%29.jpg", pos: "50% 20%", link: "https://de.wikipedia.org/wiki/Bill_Gates", desc: "Etablierte Standardsoftware als globalen Massenmarkt und brachte den PC mit MS-DOS und Windows in jeden Haushalt." },
-            tardos: { name: "Eva Tardos", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Eva_Tardos%2C_Cornell-Microsoft_Research_International_Symposium_%282007%29.jpg/330px-Eva_Tardos%2C_Cornell-Microsoft_Research_International_Symposium_%282007%29.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Eva_Tardos", desc: "Führende Forscherin der algorithmischen Spieltheorie und der Effizienz dezentraler Netzwerke." },
-            wilson: { name: "Sophie Wilson", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Sophie_Wilson.jpg", pos: "50% 0%", link: "https://de.wikipedia.org/wiki/Sophie_Wilson", desc: "Entwickelte den Befehlssatz des ersten ARM-Prozessors, der heute nahezu jedes Smartphone antreibt." },
-            asakawa: { name: "Chieko Asakawa", img: "https://upload.wikimedia.org/wikipedia/commons/d/df/Field_experiment_in_Nihonbashi%2C_Tokyo_%28Feb_2017%29_1-19_screenshot.png?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled", pos: "50% 10%", link: "https://de.wikipedia.org/wiki/Chieko_Asakawa", desc: "Machte das Web mit dem IBM Home Page Reader für Millionen blinde und sehbehinderte Menschen zugänglich." },
-            goldwasser: { name: "Shafi Goldwasser", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Shafi_Goldwasser.JPG", pos: "50% 19%", link: "https://de.wikipedia.org/wiki/Shafi_Goldwasser", desc: "Schuf mit Zero-Knowledge-Beweisen und probabilistischer Verschlüsselung die Basis moderner Kryptographie." },
-            mayer: { name: "Marissa Mayer", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Marissa_Mayer_May_2014_(cropped).jpg", pos: "50% 29%", link: "https://de.wikipedia.org/wiki/Marissa_Mayer", desc: "Erste Ingenieurin bei Google; prägte das minimalistische Design der Google-Suche sowie Gmail und Google Maps." }
-        };
+        // --- Private Notizen Cache & Bereinigung ---
+        let userNotes = {};
+        const flippedCardKeys = new Set();
+        let pendingDeckUIRefresh = false;
+
+        function loadCachedNotes(uid) {
+            try {
+                const raw = JSON.parse(localStorage.getItem("tcgUserNotes_" + uid) || "{}");
+                return (raw && typeof raw === "object") ? raw : {};
+            } catch (e) {
+                return {};
+            }
+        }
+        function saveCachedNotes(uid, notesObj) {
+            try {
+                localStorage.setItem("tcgUserNotes_" + uid, JSON.stringify(notesObj || {}));
+            } catch (e) {}
+        }
+
+        function sanitizeNoteObj(rawNote) {
+            if (!rawNote || typeof rawNote !== "object") return null;
+            const cleanRatings = {};
+            let hasAnyRating = false;
+            TCG_ATTRIBUTES.forEach(attr => {
+                const val = Number(rawNote.ratings && rawNote.ratings[attr]);
+                if (Number.isInteger(val) && val >= 1 && val <= 5) {
+                    cleanRatings[attr] = val;
+                    hasAnyRating = true;
+                }
+            });
+            const cleanText = sanitizeText(String(rawNote.text || ""), 120);
+            if (!hasAnyRating && !cleanText) return null;
+            return {
+                ratings: cleanRatings,
+                text: cleanText,
+                updatedAt: Date.now()
+            };
+        }
+
+        function hasCardNote(cardKey) {
+            return Boolean(sanitizeNoteObj(userNotes[cardKey]));
+        }
+
+        function updateUserCardNote(cardKey, nextRatings, nextText, statusEl) {
+            const cleaned = sanitizeNoteObj({ ratings: nextRatings, text: nextText });
+            if (cleaned) {
+                userNotes[cardKey] = cleaned;
+            } else {
+                delete userNotes[cardKey];
+            }
+            saveCachedNotes(myPlayerId, userNotes);
+            TCGBackend.saveUserCardNote(myPlayerId, cardKey, cleaned);
+
+            document.querySelectorAll(`.note-flip-btn[data-card-key="${cardKey}"]`).forEach(btn => {
+                btn.classList.toggle("has-note", Boolean(cleaned));
+            });
+
+            if (statusEl) {
+                statusEl.textContent = cleaned ? "Privat gespeichert ✓" : "Notiz geleert";
+            }
+        }
+
+        userNotes = loadCachedNotes(myPlayerId);
 
         // --- 3D Zylinder-Karussell ---
         class CylinderCarousel {
@@ -1171,7 +1388,9 @@
                     if (N === 0) return;
                     const frontIdx = ((Math.round(this.targetPos) % N) + N) % N;
                     if (idx === frontIdx) {
-                        if (this.onFrontCardClick) this.onFrontCardClick(cardEl, cardKey);
+                        if (!cardEl.classList.contains("is-flipped") && this.onFrontCardClick) {
+                            this.onFrontCardClick(cardEl, cardKey);
+                        }
                     } else {
                         let diff = idx - frontIdx;
                         if (diff > N / 2) diff -= N;
@@ -1308,20 +1527,20 @@
         let teamPoolSet = new Set();
         let selectedCards = [];
 
-        let userListenerRef = null;
-        let membersListenerRef = null;
-        let roomSubmittedListenerRef = null;
-        let roundResultListenerRef = null;
+        let unsubUser = null;
+        let unsubMembers = null;
+        let unsubRoomSubmitted = null;
+        let unsubRoundResult = null;
         let rankRevealTimeout = null;
-        let activeTradeListenerRef = null;
+        let unsubTrade = null;
         let activeTradePin = "";
         let activeTransferPin = "";
-        let transferListenerRef = null;
+        let unsubTransfer = null;
         let pendingTransferClaim = null;
 
-        // --- Backend User-Deck laden / initialisieren ---
+        // --- Backend User-Deck & Notizen laden / initialisieren ---
         function generateStarterDeck() {
-            const keys = Object.keys(allCards);
+            const keys = Object.keys(TCG_CARDS);
             for (let i = keys.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [keys[i], keys[j]] = [keys[j], keys[i]];
@@ -1330,14 +1549,14 @@
         }
 
         function attachUserBackendListener(uid) {
-            if (userListenerRef) userListenerRef.off();
-            userListenerRef = db.ref('users/' + uid);
-            userListenerRef.on('value', snap => {
+            if (unsubUser) unsubUser();
+            unsubUser = TCGBackend.watchUser(uid, snap => {
                 if (!snap.exists()) {
                     const starter = generateStarterDeck();
-                    db.ref('users/' + uid).set({
+                    TCGBackend.initUser(uid, {
                         name: myPlayerName,
                         deck: starter,
+                        notes: {},
                         claimedBoosters: {},
                         createdAt: Date.now()
                     });
@@ -1346,27 +1565,47 @@
 
                 const uData = snap.val() || {};
                 const validDeck = Array.isArray(uData.deck)
-                    ? uData.deck.filter(k => Object.prototype.hasOwnProperty.call(allCards, k))
+                    ? uData.deck.filter(k => Object.prototype.hasOwnProperty.call(TCG_CARDS, k))
                     : [];
 
                 if (validDeck.length === 0) {
                     const starter = generateStarterDeck();
-                    db.ref(`users/${uid}/deck`).set(starter);
+                    TCGBackend.setUserDeck(uid, starter);
                     return;
                 }
 
                 myDeck = validDeck;
                 claimedBoostersMap = uData.claimedBoosters || {};
+
+                // Notizen aus Backend synchronisieren
+                const remoteNotes = (uData.notes && typeof uData.notes === "object") ? uData.notes : {};
+                const mergedNotes = {};
+                Object.keys(remoteNotes).forEach(cKey => {
+                    const cleaned = sanitizeNoteObj(remoteNotes[cKey]);
+                    if (cleaned) mergedNotes[cKey] = cleaned;
+                });
+                userNotes = mergedNotes;
+                saveCachedNotes(uid, userNotes);
+
                 if (uData.name && sanitizePlayerName(uData.name)) {
                     myPlayerName = sanitizePlayerName(uData.name);
                     localStorage.setItem("myTCGPlayerName", myPlayerName);
                     syncNameDisplays();
                 }
 
-                refreshAllOwnDecksUI();
+                // Falls gerade in einer Karten-Notiz getippt wird, DOM-Neuaufbau bis zum Verlassen des Felds aufschieben
+                if (document.activeElement && document.activeElement.classList.contains("note-text-input")) {
+                    pendingDeckUIRefresh = true;
+                } else {
+                    refreshAllOwnDecksUI();
+                    if (currentRoom.length === 4) {
+                        if (currentRole === "leader") rebuildLeaderPoolCarousel();
+                        if (currentRole === "member") rebuildMemberPoolCarousel();
+                    }
+                }
 
                 if (currentRoom.length === 4 && isGameStateLoaded) {
-                    db.ref(`rooms/${currentRoom}/members/${uid}`).update({
+                    TCGBackend.updateRoomMember(currentRoom, uid, {
                         name: myPlayerName,
                         cards: myDeck,
                         isLeader: (currentRole === "leader"),
@@ -1384,31 +1623,29 @@
         }
 
         function refreshAllOwnDecksUI() {
+            pendingDeckUIRefresh = false;
             document.getElementById("deck-count").textContent = myDeck.length;
             document.getElementById("leader-own-count").textContent = myDeck.length;
             document.getElementById("member-own-count").textContent = myDeck.length;
 
-            if (startCarousel) {
-                startCarousel.clear();
+            const rebuildOwned = carousel => {
+                if (!carousel) return;
+                const prevPos = carousel.targetPos;
+                carousel.clear();
                 myDeck.forEach(c => {
-                    const el = createCardElement(c, false);
-                    if (el) startCarousel.addCardElement(el, c);
+                    const el = createCardElement(c, false, true);
+                    if (el) carousel.addCardElement(el, c);
                 });
-            }
-            if (leaderOwnCarousel) {
-                leaderOwnCarousel.clear();
-                myDeck.forEach(c => {
-                    const el = createCardElement(c, false);
-                    if (el) leaderOwnCarousel.addCardElement(el, c);
-                });
-            }
-            if (memberOwnCarousel) {
-                memberOwnCarousel.clear();
-                myDeck.forEach(c => {
-                    const el = createCardElement(c, false);
-                    if (el) memberOwnCarousel.addCardElement(el, c);
-                });
-            }
+                if (carousel.cards.length > 0) {
+                    carousel.targetPos = prevPos;
+                    carousel.currentPos = prevPos;
+                    carousel.updateLayout();
+                }
+            };
+
+            rebuildOwned(startCarousel);
+            rebuildOwned(leaderOwnCarousel);
+            rebuildOwned(memberOwnCarousel);
         }
 
         // --- Geräte-Transfer per QR-Code & Bestätigungsdialog ---
@@ -1427,20 +1664,20 @@
             const transferUrl = `${window.location.href.split('?')[0]}?transferPin=${activeTransferPin}&transferToken=${token}`;
             new QRCode(qrTarget, { text: transferUrl, width: 140, height: 140 });
 
-            db.ref('deviceTransfers/' + activeTransferPin).set({
+            TCGBackend.createDeviceTransfer(activeTransferPin, {
                 userId: myPlayerId,
                 token: token,
                 status: "pending",
                 createdAt: Date.now()
             });
 
-            if (transferListenerRef) transferListenerRef.off();
-            transferListenerRef = db.ref('deviceTransfers/' + activeTransferPin);
-            transferListenerRef.on('value', snap => {
+            if (unsubTransfer) unsubTransfer();
+            unsubTransfer = TCGBackend.watchDeviceTransfer(activeTransferPin, snap => {
                 if (!snap.exists()) return;
                 const t = snap.val();
                 if (t.status === "claimed") {
-                    db.ref('deviceTransfers/' + activeTransferPin).remove();
+                    TCGBackend.removeDeviceTransfer(activeTransferPin);
+                    localStorage.removeItem("tcgUserNotes_" + myPlayerId);
                     localStorage.removeItem("myTCGPlayerId");
                     localStorage.removeItem("myTCGPlayerName");
                     localStorage.removeItem("activeTCGSession");
@@ -1456,12 +1693,12 @@
         }
 
         function closeTransferModal() {
-            if (transferListenerRef) {
-                transferListenerRef.off();
-                transferListenerRef = null;
+            if (unsubTransfer) {
+                unsubTransfer();
+                unsubTransfer = null;
             }
             if (activeTransferPin) {
-                db.ref('deviceTransfers/' + activeTransferPin).remove();
+                TCGBackend.removeDeviceTransfer(activeTransferPin);
                 activeTransferPin = "";
             }
             document.getElementById("transfer-modal").style.display = "none";
@@ -1478,7 +1715,7 @@
                 return;
             }
 
-            db.ref('deviceTransfers/' + pin).once('value').then(snap => {
+            TCGBackend.getDeviceTransferOnce(pin).then(snap => {
                 if (!snap.exists()) {
                     if (errEl) errEl.textContent = "Transfer-Code ungültig oder abgelaufen.";
                     initStartScreen();
@@ -1523,7 +1760,7 @@
             localStorage.removeItem("lastActiveTeamPin");
             localStorage.removeItem("tcgSubmittedSessionsByDevice_v1");
 
-            db.ref('deviceTransfers/' + pin).update({ status: "claimed" }).then(() => {
+            TCGBackend.updateDeviceTransfer(pin, { status: "claimed" }).then(() => {
                 window.location.href = window.location.pathname;
             });
         }
@@ -1549,9 +1786,9 @@
                     myPlayerName = tutName;
                     localStorage.setItem("myTCGPlayerName", myPlayerName);
                     syncNameDisplays();
-                    db.ref(`users/${myPlayerId}/name`).set(myPlayerName);
+                    TCGBackend.setUserName(myPlayerId, myPlayerName);
                     if (currentRoom.length === 4) {
-                        db.ref(`rooms/${currentRoom}/members/${myPlayerId}/name`).set(myPlayerName);
+                        TCGBackend.updateRoomMember(currentRoom, myPlayerId, { name: myPlayerName });
                     }
                 }
             }
@@ -1578,9 +1815,9 @@
             syncNameDisplays();
             document.getElementById("name-edit-box").style.display = "none";
 
-            db.ref(`users/${myPlayerId}/name`).set(myPlayerName);
+            TCGBackend.setUserName(myPlayerId, myPlayerName);
             if (currentRoom.length === 4) {
-                db.ref(`rooms/${currentRoom}/members/${myPlayerId}/name`).set(myPlayerName);
+                TCGBackend.updateRoomMember(currentRoom, myPlayerId, { name: myPlayerName });
             }
         }
 
@@ -1636,7 +1873,7 @@
             dock.classList.add("has-cards");
 
             selectedCards.forEach(cardKey => {
-                const card = allCards[cardKey];
+                const card = TCG_CARDS[cardKey];
                 if (!card) return;
                 const mini = document.createElement("div");
                 mini.className = "docked-mini-card";
@@ -1669,7 +1906,9 @@
             const hideSelected = (currentRoundStatus !== "ended");
             teamPoolSet.forEach(cardKey => {
                 if (hideSelected && selectedCards.includes(cardKey)) return;
-                const el = createCardElement(cardKey, currentRoundStatus === "active");
+                // Private Notizen im Team-Pool nur für eigene Karten anzeigen
+                const isOwnCard = myDeck.includes(cardKey);
+                const el = createCardElement(cardKey, currentRoundStatus === "active", isOwnCard);
                 if (el) leaderPoolCarousel.addCardElement(el, cardKey);
             });
             if (leaderPoolCarousel.cards.length > 0) {
@@ -1684,7 +1923,9 @@
             const prevPos = memberPoolCarousel.targetPos;
             memberPoolCarousel.clear();
             teamPoolSet.forEach(cardKey => {
-                const el = createCardElement(cardKey, false);
+                // Private Notizen im Team-Pool nur für eigene Karten anzeigen
+                const isOwnCard = myDeck.includes(cardKey);
+                const el = createCardElement(cardKey, false, isOwnCard);
                 if (el) memberPoolCarousel.addCardElement(el, cardKey);
             });
             if (memberPoolCarousel.cards.length > 0) {
@@ -1697,24 +1938,35 @@
         function updateSubmitButtonState() {
             const submitBtn = document.getElementById("submit-btn");
             const dockWrapper = document.getElementById("submit-dock-wrapper");
+            const inactiveNotice = document.getElementById("round-inactive-notice");
             const successMsg = document.getElementById("success-message");
             const errBox = document.getElementById("leader-error");
             if (!submitBtn) return;
 
             if (currentRoomSubmitted) {
                 dockWrapper.style.display = "none";
+                if (inactiveNotice) inactiveNotice.style.display = "none";
                 successMsg.style.display = "block";
                 return;
             }
 
             if (currentRoundStatus === "ended") {
                 dockWrapper.style.display = "none";
+                if (inactiveNotice) inactiveNotice.style.display = "none";
                 successMsg.style.display = "none";
                 return;
             }
 
             dockWrapper.style.display = "block";
             successMsg.style.display = "none";
+
+            if (currentRoundStatus !== "active") {
+                if (inactiveNotice) inactiveNotice.style.display = "block";
+                submitBtn.disabled = true;
+                return;
+            }
+
+            if (inactiveNotice) inactiveNotice.style.display = "none";
 
             if (hasDeviceSubmittedSession(currentSessionId)) {
                 submitBtn.disabled = true;
@@ -1747,7 +1999,7 @@
         }
 
         // --- Runden-Status, Booster Pack & Platzierung abonnieren ---
-        db.ref('gameState').on('value', snap => {
+        TCGBackend.watchGameState(snap => {
             if (!snap.exists()) return;
             const gs = snap.val();
             const nextRoundId = gs.roundId || "round01";
@@ -1783,9 +2035,8 @@
                 if (currentRoom.length === 4) {
                     subscribeToRoomSubmissionStatus(currentRoom);
 
-                    // Bei neuer Session/Runde: Raum-Mitglieder auf tatsächlich aktive Spieler zurücksetzen
                     if (currentRole === "leader") {
-                        db.ref('rooms/' + currentRoom + '/info').set({
+                        TCGBackend.setRoomInfo(currentRoom, {
                             name: teamName,
                             leaderId: myPlayerId,
                             roundId: currentRoundId,
@@ -1798,11 +2049,11 @@
                             isLeader: true,
                             sessionId: currentSessionId
                         };
-                        db.ref('rooms/' + currentRoom + '/members').set(freshMembers);
+                        TCGBackend.setRoomMembers(currentRoom, freshMembers);
                     } else if (currentRole === "member") {
                         setTimeout(() => {
                             if (currentRoom.length === 4 && currentRole === "member") {
-                                db.ref(`rooms/${currentRoom}/members/${myPlayerId}`).set({
+                                TCGBackend.setRoomMember(currentRoom, myPlayerId, {
                                     name: myPlayerName,
                                     cards: myDeck,
                                     isLeader: false,
@@ -1812,6 +2063,8 @@
                         }, 400);
                     }
                 }
+            } else {
+                rebuildLeaderPoolCarousel();
             }
             updateSubmitButtonState();
 
@@ -1833,7 +2086,7 @@
         }
 
         // ==========================================
-        // INTERAKTIVES BOOSTER PACK
+        // INTERAKTIVES BOOSTER PACK (Standard + Top 3 Premium)
         // ==========================================
         let boosterOpenedInSession = "";
 
@@ -1848,36 +2101,50 @@
 
             if (teamPinToCheck.length !== 4) return;
 
-            db.ref(`rooms/${teamPinToCheck}/submittedRounds/${currentRoundId}`).once('value').then(subSnap => {
+            TCGBackend.getRoomSubmittedRoundOnce(teamPinToCheck, currentRoundId).then(subSnap => {
                 const subVal = subSnap.val();
                 const participated = (subVal === currentSessionId) || (subVal === true && currentSessionId === currentRoundId);
                 if (!participated) return;
                 if (boosterOpenedInSession === currentSessionId) return;
 
                 boosterOpenedInSession = currentSessionId;
-                prepareAndShowBoosterPack();
+
+                TCGBackend.getRoundResultOnce(currentRoundId, teamPinToCheck).then(resSnap => {
+                    const res = resSnap.exists() ? resSnap.val() : null;
+                    const validRank = (res && (!res.sessionId || res.sessionId === currentSessionId)) ? Number(res.rank) : 0;
+                    prepareAndShowBoosterPack(validRank);
+                }).catch(() => {
+                    prepareAndShowBoosterPack(0);
+                });
             });
         }
 
-        function prepareAndShowBoosterPack() {
-            const unowned = Object.keys(allCards).filter(k => !myDeck.includes(k));
+        function prepareAndShowBoosterPack(teamRank) {
+            const isTop3 = (teamRank >= 1 && teamRank <= 3);
+            const drawCount = isTop3 ? 3 : 2;
+
+            const unowned = Object.keys(TCG_CARDS).filter(k => !myDeck.includes(k));
             for (let i = unowned.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [unowned[i], unowned[j]] = [unowned[j], unowned[i]];
             }
-            const drawnCards = unowned.slice(0, 2);
+            const drawnCards = unowned.slice(0, drawCount);
 
             if (drawnCards.length === 0) {
-                db.ref(`users/${myPlayerId}/claimedBoosters/${currentSessionId}`).set(true);
+                const emptyUpdate = {};
+                emptyUpdate[`claimedBoosters/${currentSessionId}`] = true;
+                TCGBackend.updateUser(myPlayerId, emptyUpdate);
                 return;
             }
 
             const updatedDeck = [...myDeck, ...drawnCards];
-            const updates = {};
-            updates[`users/${myPlayerId}/deck`] = updatedDeck;
-            updates[`users/${myPlayerId}/claimedBoosters/${currentSessionId}`] = true;
-            db.ref().update(updates);
+            const updates = {
+                deck: updatedDeck
+            };
+            updates[`claimedBoosters/${currentSessionId}`] = true;
+            TCGBackend.updateUser(myPlayerId, updates);
 
+            const overlay = document.getElementById("booster-overlay");
             const packScene = document.getElementById("booster-pack-scene");
             const flap = document.getElementById("booster-top-flap");
             const body = document.getElementById("booster-body");
@@ -1885,27 +2152,42 @@
             const cardsRow = document.getElementById("booster-cards-row");
             const progressBar = document.getElementById("tear-progress-bar");
             const subEl = document.getElementById("booster-sub");
+            const badgeEl = document.getElementById("booster-pack-badge");
+            const captionEl = document.getElementById("booster-pack-caption");
+
+            overlay.classList.toggle("premium-mode", isTop3);
+            cardsRow.classList.toggle("three-cards", drawnCards.length >= 3);
 
             packScene.style.display = "flex";
             flap.classList.remove("torn-off");
             body.classList.remove("opened");
             cardsStage.style.display = "none";
             progressBar.style.width = "0%";
-            document.getElementById("booster-heading").textContent = "Booster Pack erhalten";
-            subEl.textContent = "Dein Booster Pack mit 2 neuen Karten wartet.";
+
+            if (isTop3) {
+                document.getElementById("booster-heading").textContent = "Top 3 Premium Booster Pack!";
+                subEl.textContent = `Platz ${teamRank} erreicht! Euer Premium Pack mit ${drawnCards.length} neuen Karten wartet.`;
+                captionEl.innerHTML = "TOP 3 PREMIUM EDITION<br>History of Informatics";
+                badgeEl.textContent = `${drawnCards.length} NEUE KARTEN`;
+            } else {
+                document.getElementById("booster-heading").textContent = "Booster Pack erhalten";
+                subEl.textContent = `Dein Booster Pack mit ${drawnCards.length} neuen Karten wartet.`;
+                captionEl.innerHTML = "History of Informatics<br>Trading Card Game";
+                badgeEl.textContent = `${drawnCards.length} NEUE KARTEN`;
+            }
             subEl.style.display = "block";
 
             cardsRow.innerHTML = "";
             drawnCards.forEach(cKey => {
-                const el = createCardElement(cKey, false);
+                const el = createCardElement(cKey, false, true);
                 if (el) cardsRow.appendChild(el);
             });
 
-            document.getElementById("booster-overlay").style.display = "flex";
-            initBoosterSwipeGesture();
+            overlay.style.display = "flex";
+            initBoosterSwipeGesture(isTop3);
         }
 
-        function initBoosterSwipeGesture() {
+        function initBoosterSwipeGesture(isTop3) {
             const flap = document.getElementById("booster-top-flap");
             const progressBar = document.getElementById("tear-progress-bar");
             let startX = null;
@@ -1917,7 +2199,9 @@
                 progressBar.style.width = "100%";
                 flap.classList.add("torn-off");
                 document.getElementById("booster-body").classList.add("opened");
-                document.getElementById("booster-heading").textContent = "Neue Karten freigeschaltet!";
+                document.getElementById("booster-heading").textContent = isTop3
+                    ? "Top 3 Karten freigeschaltet!"
+                    : "Neue Karten freigeschaltet!";
                 document.getElementById("booster-sub").style.display = "none";
 
                 setTimeout(() => {
@@ -1962,9 +2246,9 @@
                 clearTimeout(rankRevealTimeout);
                 rankRevealTimeout = null;
             }
-            if (roundResultListenerRef) {
-                roundResultListenerRef.off();
-                roundResultListenerRef = null;
+            if (unsubRoundResult) {
+                unsubRoundResult();
+                unsubRoundResult = null;
             }
             dismissedRankSessionId = currentSessionId || "dismissed";
             const banner = document.getElementById("rank-result-banner");
@@ -1983,9 +2267,8 @@
             if (dismissedRankSessionId === currentSessionId) return;
 
             const teamPinToCheck = currentRoom;
-            if (roundResultListenerRef) roundResultListenerRef.off();
-            roundResultListenerRef = db.ref(`roundResults/${currentRoundId}/${teamPinToCheck}`);
-            roundResultListenerRef.on('value', snap => {
+            if (unsubRoundResult) unsubRoundResult();
+            unsubRoundResult = TCGBackend.watchRoundResult(currentRoundId, teamPinToCheck, snap => {
                 if (!snap.exists() || !currentCeremonyFinishedAt || currentRoom !== teamPinToCheck) return;
                 if (dismissedRankSessionId === currentSessionId) return;
 
@@ -2005,36 +2288,166 @@
             });
         }
 
-        // --- Karten-DOM & Karussells ---
-        function createCardElement(cardKey, isSelectable) {
-            if (!Object.prototype.hasOwnProperty.call(allCards, cardKey)) return null;
-            const card = allCards[cardKey];
+        // --- Karten-DOM inkl. 3D-Rückseite für private Notizen ---
+        function createCardElement(cardKey, isSelectable, allowNotes = false) {
+            if (!Object.prototype.hasOwnProperty.call(TCG_CARDS, cardKey)) return null;
+            const card = TCG_CARDS[cardKey];
             const div = document.createElement("div");
             div.className = "tcg-card";
+            if (allowNotes && flippedCardKeys.has(cardKey)) {
+                div.classList.add("is-flipped");
+            }
             div.style.cursor = "pointer";
 
-            div.innerHTML = `
-                <div class="tcg-card-inner">
-                    <div>
-                        <div class="tcg-card-header-bar">
-                            <div class="tcg-card-title"></div>
-                            <a target="_blank" rel="noopener noreferrer" class="info-btn" title="Wikipedia" onclick="event.stopPropagation()">i</a>
+            const noteIndicatorClass = (allowNotes && hasCardNote(cardKey)) ? " has-note" : "";
+            const flipBtnHtml = allowNotes
+                ? `<button type="button" class="note-flip-btn${noteIndicatorClass}" data-card-key="${cardKey}" title="Eigene Werte-Vermutung notieren">✎</button>`
+                : "";
+
+            const backHtml = allowNotes ? `
+                <div class="tcg-card-face tcg-card-back">
+                    <div class="tcg-card-inner">
+                        <div>
+                            <div class="tcg-card-header-bar">
+                                <div class="tcg-card-title note-back-title"></div>
+                                <button type="button" class="note-flip-btn" title="Zurück zur Vorderseite">↺</button>
+                            </div>
+                            <div class="note-back-subtitle">Eigene Vermutung (1–5)</div>
+                            <div class="note-attr-list"></div>
+                            <textarea class="note-text-input" rows="2" maxlength="120" placeholder="Private Notiz zur Person..."></textarea>
                         </div>
-                        <div class="tcg-art-frame">
-                            <img alt="">
-                        </div>
-                        <div class="tcg-type-banner">${isSelectable ? "Tippen zum Wählen" : "Informatik-Pionier:in"}</div>
+                        <div class="note-save-status">Privat gespeichert</div>
                     </div>
-                    <div class="tcg-card-desc"></div>
+                </div>
+            ` : "";
+
+            div.innerHTML = `
+                <div class="tcg-card-flipper">
+                    <div class="tcg-card-face tcg-card-front">
+                        <div class="tcg-card-inner">
+                            <div>
+                                <div class="tcg-card-header-bar">
+                                    <div class="tcg-card-title"></div>
+                                    <div class="card-header-actions">
+                                        ${flipBtnHtml}
+                                        <a target="_blank" rel="noopener noreferrer" class="info-btn" title="Wikipedia" onclick="event.stopPropagation()">i</a>
+                                    </div>
+                                </div>
+                                <div class="tcg-art-frame">
+                                    <img alt="">
+                                </div>
+                                <div class="tcg-type-banner">${isSelectable ? "Tippen zum Wählen" : "Informatik-Pionier:in"}</div>
+                            </div>
+                            <div class="tcg-card-desc"></div>
+                        </div>
+                    </div>
+                    ${backHtml}
                 </div>
             `;
-            div.querySelector(".tcg-card-title").textContent = card.name;
+
+            div.querySelector(".tcg-card-front .tcg-card-title").textContent = card.name;
             div.querySelector(".info-btn").href = card.link;
             const img = div.querySelector("img");
             img.src = card.img;
             img.alt = card.name;
             img.style.objectPosition = card.pos || "50% 20%";
             div.querySelector(".tcg-card-desc").textContent = card.desc;
+
+            if (allowNotes) {
+                const backFace = div.querySelector(".tcg-card-back");
+                ["click", "mousedown", "touchstart", "touchmove"].forEach(evtName => {
+                    backFace.addEventListener(evtName, e => e.stopPropagation(), { passive: true });
+                });
+
+                const frontFlipBtn = div.querySelector(".tcg-card-front .note-flip-btn");
+                const backFlipBtn = div.querySelector(".tcg-card-back .note-flip-btn");
+                div.querySelector(".note-back-title").textContent = card.name;
+
+                frontFlipBtn.onclick = e => {
+                    e.stopPropagation();
+                    flippedCardKeys.add(cardKey);
+                    div.classList.add("is-flipped");
+                };
+                backFlipBtn.onclick = e => {
+                    e.stopPropagation();
+                    flippedCardKeys.delete(cardKey);
+                    div.classList.remove("is-flipped");
+                };
+
+                const existingNote = sanitizeNoteObj(userNotes[cardKey]) || { ratings: {}, text: "" };
+                const currentRatings = { ...(existingNote.ratings || {}) };
+                let currentText = existingNote.text || "";
+
+                const attrListEl = div.querySelector(".note-attr-list");
+                const textareaEl = div.querySelector(".note-text-input");
+                const statusEl = div.querySelector(".note-save-status");
+                textareaEl.value = currentText;
+
+                TCG_ATTRIBUTES.forEach(attr => {
+                    const row = document.createElement("div");
+                    row.className = "note-attr-row";
+                    const lbl = document.createElement("span");
+                    lbl.className = "note-attr-label";
+                    lbl.textContent = attr;
+
+                    const pillsWrap = document.createElement("div");
+                    pillsWrap.className = "note-rating-pills";
+
+                    for (let val = 1; val <= 5; val++) {
+                        const pillBtn = document.createElement("button");
+                        pillBtn.type = "button";
+                        pillBtn.className = "note-pill" + (currentRatings[attr] === val ? " selected" : "");
+                        pillBtn.textContent = String(val);
+
+                        pillBtn.onclick = e => {
+                            e.stopPropagation();
+                            if (currentRatings[attr] === val) {
+                                delete currentRatings[attr];
+                            } else {
+                                currentRatings[attr] = val;
+                            }
+                            pillsWrap.querySelectorAll(".note-pill").forEach((btn, idx) => {
+                                btn.classList.toggle("selected", currentRatings[attr] === idx + 1);
+                            });
+                            updateUserCardNote(cardKey, currentRatings, currentText, statusEl);
+                        };
+
+                        pillsWrap.appendChild(pillBtn);
+                    }
+
+                    row.appendChild(lbl);
+                    row.appendChild(pillsWrap);
+                    attrListEl.appendChild(row);
+                });
+
+                let textSaveTimer = null;
+                textareaEl.addEventListener("input", () => {
+                    const cleanLive = textareaEl.value.replace(/[<>"'`\\/;{}[\]$]/g, "").slice(0, 120);
+                    if (textareaEl.value !== cleanLive) textareaEl.value = cleanLive;
+                    currentText = cleanLive;
+                    statusEl.textContent = "Speichert...";
+                    if (textSaveTimer) clearTimeout(textSaveTimer);
+                    textSaveTimer = setTimeout(() => {
+                        updateUserCardNote(cardKey, currentRatings, currentText, statusEl);
+                    }, 350);
+                });
+
+                textareaEl.addEventListener("blur", () => {
+                    if (textSaveTimer) {
+                        clearTimeout(textSaveTimer);
+                        textSaveTimer = null;
+                    }
+                    updateUserCardNote(cardKey, currentRatings, currentText, statusEl);
+                    if (pendingDeckUIRefresh) {
+                        refreshAllOwnDecksUI();
+                        if (currentRoom.length === 4) {
+                            if (currentRole === "leader") rebuildLeaderPoolCarousel();
+                            if (currentRole === "member") rebuildMemberPoolCarousel();
+                        }
+                    }
+                });
+            }
+
             return div;
         }
 
@@ -2102,7 +2515,7 @@
                 const activeSession = JSON.parse(localStorage.getItem("activeTCGSession") || "null");
                 if (activeSession && sanitizePin(activeSession.pin).length === 4) {
                     const rPin = sanitizePin(activeSession.pin);
-                    db.ref('rooms/' + rPin).once('value').then(snap => {
+                    TCGBackend.getRoomOnce(rPin).then(snap => {
                         if (snap.exists()) {
                             const rData = snap.val();
                             const rInfo = rData.info || {};
@@ -2176,11 +2589,11 @@
             const leavingRole = currentRole;
 
             hideRankResultBanner(true);
-            if (membersListenerRef) { membersListenerRef.off(); membersListenerRef = null; }
-            if (roomSubmittedListenerRef) { roomSubmittedListenerRef.off(); roomSubmittedListenerRef = null; }
+            if (unsubMembers) { unsubMembers(); unsubMembers = null; }
+            if (unsubRoomSubmitted) { unsubRoomSubmitted(); unsubRoomSubmitted = null; }
 
             if (leavingRoom.length === 4 && leavingRole === "member") {
-                db.ref(`rooms/${leavingRoom}/members/${myPlayerId}`).remove();
+                TCGBackend.removeRoomMember(leavingRoom, myPlayerId);
             }
 
             localStorage.removeItem("activeTCGSession");
@@ -2210,10 +2623,9 @@
         }
 
         function subscribeToRoomSubmissionStatus(roomPin) {
-            if (roomSubmittedListenerRef) roomSubmittedListenerRef.off();
+            if (unsubRoomSubmitted) unsubRoomSubmitted();
             currentRoomSubmitted = false;
-            roomSubmittedListenerRef = db.ref(`rooms/${roomPin}/submittedRounds/${currentRoundId}`);
-            roomSubmittedListenerRef.on('value', snap => {
+            unsubRoomSubmitted = TCGBackend.watchRoomSubmittedRound(roomPin, currentRoundId, snap => {
                 const val = snap.val();
                 currentRoomSubmitted = (val === currentSessionId) || (val === true && currentSessionId === currentRoundId);
                 if (currentRoomSubmitted) markDeviceSubmittedSession(currentSessionId);
@@ -2268,7 +2680,7 @@
             });
 
             const writeFreshLeaderRoom = () => {
-                db.ref('rooms/' + currentRoom + '/info').set({
+                TCGBackend.setRoomInfo(currentRoom, {
                     name: teamName,
                     leaderId: myPlayerId,
                     roundId: currentRoundId,
@@ -2281,19 +2693,18 @@
                     isLeader: true,
                     sessionId: currentSessionId
                 };
-                db.ref('rooms/' + currentRoom + '/members').set(initialMembers);
+                TCGBackend.setRoomMembers(currentRoom, initialMembers);
             };
 
             if (!isReconnect) {
                 writeFreshLeaderRoom();
             } else {
-                // Prüfen, ob der Raum aus einer älteren Session/Runde stammt -> falls ja, alte Mitglieder bereinigen
-                db.ref('rooms/' + currentRoom + '/info/sessionId').once('value').then(sSnap => {
+                TCGBackend.getRoomSessionIdOnce(currentRoom).then(sSnap => {
                     const roomSess = sSnap.val();
                     if (roomSess !== currentSessionId) {
                         writeFreshLeaderRoom();
                     } else {
-                        db.ref(`rooms/${currentRoom}/members/${myPlayerId}`).set({
+                        TCGBackend.setRoomMember(currentRoom, myPlayerId, {
                             name: myPlayerName,
                             cards: myDeck,
                             isLeader: true,
@@ -2319,7 +2730,7 @@
                 return;
             }
 
-            db.ref('rooms/' + pinInput).once('value').then(snapshot => {
+            TCGBackend.getRoomOnce(pinInput).then(snapshot => {
                 if (!snapshot.exists() || !snapshot.val().info) {
                     errorBox.textContent = "Dieses Team existiert nicht!";
                     return;
@@ -2334,7 +2745,6 @@
                     return;
                 }
 
-                // Nur Mitglieder der aktuellen Session für das 5er-Limit zählen (keine Karteileichen aus alten Playtests)
                 const activeMemberKeys = Object.keys(membersObj).filter(pid => {
                     const m = membersObj[pid];
                     return m && m.sessionId === currentSessionId;
@@ -2369,7 +2779,7 @@
                 refreshAllOwnDecksUI();
                 memberPoolCarousel = new CylinderCarousel("carousel-member-pool");
 
-                db.ref(`rooms/${currentRoom}/members/${myPlayerId}`).set({
+                TCGBackend.setRoomMember(currentRoom, myPlayerId, {
                     name: myPlayerName,
                     cards: myDeck,
                     isLeader: false,
@@ -2382,10 +2792,8 @@
         }
 
         function subscribeToRoomMembers(roomPin, isLeader) {
-            if (membersListenerRef) membersListenerRef.off();
-            membersListenerRef = db.ref('rooms/' + roomPin + '/members');
-
-            membersListenerRef.on('value', snapshot => {
+            if (unsubMembers) unsubMembers();
+            unsubMembers = TCGBackend.watchRoomMembers(roomPin, snapshot => {
                 const membersObj = snapshot.val() || {};
                 const activeMemberIds = Object.keys(membersObj).filter(pid => {
                     const entry = membersObj[pid];
@@ -2414,7 +2822,7 @@
                     drawerEl.appendChild(badge);
 
                     cardsArr.forEach(cardKey => {
-                        if (Object.prototype.hasOwnProperty.call(allCards, cardKey)) {
+                        if (Object.prototype.hasOwnProperty.call(TCG_CARDS, cardKey)) {
                             nextPool.add(cardKey);
                         }
                     });
@@ -2456,14 +2864,14 @@
                 return;
             }
 
-            const validSelection = selectedCards.filter(k => Object.prototype.hasOwnProperty.call(allCards, k)).slice(0, 5);
+            const validSelection = selectedCards.filter(k => Object.prototype.hasOwnProperty.call(TCG_CARDS, k)).slice(0, 5);
             document.getElementById("confirm-card-count").textContent = `${validSelection.length} / 5`;
 
             const listEl = document.getElementById("confirm-card-list");
             listEl.innerHTML = "";
             validSelection.forEach((k, i) => {
                 const row = document.createElement("div");
-                row.textContent = `${i + 1}. ${allCards[k].name}`;
+                row.textContent = `${i + 1}. ${getCardName(k)}`;
                 listEl.appendChild(row);
             });
 
@@ -2482,10 +2890,10 @@
             currentRoomSubmitted = true;
             markDeviceSubmittedSession(currentSessionId);
 
-            const validSelection = selectedCards.filter(k => Object.prototype.hasOwnProperty.call(allCards, k)).slice(0, 5);
+            const validSelection = selectedCards.filter(k => Object.prototype.hasOwnProperty.call(TCG_CARDS, k)).slice(0, 5);
             const memberNames = currentRoomMemberNames.length > 0 ? currentRoomMemberNames : [myPlayerName];
 
-            db.ref(`leaderboard/${currentRoundId}/${currentRoom}`).set({
+            TCGBackend.submitSolution(currentRoundId, currentRoom, {
                 teamPin: currentRoom,
                 teamName: teamName,
                 memberNames: memberNames,
@@ -2494,12 +2902,12 @@
                 timestamp: Date.now()
             });
 
-            db.ref(`rooms/${currentRoom}/submittedRounds/${currentRoundId}`).set(currentSessionId);
+            TCGBackend.setRoomSubmittedRound(currentRoom, currentRoundId, currentSessionId);
             updateSubmitButtonState();
         }
 
         // ==========================================
-        // 1-ZU-1 KARTENTAUSCH-SYSTEM
+        // 1-ZU-1 KARTENTAUSCH-SYSTEM (INKL. NOTIZEN)
         // ==========================================
         let completedTradesLocal = new Set();
 
@@ -2517,17 +2925,22 @@
                 return;
             }
 
+            const includeNotes = document.getElementById("trade-include-notes").checked;
+            const hostNote = includeNotes ? sanitizeNoteObj(userNotes[offeredCard]) : null;
+
             activeTradePin = Math.floor(1000 + Math.random() * 9000).toString();
             const tradeId = activeTradePin + "_" + Date.now();
 
-            db.ref('trades/' + activeTradePin).set({
+            TCGBackend.createTrade(activeTradePin, {
                 tradeId: tradeId,
                 hostId: myPlayerId,
                 hostName: myPlayerName,
                 hostCard: offeredCard,
+                hostNote: hostNote || null,
                 partnerId: "",
                 partnerName: "",
                 partnerCard: "",
+                partnerNote: null,
                 status: "open",
                 createdAt: Date.now()
             });
@@ -2556,7 +2969,10 @@
                 return;
             }
 
-            db.ref('trades/' + pin).once('value').then(snap => {
+            const includeNotes = document.getElementById("trade-include-notes").checked;
+            const partnerNote = includeNotes ? sanitizeNoteObj(userNotes[myOfferedCard]) : null;
+
+            TCGBackend.getTradeOnce(pin).then(snap => {
                 if (!snap.exists()) {
                     errEl.textContent = "Kein Tausch-Angebot unter diesem Code gefunden.";
                     return;
@@ -2571,7 +2987,7 @@
                     return;
                 }
                 if (myDeck.includes(t.hostCard)) {
-                    errEl.textContent = `Du besitzt "${allCards[t.hostCard].name}" bereits!`;
+                    errEl.textContent = `Du besitzt "${getCardName(t.hostCard)}" bereits!`;
                     return;
                 }
                 if (t.hostCard === myOfferedCard) {
@@ -2580,10 +2996,11 @@
                 }
 
                 activeTradePin = pin;
-                db.ref('trades/' + pin).update({
+                TCGBackend.updateTrade(pin, {
                     partnerId: myPlayerId,
                     partnerName: myPlayerName,
                     partnerCard: myOfferedCard,
+                    partnerNote: partnerNote || null,
                     status: "proposed"
                 });
 
@@ -2603,10 +3020,8 @@
                 new QRCode(qrContainer, { text: tradeUrl, width: 105, height: 105 });
             }
 
-            if (activeTradeListenerRef) activeTradeListenerRef.off();
-            activeTradeListenerRef = db.ref('trades/' + pin);
-
-            activeTradeListenerRef.on('value', snap => {
+            if (unsubTrade) unsubTrade();
+            unsubTrade = TCGBackend.watchTrade(pin, snap => {
                 if (!snap.exists()) {
                     cancelTradeSession();
                     return;
@@ -2615,14 +3030,16 @@
                 const summaryEl = document.getElementById("trade-summary");
                 const confirmBtn = document.getElementById("confirm-trade-btn");
                 const errEl = document.getElementById("trade-error");
-                const hostCardName = allCards[t.hostCard] ? allCards[t.hostCard].name : t.hostCard;
-                const partnerCardName = allCards[t.partnerCard] ? allCards[t.partnerCard].name : "";
+                const hostCardName = getCardName(t.hostCard);
+                const partnerCardName = t.partnerCard ? getCardName(t.partnerCard) : "";
+                const hostNoteTag = t.hostNote ? " (inkl. Notizen)" : "";
+                const partnerNoteTag = t.partnerNote ? " (inkl. Notizen)" : "";
 
                 if (t.status === "open") {
-                    summaryEl.textContent = `${t.hostName} bietet "${hostCardName}". Warte auf Tauschpartner:in...`;
+                    summaryEl.textContent = `${t.hostName} bietet "${hostCardName}"${hostNoteTag}. Warte auf Tauschpartner:in...`;
                     confirmBtn.style.display = "none";
                 } else if (t.status === "proposed") {
-                    summaryEl.textContent = `${t.hostName} gibt "${hostCardName}" ⇄ ${t.partnerName} gibt "${partnerCardName}"`;
+                    summaryEl.textContent = `${t.hostName} gibt "${hostCardName}"${hostNoteTag} ⇄ ${t.partnerName} gibt "${partnerCardName}"${partnerNoteTag}`;
                     if (isHost) {
                         if (myDeck.includes(t.partnerCard)) {
                             errEl.textContent = `Du besitzt "${partnerCardName}" bereits!`;
@@ -2642,12 +3059,12 @@
 
         function confirmTradeSwap() {
             if (!activeTradePin) return;
-            db.ref('trades/' + activeTradePin).once('value').then(snap => {
+            TCGBackend.getTradeOnce(activeTradePin).then(snap => {
                 if (!snap.exists()) return;
                 const t = snap.val();
                 if (t.hostId !== myPlayerId || t.status !== "proposed") return;
                 if (!myDeck.includes(t.hostCard) || myDeck.includes(t.partnerCard)) return;
-                db.ref('trades/' + activeTradePin).update({ status: "completed" });
+                TCGBackend.updateTrade(activeTradePin, { status: "completed" });
             });
         }
 
@@ -2656,42 +3073,56 @@
 
             let cardToGive = "";
             let cardToReceive = "";
+            let receivedRawNote = null;
+
             if (t.hostId === myPlayerId) {
                 cardToGive = t.hostCard;
                 cardToReceive = t.partnerCard;
+                receivedRawNote = t.partnerNote || null;
             } else if (t.partnerId === myPlayerId) {
                 cardToGive = t.partnerCard;
                 cardToReceive = t.hostCard;
+                receivedRawNote = t.hostNote || null;
             } else {
                 return;
             }
 
+            let noteReceivedFlag = false;
             const idx = myDeck.indexOf(cardToGive);
-            if (idx !== -1 && Object.prototype.hasOwnProperty.call(allCards, cardToReceive)) {
+            if (idx !== -1 && Object.prototype.hasOwnProperty.call(TCG_CARDS, cardToReceive)) {
                 const updatedDeck = [...myDeck];
                 updatedDeck.splice(idx, 1);
                 if (!updatedDeck.includes(cardToReceive)) {
                     updatedDeck.push(cardToReceive);
                 }
                 completedTradesLocal.add(t.tradeId);
-                db.ref(`users/${myPlayerId}/deck`).set(updatedDeck);
+                TCGBackend.setUserDeck(myPlayerId, updatedDeck);
+
+                const cleanReceivedNote = sanitizeNoteObj(receivedRawNote);
+                if (cleanReceivedNote) {
+                    userNotes[cardToReceive] = cleanReceivedNote;
+                    saveCachedNotes(myPlayerId, userNotes);
+                    TCGBackend.saveUserCardNote(myPlayerId, cardToReceive, cleanReceivedNote);
+                    noteReceivedFlag = true;
+                }
             }
 
             document.getElementById("trade-summary").textContent =
-                `Tausch abgeschlossen! "${allCards[cardToReceive].name}" erhalten, "${allCards[cardToGive].name}" abgegeben.`;
+                `Tausch abgeschlossen! "${getCardName(cardToReceive)}"${noteReceivedFlag ? " (inkl. Notizen)" : ""} erhalten, "${getCardName(cardToGive)}" abgegeben.`;
             document.getElementById("confirm-trade-btn").style.display = "none";
             document.getElementById("trade-qrcode").innerHTML = "";
         }
 
         function cancelTradeSession() {
-            if (activeTradeListenerRef) {
-                activeTradeListenerRef.off();
-                activeTradeListenerRef = null;
+            if (unsubTrade) {
+                unsubTrade();
+                unsubTrade = null;
             }
             if (activeTradePin) {
-                db.ref('trades/' + activeTradePin).once('value').then(snap => {
+                const pinToClean = activeTradePin;
+                TCGBackend.getTradeOnce(pinToClean).then(snap => {
                     if (snap.exists() && snap.val().status !== "completed" && snap.val().hostId === myPlayerId) {
-                        db.ref('trades/' + activeTradePin).remove();
+                        TCGBackend.removeTrade(pinToClean);
                     }
                 });
                 activeTradePin = "";
