@@ -7,6 +7,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="cards.js"></script>
+    <script src="backend.js"></script>
     <style>
         :root {
             --ink: #0f172a;
@@ -120,7 +122,7 @@
             padding: 9px 14px;
             font-size: clamp(0.95rem, 1.35vw, 1.2rem);
             font-weight: 700;
-            max-width: 560px;
+            max-width: 520px;
             width: 100%;
             cursor: pointer;
         }
@@ -237,11 +239,11 @@
             margin: 0;
         }
 
-        /* Leaderboard Ansicht (2 Tabs: Heute | Global) */
+        /* Leaderboard & Zeit-Analyse Ansicht (3 Tabs: Heute | Global | Zeit-Analyse) */
         #leaderboard-view {
             display: none;
             width: 100%;
-            max-width: 960px;
+            max-width: 1040px;
             margin: 0 auto;
             background: #ffffff;
             border: 2px solid #0f172a;
@@ -251,13 +253,13 @@
         }
         .lb-tabs {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr 1fr 1fr;
             border-bottom: 2px solid #e2e8f0;
             background: #ecfdf5;
         }
         .lb-tab {
-            padding: 16px;
-            font-size: 1.25rem;
+            padding: 15px 12px;
+            font-size: 1.15rem;
             font-weight: 700;
             border: none;
             background: transparent;
@@ -272,7 +274,7 @@
         }
         .lb-body {
             padding: 18px 22px;
-            max-height: 54vh;
+            max-height: 55vh;
             overflow-y: auto;
         }
         .lb-item {
@@ -324,7 +326,10 @@
             background: #f8fafc;
             border-top: 1px solid #e2e8f0;
             display: flex;
-            justify-content: flex-end;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
         }
         .btn-lowkey-clear {
             background: transparent;
@@ -339,6 +344,95 @@
             color: #dc2626;
             border-color: #fca5a5;
             background: #fef2f2;
+        }
+
+        /* Zeit-Analyse Kacheln & Tabelle */
+        .analytics-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .analytics-select {
+            padding: 8px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0f172a;
+            background: #f8fafc;
+            max-width: 440px;
+            width: 100%;
+        }
+        .analytics-export-group {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-export-sm {
+            background: #0f172a;
+            color: #ffffff;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 7px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-export-sm:hover { background: #1e293b; }
+        .analytics-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .analytics-kpi-card {
+            background: #f0fdf4;
+            border: 1.5px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+        .analytics-kpi-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #065f46;
+            text-transform: uppercase;
+        }
+        .analytics-kpi-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 2px;
+        }
+        .analytics-dist-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            font-size: 0.86rem;
+        }
+        .dist-pill {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+        .analytics-table th, .analytics-table td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        .analytics-table th {
+            background: #f8fafc;
+            font-weight: 800;
+            color: #334155;
         }
 
         /* Untere Movie-Control / Progress-Bar Leiste (Eckig & Smooth) */
@@ -441,7 +535,7 @@
         }
         .btn-movie-end:hover { background: #b91c1c; }
 
-        /* SIEGEREHRUNG (Passend zum hellen, klaren Spielschema) */
+        /* SIEGEREHRUNG */
         #ceremony-screen {
             position: fixed;
             inset: 0;
@@ -493,6 +587,22 @@
             color: #059669;
             margin-top: 2px;
         }
+        .ceremony-header-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .btn-ceremony-next {
+            background: #059669;
+            color: #ffffff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-ceremony-next:hover { background: #047857; }
         .btn-ceremony-abort {
             background: #f1f5f9;
             color: #334155;
@@ -502,7 +612,6 @@
             font-size: 0.95rem;
             font-weight: 700;
             cursor: pointer;
-            flex-shrink: 0;
             transition: background 0.15s;
         }
         .btn-ceremony-abort:hover { background: #e2e8f0; }
@@ -535,7 +644,6 @@
             transform: translateY(-2px);
             background: linear-gradient(135deg, #047857 0%, #059669 100%);
         }
-        /* Doppelt so großer Siegerehrung-Button für das Audimax */
         #btn-trigger-ceremony {
             position: fixed;
             top: 50%;
@@ -572,7 +680,7 @@
             font-size: clamp(1.05rem, 1.55vw, 1.38rem);
             font-weight: 700;
             box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
-            animation: cleanReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: cleanReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         .podium-card.place-3 {
             background: #fff7ed;
@@ -617,7 +725,7 @@
             100% { opacity: 1; transform: translateY(0); }
         }
 
-        /* Eigenes Bestätigungs-Modal */
+        /* Eigenes Bestätigungs- & Editor-Modal */
         .beamer-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -631,26 +739,100 @@
         .beamer-modal-card {
             background: white;
             color: #0f172a;
-            padding: 26px 30px;
+            padding: 24px 28px;
             border-radius: 14px;
             border: 2px solid #0f172a;
-            max-width: 480px;
+            max-width: 520px;
             width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
             box-shadow: 0 20px 50px rgba(0,0,0,0.45);
         }
-        .beamer-modal-card h3 { margin: 0 0 10px 0; font-size: 1.35rem; }
+        .beamer-modal-card.wide { max-width: 680px; }
+        .beamer-modal-card h3 { margin: 0 0 12px 0; font-size: 1.35rem; }
         .beamer-modal-card p { margin: 0 0 18px 0; color: #334155; line-height: 1.45; }
-        .beamer-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .beamer-modal-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
         .beamer-modal-actions button {
-            padding: 11px 18px;
+            padding: 10px 18px;
             border-radius: 8px;
             border: none;
             font-weight: 700;
             cursor: pointer;
-            font-size: 0.98rem;
+            font-size: 0.96rem;
         }
         .btn-cancel { background: #e2e8f0; color: #0f172a; }
         .btn-confirm { background: #dc2626; color: #ffffff; }
+        .btn-save { background: #059669; color: #ffffff; }
+
+        /* Challenge-Editor Formular */
+        .editor-top-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .editor-top-row select {
+            flex: 1;
+            min-width: 220px;
+            padding: 9px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .btn-new-challenge {
+            background: #0f172a;
+            color: #ffffff;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .editor-field {
+            margin-bottom: 12px;
+        }
+        .editor-field label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+        .editor-field input, .editor-field textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+        .editor-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .editor-stat-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 6px;
+            text-align: center;
+        }
+        .editor-stat-box span {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .editor-stat-box input {
+            width: 100%;
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.05rem;
+            padding: 6px 4px;
+        }
 
         /* Fullscreen QR Modal */
         #qr-fullscreen-modal {
@@ -705,6 +887,7 @@
             .top-qr-box { align-self: center; }
             .expertise-table th { font-size: 0.9rem; }
             .expertise-table td { font-size: 1.3rem; }
+            .editor-stats-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
@@ -732,6 +915,41 @@
         </div>
     </div>
 
+    <!-- CHALLENGES / MILESTONES EDITOR MODAL -->
+    <div id="challenges-editor-modal" class="beamer-modal-backdrop" onclick="closeChallengesEditor()">
+        <div class="beamer-modal-card wide" onclick="event.stopPropagation()">
+            <h3>Challenges &amp; Meilensteine verwalten</h3>
+            <div class="editor-top-row">
+                <select id="editor-round-select" onchange="loadChallengeIntoEditor(this.value)"></select>
+                <button type="button" class="btn-new-challenge" onclick="prepareNewChallengeInEditor()">+ Neue Challenge</button>
+            </div>
+
+            <div class="editor-field">
+                <label for="editor-round-id">Runden-Schlüssel (ID)</label>
+                <input type="text" id="editor-round-id" maxlength="32" placeholder="z. B. round11">
+            </div>
+            <div class="editor-field">
+                <label for="editor-round-title">Titel der Challenge</label>
+                <input type="text" id="editor-round-title" maxlength="90" placeholder="z. B. Meilenstein 11: Moderne Kryptographie">
+            </div>
+            <div class="editor-field">
+                <label for="editor-round-desc">Aufgabenbeschreibung (Beamer)</label>
+                <textarea id="editor-round-desc" rows="3" maxlength="400" placeholder="Szenario und Zielsetzung beschreiben..."></textarea>
+            </div>
+            <div class="editor-field">
+                <label>Zielwerte pro Kategorie (0–25)</label>
+                <div class="editor-stats-grid" id="editor-stats-grid"></div>
+            </div>
+            <div id="editor-error" class="error-msg"></div>
+
+            <div class="beamer-modal-actions">
+                <button type="button" class="btn-confirm" id="btn-delete-challenge" style="margin-right: auto;" onclick="requestDeleteChallenge()">Löschen</button>
+                <button type="button" class="btn-cancel" onclick="closeChallengesEditor()">Schließen</button>
+                <button type="button" class="btn-save" onclick="saveChallengeFromEditor()">Speichern</button>
+            </div>
+        </div>
+    </div>
+
     <!-- FULLSCREEN QR MODAL -->
     <div id="qr-fullscreen-modal" onclick="closeQrModal()">
         <div class="qr-modal-card" onclick="event.stopPropagation()">
@@ -747,7 +965,10 @@
         <canvas id="confetti-canvas"></canvas>
         <div class="ceremony-header">
             <h1 class="ceremony-title" id="ceremony-heading"></h1>
-            <button type="button" class="btn-ceremony-abort" id="btn-ceremony-abort" onclick="exitCeremonyToLeaderboard()">Abbrechen</button>
+            <div class="ceremony-header-actions">
+                <button type="button" class="btn-ceremony-next" id="btn-ceremony-next" style="display: none;" onclick="revealNextCeremonyRank()">Nächster Platz ▸</button>
+                <button type="button" class="btn-ceremony-abort" id="btn-ceremony-abort" onclick="exitCeremonyToLeaderboard()">Abbrechen</button>
+            </div>
         </div>
 
         <div class="ceremony-stage">
@@ -774,6 +995,7 @@
                 <h1 class="top-bar-title">History of Informatics TCG</h1>
                 <div class="top-controls-row">
                     <select id="round-select" class="challenge-select" onchange="onRoundDropdownChange()"></select>
+                    <button type="button" class="btn-top-subtle" onclick="openChallengesEditor()">Challenges</button>
                     <button type="button" class="btn-top-subtle" onclick="requestResetRound()">Reset</button>
                     <button type="button" class="btn-top-subtle" id="btn-toggle-view" onclick="toggleMainView()">Leaderboard</button>
                 </div>
@@ -817,15 +1039,17 @@
                 </p>
             </section>
 
-            <!-- 2. LEADERBOARD ANSICHT (2 Tabs: Heute | Global) -->
+            <!-- 2. LEADERBOARD & ANALYSE ANSICHT (3 Tabs: Heute | Global | Zeit-Analyse) -->
             <section id="leaderboard-view">
                 <div class="lb-tabs">
                     <button type="button" class="lb-tab active" id="tab-heute" onclick="switchLeaderboardTab('heute')">Heute</button>
                     <button type="button" class="lb-tab" id="tab-global" onclick="switchLeaderboardTab('global')">Global</button>
+                    <button type="button" class="lb-tab" id="tab-analytics" onclick="switchLeaderboardTab('analytics')">Zeit-Analyse</button>
                 </div>
                 <div class="lb-body" id="lb-content"></div>
                 <div class="lb-footer" id="lb-footer">
-                    <button type="button" class="btn-lowkey-clear" onclick="requestClearRoundLeaderboard()">Runden-Leaderboard leeren</button>
+                    <button type="button" class="btn-lowkey-clear" onclick="requestCleanupTemporaryData()">Session-Daten bereinigen (DSGVO)</button>
+                    <button type="button" class="btn-lowkey-clear" id="btn-clear-round-lb" onclick="requestClearRoundLeaderboard()">Runden-Leaderboard leeren</button>
                 </div>
             </section>
         </main>
@@ -834,81 +1058,13 @@
         <footer class="bottom-control-bar">
             <div class="movie-bar">
                 <div class="movie-progress-fill" id="movie-progress-fill"></div>
-                <div class="movie-bar-content" id="movie-bar-content">
-                    <!-- Dynamisch befüllt je nach Zustand (waiting / active / ended) -->
-                </div>
+                <div class="movie-bar-content" id="movie-bar-content"></div>
             </div>
         </footer>
     </div>
 
     <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyCyHK3ffOccGryw03jQphYXMpP3tC6Xgpk",
-            authDomain: "informatik-tcg.firebaseapp.com",
-            projectId: "informatik-tcg",
-            databaseURL: "https://informatik-tcg-default-rtdb.europe-west1.firebasedatabase.app",
-            storageBucket: "informatik-tcg.firebasestorage.app",
-            messagingSenderId: "212430356994",
-            appId: "1:212430356994:web:9a3947fbe34701bfbcdd1b",
-            measurementId: "G-J8YP14HRVM"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-
         const STUDENT_URL = "https://floxe.github.io/Informatik-TCG/student.html";
-        const attributes = ["Theorie", "Software", "Hardware", "Design", "Vision"];
-        const cardNames = {
-            chwarizmi: "Muhammad ibn Musa al-Chwarizmi",
-            schickard: "Wilhelm Schickard",
-            newton: "Isaac Newton",
-            leibniz: "Gottfried Wilhelm Leibniz",
-            babbage: "Charles Babbage",
-            lovelace: "Ada Lovelace",
-            boole: "George Boole",
-            hollerith: "Herman Hollerith",
-            noether: "Emmy Noether",
-            clarke: "Edith Clarke",
-            rhodes: "Ida Rhodes",
-            neumann: "John von Neumann",
-            peter: "Rózsa Péter",
-            hopper: "Grace Hopper",
-            vaughan: "Dorothy Vaughan",
-            turing: "Alan Turing",
-            keller: "Mary Keller",
-            lamarr: "Hedy Lamarr",
-            holberton: "Frances Holberton",
-            antonelli: "Kathleen Antonelli",
-            meltzer: "Marlyn Meltzer",
-            spence: "Frances Spence",
-            estrin: "Thelma Estrin",
-            bartik: "Jean Bartik",
-            teitelbaum: "Ruth Teitelbaum",
-            engelbart: "Douglas Engelbart",
-            hoover: "Erna Schneider Hoover",
-            sammet: "Jean Sammet",
-            windsor: "Edith Windsor",
-            goto: "Eiichi Goto",
-            allen: "Frances E. Allen",
-            shirley: "Stephanie Shirley",
-            ulery: "Dana Ulery",
-            milhon: "Jude Milhon",
-            liskov: "Barbara Liskov",
-            ellis: "Clarence Ellis",
-            c_floyd: "Christiane Floyd",
-            goldberg: "Adele Goldberg",
-            s_floyd: "Sally Floyd",
-            perlman: "Radia Perlman",
-            williams: "Roberta Williams",
-            kare: "Susan Kare",
-            jobs: "Steve Jobs",
-            gates: "Bill Gates",
-            tardos: "Eva Tardos",
-            wilson: "Sophie Wilson",
-            asakawa: "Chieko Asakawa",
-            goldwasser: "Shafi Goldwasser",
-            mayer: "Marissa Mayer"
-        };
 
         let secretCardStats = {};
         let roundsData = {};
@@ -920,9 +1076,14 @@
 
         let submissions = [];
         let semesterScores = {};
-        let activeLbTab = "heute"; // "heute" | "global"
+        let analyticsArchive = {};
+        let selectedAnalyticsSessionId = "";
+        let activeLbTab = "heute"; // "heute" | "global" | "analytics"
         let isLeaderboardViewOpen = false;
-        let roundListenerRef = null;
+
+        let unsubLeaderboard = null;
+        let unsubSemester = null;
+        let unsubAnalytics = null;
 
         // Timer & Progress Bar (Smooth rAF)
         let initialDurationSeconds = 15 * 60;
@@ -930,11 +1091,17 @@
         let timerInterval = null;
         let progressAnimFrame = null;
         let roundStartTimeMs = 0;
+        let roundStartedAtEpochMs = 0;
         let lastRenderedSeconds = -1;
 
-        // Siegerehrung Timer & Konfetti
-        let ceremonyTimers = [];
+        // Siegerehrung Steuerung & Konfetti
+        let ceremonyQueue = [];
+        let ceremonyIndex = 0;
+        let ceremonyStepTimer = null;
         let confettiAnimFrame = null;
+
+        // Editor State
+        let editorEditingExistingId = null;
 
         function escapeHtml(str) {
             if (typeof str !== "string") return "";
@@ -950,7 +1117,7 @@
             const toast = document.getElementById("beamer-toast");
             toast.textContent = msg;
             toast.style.display = "block";
-            setTimeout(() => { toast.style.display = "none"; }, 3200);
+            setTimeout(() => { toast.style.display = "none"; }, 3400);
         }
 
         function openConfirmModal(title, text, confirmLabel, onConfirm) {
@@ -981,11 +1148,12 @@
             document.getElementById("qr-fullscreen-modal").style.display = "none";
         }
 
-        // Globale Tastatursteuerung: Escape schließt Modals, Enter bestätigt in allen Textfeldern
+        // Globale Tastatursteuerung
         document.addEventListener("keydown", e => {
             if (e.key === "Escape") {
                 closeQrModal();
                 closeConfirmModal();
+                closeChallengesEditor();
                 return;
             }
 
@@ -1007,14 +1175,14 @@
                 const container = el.closest(".login-box, .beamer-modal-card, form, section, div");
                 if (container) {
                     const confirmBtn = container.querySelector(
-                        "button[data-enter-confirm], .btn-confirm, .btn-movie-start, button:not(.btn-cancel):not([disabled])"
+                        "button.btn-save, button.btn-confirm, button.btn-movie-start, button:not(.btn-cancel):not([disabled])"
                     );
                     if (confirmBtn) confirmBtn.click();
                 }
             }
         });
 
-        document.getElementById("admin-pass").addEventListener("input", function() {
+        document.getElementById("admin-pass").addEventListener("input", function () {
             const clean = this.value.replace(/[.$#[\]/]/g, "").slice(0, 64);
             if (this.value !== clean) this.value = clean;
         });
@@ -1025,13 +1193,14 @@
                 width: 156,
                 height: 156
             });
+            initEditorStatsInputs();
             renderMovieControlBar();
             const passInput = document.getElementById("admin-pass");
             if (passInput) passInput.focus();
         };
 
         function formatTime(sec) {
-            const s = Math.max(0, sec);
+            const s = Math.max(0, Math.round(sec));
             const m = Math.floor(s / 60);
             const r = s % 60;
             return `${m < 10 ? "0" : ""}${m}:${r < 10 ? "0" : ""}${r}`;
@@ -1120,14 +1289,16 @@
             roundState = "active";
             initialDurationSeconds = timerSeconds;
             roundStartTimeMs = performance.now();
+            roundStartedAtEpochMs = Date.now();
             lastRenderedSeconds = timerSeconds;
 
             showChallengeView();
             renderMovieControlBar();
 
-            db.ref('gameState').update({
+            TCGBackend.updateGameState({
                 status: "active",
-                startedAt: Date.now()
+                startedAt: roundStartedAtEpochMs,
+                durationSeconds: initialDurationSeconds
             });
 
             const animTick = () => {
@@ -1139,7 +1310,6 @@
             };
             progressAnimFrame = requestAnimationFrame(animTick);
 
-            // Fallback für inaktive Tabs, falls requestAnimationFrame pausiert wird
             timerInterval = setInterval(() => {
                 if (roundState === "active") updateSmoothProgress();
             }, 250);
@@ -1162,7 +1332,7 @@
             errEl.textContent = "";
             if (!adminPass) return;
 
-            db.ref('admin_secrets/' + adminPass).once('value').then(snap => {
+            TCGBackend.verifyAdminSecretOnce(adminPass).then(snap => {
                 if (snap.exists()) {
                     const data = snap.val();
                     secretCardStats = data.cardStats || {};
@@ -1177,20 +1347,48 @@
             });
         }
 
-        function unlockBeamer() {
-            document.getElementById("admin-overlay").style.display = "none";
+        function getSortedRoundKeys() {
+            return Object.keys(roundsData).sort((a, b) => {
+                const numA = parseInt(a.replace(/\D/g, ""), 10);
+                const numB = parseInt(b.replace(/\D/g, ""), 10);
+                if (!isNaN(numA) && !isNaN(numB) && numA !== numB) return numA - numB;
+                return a.localeCompare(b);
+            });
+        }
+
+        function populateRoundDropdown(preferredKey) {
             const select = document.getElementById("round-select");
             select.innerHTML = "";
-            for (const rKey in roundsData) {
+            const keys = getSortedRoundKeys();
+            keys.forEach(rKey => {
                 const opt = document.createElement("option");
                 opt.value = rKey;
-                opt.textContent = roundsData[rKey].title;
+                opt.textContent = roundsData[rKey].title || rKey;
                 select.appendChild(opt);
+            });
+            if (preferredKey && roundsData[preferredKey]) {
+                select.value = preferredKey;
+            } else if (keys.length > 0) {
+                select.value = keys[0];
             }
+        }
 
-            db.ref('semesterScores').on('value', snap => {
+        function unlockBeamer() {
+            document.getElementById("admin-overlay").style.display = "none";
+            populateRoundDropdown(currentRoundId);
+
+            if (unsubSemester) unsubSemester();
+            unsubSemester = TCGBackend.watchSemesterScores(snap => {
                 semesterScores = snap.val() || {};
                 if (isLeaderboardViewOpen && activeLbTab === "global") {
+                    renderLeaderboard();
+                }
+            });
+
+            if (unsubAnalytics) unsubAnalytics();
+            unsubAnalytics = TCGBackend.watchRoundAnalytics(snap => {
+                analyticsArchive = snap.val() || {};
+                if (isLeaderboardViewOpen && activeLbTab === "analytics") {
                     renderLeaderboard();
                 }
             });
@@ -1226,19 +1424,20 @@
             if (!r) return;
 
             stopTimerLoop();
-            clearCeremonyTimers();
+            clearCeremonyTimer();
             stopConfetti();
             document.getElementById("ceremony-screen").style.display = "none";
 
             roundState = "waiting";
             initialDurationSeconds = 15 * 60;
             timerSeconds = 15 * 60;
+            roundStartedAtEpochMs = 0;
             lastRenderedSeconds = -1;
             currentSessionId = currentRoundId + "_" + Date.now();
 
             document.getElementById("prob-desc").textContent = r.desc;
             const t = r.targetStats || {};
-            attributes.forEach(attr => {
+            TCG_ATTRIBUTES.forEach(attr => {
                 const cell = document.getElementById("target-" + attr);
                 if (cell) cell.textContent = t[attr] !== undefined ? t[attr] : "–";
             });
@@ -1246,11 +1445,13 @@
             showChallengeView();
             renderMovieControlBar();
 
-            db.ref('gameState').set({
+            TCGBackend.setGameState({
                 roundId: currentRoundId,
                 sessionId: currentSessionId,
                 roundTitle: r.title,
                 status: "waiting",
+                startedAt: null,
+                durationSeconds: initialDurationSeconds,
                 endedAt: null,
                 ceremonyFinishedAt: null
             });
@@ -1261,6 +1462,186 @@
             }
         }
 
+        // ==========================================
+        // CHALLENGES / MILESTONES EDITOR (Punkt 7)
+        // ==========================================
+        function initEditorStatsInputs() {
+            const grid = document.getElementById("editor-stats-grid");
+            grid.innerHTML = "";
+            TCG_ATTRIBUTES.forEach(attr => {
+                const box = document.createElement("div");
+                box.className = "editor-stat-box";
+                box.innerHTML = `
+                    <span>${attr}</span>
+                    <input type="number" id="editor-stat-${attr}" min="0" max="25" value="10">
+                `;
+                grid.appendChild(box);
+            });
+        }
+
+        function openChallengesEditor() {
+            if (!isAdminUnlocked) return;
+            document.getElementById("editor-error").textContent = "";
+
+            const sel = document.getElementById("editor-round-select");
+            sel.innerHTML = "";
+            getSortedRoundKeys().forEach(rKey => {
+                const opt = document.createElement("option");
+                opt.value = rKey;
+                opt.textContent = `${rKey} — ${roundsData[rKey].title || ""}`;
+                sel.appendChild(opt);
+            });
+
+            const initialKey = roundsData[currentRoundId] ? currentRoundId : (getSortedRoundKeys()[0] || "");
+            if (initialKey) {
+                sel.value = initialKey;
+                loadChallengeIntoEditor(initialKey);
+            } else {
+                prepareNewChallengeInEditor();
+            }
+
+            document.getElementById("challenges-editor-modal").style.display = "flex";
+        }
+
+        function closeChallengesEditor() {
+            document.getElementById("challenges-editor-modal").style.display = "none";
+        }
+
+        function loadChallengeIntoEditor(roundKey) {
+            document.getElementById("editor-error").textContent = "";
+            const r = roundsData[roundKey];
+            if (!r) return;
+
+            editorEditingExistingId = roundKey;
+            const idInput = document.getElementById("editor-round-id");
+            idInput.value = roundKey;
+            idInput.disabled = true;
+
+            document.getElementById("editor-round-title").value = r.title || "";
+            document.getElementById("editor-round-desc").value = r.desc || "";
+
+            const stats = r.targetStats || {};
+            TCG_ATTRIBUTES.forEach(attr => {
+                const el = document.getElementById("editor-stat-" + attr);
+                if (el) el.value = stats[attr] !== undefined ? stats[attr] : 10;
+            });
+
+            document.getElementById("btn-delete-challenge").style.display =
+                Object.keys(roundsData).length > 1 ? "inline-block" : "none";
+        }
+
+        function prepareNewChallengeInEditor() {
+            document.getElementById("editor-error").textContent = "";
+            editorEditingExistingId = null;
+
+            let maxNum = 0;
+            Object.keys(roundsData).forEach(k => {
+                const m = k.match(/^round(\d+)$/i);
+                if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+            });
+            const nextNum = maxNum + 1;
+            const suggestedId = "round" + (nextNum < 10 ? "0" : "") + nextNum;
+
+            const idInput = document.getElementById("editor-round-id");
+            idInput.value = suggestedId;
+            idInput.disabled = false;
+
+            document.getElementById("editor-round-title").value = `Meilenstein ${nextNum}: `;
+            document.getElementById("editor-round-desc").value = "";
+            TCG_ATTRIBUTES.forEach(attr => {
+                const el = document.getElementById("editor-stat-" + attr);
+                if (el) el.value = 10;
+            });
+
+            document.getElementById("btn-delete-challenge").style.display = "none";
+            document.getElementById("editor-round-title").focus();
+        }
+
+        function saveChallengeFromEditor() {
+            if (!isAdminUnlocked) return;
+            const errEl = document.getElementById("editor-error");
+            errEl.textContent = "";
+
+            const rawId = document.getElementById("editor-round-id").value.trim();
+            const cleanId = rawId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32);
+            const title = document.getElementById("editor-round-title").value.trim().slice(0, 90);
+            const desc = document.getElementById("editor-round-desc").value.trim().slice(0, 400);
+
+            if (!cleanId || cleanId.length < 2) {
+                errEl.textContent = "Bitte einen gültigen Runden-Schlüssel (z. B. round11) eingeben.";
+                return;
+            }
+            if (!editorEditingExistingId && roundsData[cleanId]) {
+                errEl.textContent = `Der Schlüssel „${cleanId}“ existiert bereits.`;
+                return;
+            }
+            if (!title || !desc) {
+                errEl.textContent = "Bitte Titel und Aufgabenbeschreibung ausfüllen.";
+                return;
+            }
+
+            const targetStats = {};
+            for (const attr of TCG_ATTRIBUTES) {
+                const val = parseInt(document.getElementById("editor-stat-" + attr).value, 10);
+                if (isNaN(val) || val < 0 || val > 25) {
+                    errEl.textContent = `Zielwert für ${attr} muss zwischen 0 und 25 liegen.`;
+                    return;
+                }
+                targetStats[attr] = val;
+            }
+
+            const nextRounds = { ...roundsData };
+            nextRounds[cleanId] = { title, desc, targetStats };
+
+            TCGBackend.saveAdminRounds(adminPass, nextRounds).then(() => {
+                roundsData = nextRounds;
+                populateRoundDropdown(cleanId);
+                closeChallengesEditor();
+
+                if (cleanId === currentRoundId && roundState === "waiting") {
+                    activateSelectedRound(false);
+                } else if (!roundsData[currentRoundId]) {
+                    activateSelectedRound(false);
+                }
+                showToast(`Challenge „${title}“ gespeichert.`);
+            }).catch(err => {
+                errEl.textContent = "Speichern fehlgeschlagen (Firebase Rules für rounds prüfen): " + (err && err.message ? err.message : "");
+            });
+        }
+
+        function requestDeleteChallenge() {
+            if (!isAdminUnlocked || !editorEditingExistingId) return;
+            if (Object.keys(roundsData).length <= 1) return;
+
+            const keyToDelete = editorEditingExistingId;
+            const title = (roundsData[keyToDelete] && roundsData[keyToDelete].title) || keyToDelete;
+
+            openConfirmModal(
+                "Challenge löschen?",
+                `Möchtest du „${title}“ dauerhaft aus der Challenge-Liste entfernen?`,
+                "Löschen",
+                () => {
+                    const nextRounds = { ...roundsData };
+                    delete nextRounds[keyToDelete];
+                    TCGBackend.saveAdminRounds(adminPass, nextRounds).then(() => {
+                        roundsData = nextRounds;
+                        const fallbackKey = getSortedRoundKeys()[0];
+                        populateRoundDropdown(fallbackKey);
+                        closeChallengesEditor();
+                        if (currentRoundId === keyToDelete) {
+                            activateSelectedRound(false);
+                        }
+                        showToast(`Challenge „${title}“ gelöscht.`);
+                    }).catch(() => {
+                        document.getElementById("editor-error").textContent = "Löschen fehlgeschlagen.";
+                    });
+                }
+            );
+        }
+
+        // ==========================================
+        // VIEWS & LEADERBOARD TABS
+        // ==========================================
         function showChallengeView() {
             isLeaderboardViewOpen = false;
             document.getElementById("challenge-view").style.display = "flex";
@@ -1289,8 +1670,25 @@
             activeLbTab = tabName;
             document.getElementById("tab-heute").classList.toggle("active", tabName === "heute");
             document.getElementById("tab-global").classList.toggle("active", tabName === "global");
-            document.getElementById("lb-footer").style.display = (tabName === "heute") ? "flex" : "none";
+            document.getElementById("tab-analytics").classList.toggle("active", tabName === "analytics");
+            document.getElementById("btn-clear-round-lb").style.display = (tabName === "heute") ? "inline-block" : "none";
             renderLeaderboard();
+        }
+
+        function requestCleanupTemporaryData() {
+            if (!isAdminUnlocked) return;
+            openConfirmModal(
+                "Temporäre Session-Daten bereinigen?",
+                "Alle aktiven Teams/Räume, offenen Kartentausch-Angebote und Geräte-Transfers werden DSGVO-konform gelöscht. Decks, Global-Scores und Zeit-Analysen bleiben erhalten.",
+                "Jetzt bereinigen",
+                () => {
+                    TCGBackend.cleanupTemporarySessionData().then(() => {
+                        showToast("Temporäre Räume, Trades & Transfers bereinigt.");
+                    }).catch(() => {
+                        showToast("Fehler beim Bereinigen.");
+                    });
+                }
+            );
         }
 
         function requestClearRoundLeaderboard() {
@@ -1307,17 +1705,9 @@
             if (!isAdminUnlocked || !currentRoundId) return;
             const roundToClear = currentRoundId;
 
-            db.ref('leaderboard/' + roundToClear).once('value').then(snap => {
-                const promises = [];
-                if (snap.exists()) {
-                    snap.forEach(child => {
-                        promises.push(db.ref(`leaderboard/${roundToClear}/${child.key}`).remove());
-                    });
-                }
-                return Promise.all(promises);
-            }).then(() => {
+            TCGBackend.clearRoundLeaderboard(roundToClear).then(() => {
                 currentSessionId = roundToClear + "_" + Date.now();
-                return db.ref('gameState').update({ sessionId: currentSessionId });
+                return TCGBackend.updateGameState({ sessionId: currentSessionId });
             }).then(() => {
                 submissions = [];
                 renderLeaderboard();
@@ -1328,15 +1718,14 @@
         }
 
         function listenToRoundSubmissions(roundId) {
-            if (roundListenerRef) roundListenerRef.off();
+            if (unsubLeaderboard) unsubLeaderboard();
             submissions = [];
             if (isLeaderboardViewOpen) renderLeaderboard();
 
-            roundListenerRef = db.ref('leaderboard/' + roundId);
-            roundListenerRef.on('value', snapshot => {
+            unsubLeaderboard = TCGBackend.watchRoundLeaderboard(roundId, snapshot => {
                 submissions = [];
                 const allSubs = snapshot.val() || {};
-                const targetStats = roundsData[roundId].targetStats;
+                const targetStats = (roundsData[roundId] && roundsData[roundId].targetStats) || {};
 
                 for (const teamPin in allSubs) {
                     const data = allSubs[teamPin];
@@ -1350,13 +1739,13 @@
                     cardsList.forEach(cardKey => {
                         const s = secretCardStats[cardKey];
                         if (s) {
-                            attributes.forEach(a => { teamStats[a] += s[a]; });
+                            TCG_ATTRIBUTES.forEach(a => { teamStats[a] += s[a]; });
                         }
                     });
 
                     let totalError = 0;
-                    attributes.forEach(a => {
-                        totalError += Math.abs(teamStats[a] - targetStats[a]);
+                    TCG_ATTRIBUTES.forEach(a => {
+                        totalError += Math.abs(teamStats[a] - (targetStats[a] || 0));
                     });
 
                     submissions.push({
@@ -1369,7 +1758,7 @@
                         memberNames: memberNamesList
                     });
                 }
-                if (isLeaderboardViewOpen && activeLbTab === "heute") {
+                if (isLeaderboardViewOpen && (activeLbTab === "heute" || activeLbTab === "analytics")) {
                     renderLeaderboard();
                 }
             });
@@ -1380,6 +1769,60 @@
                 if (a.error !== b.error) return a.error - b.error;
                 return a.timestamp - b.timestamp;
             });
+        }
+
+        // ==========================================
+        // RUNDENENDE, ANALYTICS & TOP-3-ERGEBNISSE (Punkt 6 & 8)
+        // ==========================================
+        function buildSessionAnalytics(ranked, endedTimestamp) {
+            const roundObj = roundsData[currentRoundId] || {};
+            const startMs = roundStartedAtEpochMs || (endedTimestamp - initialDurationSeconds * 1000);
+            const durSec = Math.max(1, initialDurationSeconds);
+
+            let sumElapsed = 0;
+            let minElapsed = Infinity;
+            let maxElapsed = 0;
+            const dist = { early: 0, mid: 0, late: 0 };
+
+            const entries = ranked.map((sub, idx) => {
+                const subTs = sub.timestamp > 0 ? sub.timestamp : endedTimestamp;
+                const elapsedSec = Math.max(0, Math.min(durSec, Math.round((subTs - startMs) / 1000)));
+                const pct = Math.min(100, Math.round((elapsedSec / durSec) * 100));
+
+                sumElapsed += elapsedSec;
+                if (elapsedSec < minElapsed) minElapsed = elapsedSec;
+                if (elapsedSec > maxElapsed) maxElapsed = elapsedSec;
+
+                if (pct <= 33) dist.early += 1;
+                else if (pct <= 66) dist.mid += 1;
+                else dist.late += 1;
+
+                return {
+                    rank: idx + 1,
+                    teamPin: sub.teamPin,
+                    teamName: sub.teamName,
+                    memberCount: sub.memberNames ? sub.memberNames.length : 1,
+                    error: sub.error,
+                    elapsedSeconds: elapsedSec,
+                    percentOfTimer: pct,
+                    playedCards: sub.playedCards
+                };
+            });
+
+            return {
+                sessionId: currentSessionId,
+                roundId: currentRoundId,
+                roundTitle: roundObj.title || currentRoundId,
+                startedAt: startMs,
+                endedAt: endedTimestamp,
+                durationSeconds: durSec,
+                teamCount: entries.length,
+                avgElapsedSeconds: entries.length > 0 ? Math.round(sumElapsed / entries.length) : 0,
+                minElapsedSeconds: entries.length > 0 ? minElapsed : 0,
+                maxElapsedSeconds: entries.length > 0 ? maxElapsed : 0,
+                distribution: dist,
+                submissions: entries
+            };
         }
 
         function executeEndRound() {
@@ -1393,11 +1836,11 @@
             const totalTeams = ranked.length;
             const endedTimestamp = Date.now();
 
-            // Platzierungen für ALLE Teams (auch außerhalb Top 10) speichern
+            // 1. Platzierungen für ALLE Teams speichern (Basis für Top-3 Premium Booster in student.html)
             ranked.forEach((sub, idx) => {
                 const rank = idx + 1;
                 const subSession = sub.sessionId || currentSessionId;
-                db.ref(`roundResults/${currentRoundId}/${sub.teamPin}`).set({
+                TCGBackend.saveRoundResult(currentRoundId, sub.teamPin, {
                     rank: rank,
                     totalTeams: totalTeams,
                     error: sub.error,
@@ -1405,37 +1848,28 @@
                     sessionId: subSession
                 });
 
-                // Eindeutige Einreichungs-ID aus Session + Timestamp verhindern Doppelzählung bei Reset ohne Clear
                 const rawSubKey = `${sub.sessionId || currentRoundId}_${sub.timestamp || 0}`;
                 const safeSubKey = rawSubKey.replace(/[.$#[\]/]/g, "_");
                 const pointsEarned = Math.max(10, 100 - sub.error);
 
-                db.ref('semesterScores/' + sub.teamPin).transaction(existing => {
-                    const current = existing || {
-                        teamName: sub.teamName,
-                        totalPoints: 0,
-                        roundsPlayed: 0,
-                        countedSubmissions: {}
-                    };
-                    const counted = current.countedSubmissions || {};
-
-                    if (counted[safeSubKey] || (sub.sessionId && current.lastSessionAdded === sub.sessionId)) {
-                        return; // Bereits gezählt -> Transaktion abbrechen
-                    }
-
-                    counted[safeSubKey] = true;
-                    return {
-                        teamName: sub.teamName,
-                        totalPoints: (Number(current.totalPoints) || 0) + pointsEarned,
-                        roundsPlayed: (Number(current.roundsPlayed) || 0) + 1,
-                        lastSessionAdded: sub.sessionId || currentSessionId,
-                        countedSubmissions: counted
-                    };
-                });
+                TCGBackend.addSemesterScoreTransaction(
+                    sub.teamPin,
+                    safeSubKey,
+                    sub.sessionId || currentSessionId,
+                    sub.teamName,
+                    pointsEarned
+                );
             });
 
-            // Runde beenden -> löst Booster Pack auf Student-Geräten aus
-            db.ref('gameState').update({
+            // 2. Zeitbedarf-Analyse dauerhaft protokollieren
+            if (ranked.length > 0) {
+                const analyticsPayload = buildSessionAnalytics(ranked, endedTimestamp);
+                selectedAnalyticsSessionId = currentSessionId;
+                TCGBackend.saveRoundAnalytics(currentSessionId, analyticsPayload);
+            }
+
+            // 3. Runde beenden -> löst Booster Pack auf Student-Geräten aus
+            TCGBackend.updateGameState({
                 status: "ended",
                 endedAt: endedTimestamp
             });
@@ -1444,10 +1878,10 @@
         }
 
         // ==========================================
-        // SIEGEREHRUNG & KONFETTI
+        // SIEGEREHRUNG (VERLANGSAMT + KLICKBAR) & KONFETTI (7s)
         // ==========================================
         function openCeremonyOverlay() {
-            clearCeremonyTimers();
+            clearCeremonyTimer();
             stopConfetti();
 
             const r = roundsData[currentRoundId] || {};
@@ -1465,18 +1899,21 @@
 
             document.getElementById("ceremony-list").innerHTML = "";
             document.getElementById("btn-trigger-ceremony").style.display = "inline-block";
+            document.getElementById("btn-ceremony-next").style.display = "none";
             document.getElementById("btn-ceremony-abort").style.display = "inline-block";
             document.getElementById("btn-ceremony-done").style.display = "none";
             document.getElementById("ceremony-screen").style.display = "flex";
         }
 
-        function clearCeremonyTimers() {
-            ceremonyTimers.forEach(id => clearTimeout(id));
-            ceremonyTimers = [];
+        function clearCeremonyTimer() {
+            if (ceremonyStepTimer) {
+                clearTimeout(ceremonyStepTimer);
+                ceremonyStepTimer = null;
+            }
         }
 
         function runEpicCeremonySequence() {
-            clearCeremonyTimers();
+            clearCeremonyTimer();
             document.getElementById("btn-trigger-ceremony").style.display = "none";
             const listEl = document.getElementById("ceremony-list");
             listEl.innerHTML = "";
@@ -1486,102 +1923,137 @@
 
             if (top10.length === 0) {
                 listEl.innerHTML = `<div class="podium-card" style="justify-content: center;">Keine Einreichungen in dieser Runde.</div>`;
+                document.getElementById("btn-ceremony-next").style.display = "none";
                 document.getElementById("btn-ceremony-abort").style.display = "none";
                 document.getElementById("btn-ceremony-done").style.display = "inline-block";
-                db.ref('gameState').update({ ceremonyFinishedAt: Date.now() });
+                TCGBackend.updateGameState({ ceremonyFinishedAt: Date.now() });
                 return;
             }
 
-            // Top 10 bis 4 im Sekundentakt (1000ms), dann Platz 3 (1500ms), Platz 2 (2000ms), Platz 1 (3000ms)
-            let cumulativeDelay = 0;
+            ceremonyQueue = [];
             for (let i = top10.length - 1; i >= 0; i--) {
-                const rank = i + 1;
-                const team = top10[i];
-                const isFirstRevealed = (i === top10.length - 1);
+                ceremonyQueue.push({ rank: i + 1, team: top10[i] });
+            }
+            ceremonyIndex = 0;
 
-                let waitBeforeReveal = 1000;
-                if (rank === 3) waitBeforeReveal = 1500;
-                else if (rank === 2) waitBeforeReveal = 2000;
-                else if (rank === 1) waitBeforeReveal = 3000;
-                else if (isFirstRevealed) waitBeforeReveal = 400;
+            document.getElementById("btn-ceremony-next").style.display = "inline-block";
+            scheduleNextCeremonyStep();
+        }
 
-                cumulativeDelay += waitBeforeReveal;
+        function scheduleNextCeremonyStep() {
+            clearCeremonyTimer();
+            if (ceremonyIndex >= ceremonyQueue.length) return;
 
-                const tId = setTimeout(() => {
-                    const card = document.createElement("div");
-                    const rankLabel = (rank <= 3) ? `${rank}. Platz` : `#${rank}`;
-                    let extraClass = "";
-                    if (rank === 3) extraClass = "place-3";
-                    else if (rank === 2) extraClass = "place-2";
-                    else if (rank === 1) extraClass = "place-1";
+            const nextItem = ceremonyQueue[ceremonyIndex];
+            let delayMs = 1800; // Ränge 10 bis 4 entspannt im 1,8s-Takt
+            if (ceremonyIndex === 0) delayMs = 500;
+            else if (nextItem.rank === 3) delayMs = 2500;
+            else if (nextItem.rank === 2) delayMs = 3500;
+            else if (nextItem.rank === 1) delayMs = 4500;
 
-                    card.className = `podium-card ${extraClass}`;
-                    card.innerHTML = `
-                        <span><span class="podium-rank-tag">${rankLabel}</span> ${escapeHtml(team.teamName)}</span>
-                        <span>${team.error} Fehlerpunkte</span>
-                    `;
-                    listEl.insertBefore(card, listEl.firstChild);
+            ceremonyStepTimer = setTimeout(() => {
+                revealNextCeremonyRank();
+            }, delayMs);
+        }
 
-                    if (rank === 1) {
-                        startConfetti();
-                        document.getElementById("btn-ceremony-abort").style.display = "none";
-                        document.getElementById("btn-ceremony-done").style.display = "inline-block";
-                        db.ref('gameState').update({ ceremonyFinishedAt: Date.now() });
-                    }
-                }, cumulativeDelay);
+        function revealNextCeremonyRank() {
+            clearCeremonyTimer();
+            if (ceremonyIndex >= ceremonyQueue.length) return;
 
-                ceremonyTimers.push(tId);
+            const { rank, team } = ceremonyQueue[ceremonyIndex];
+            ceremonyIndex += 1;
+
+            const listEl = document.getElementById("ceremony-list");
+            const card = document.createElement("div");
+            const rankLabel = (rank <= 3) ? `${rank}. Platz` : `#${rank}`;
+            let extraClass = "";
+            if (rank === 3) extraClass = "place-3";
+            else if (rank === 2) extraClass = "place-2";
+            else if (rank === 1) extraClass = "place-1";
+
+            card.className = `podium-card ${extraClass}`;
+            card.innerHTML = `
+                <span><span class="podium-rank-tag">${rankLabel}</span> ${escapeHtml(team.teamName)}</span>
+                <span>${team.error} Fehlerpunkte</span>
+            `;
+            listEl.insertBefore(card, listEl.firstChild);
+
+            if (rank === 1 || ceremonyIndex >= ceremonyQueue.length) {
+                startConfetti();
+                document.getElementById("btn-ceremony-next").style.display = "none";
+                document.getElementById("btn-ceremony-abort").style.display = "none";
+                document.getElementById("btn-ceremony-done").style.display = "inline-block";
+                TCGBackend.updateGameState({ ceremonyFinishedAt: Date.now() });
+            } else {
+                scheduleNextCeremonyStep();
             }
         }
 
         function exitCeremonyToLeaderboard() {
-            clearCeremonyTimers();
+            clearCeremonyTimer();
             stopConfetti();
             document.getElementById("ceremony-screen").style.display = "none";
-            db.ref('gameState').update({ ceremonyFinishedAt: Date.now() });
+            TCGBackend.updateGameState({ ceremonyFinishedAt: Date.now() });
             switchLeaderboardTab("heute");
             showLeaderboardView();
         }
 
         function startConfetti() {
+            stopConfetti();
             const canvas = document.getElementById("confetti-canvas");
             const ctx = canvas.getContext("2d");
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
 
+            const spawnEndTime = performance.now() + 7000; // Nach 7 Sekunden kein neues Nachspawnen
             const colors = ["#10b981", "#059669", "#0284c7", "#ca8a04", "#64748b"];
-            const pieces = Array.from({ length: 75 }, () => ({
+            const pieces = Array.from({ length: 85 }, () => ({
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height - canvas.height,
                 w: 7 + Math.random() * 6,
                 h: 5 + Math.random() * 7,
                 color: colors[Math.floor(Math.random() * colors.length)],
-                vy: 2 + Math.random() * 3.2,
+                vy: 2.2 + Math.random() * 3.2,
                 vx: -1.4 + Math.random() * 2.8,
                 rot: Math.random() * 360,
                 vRot: -4 + Math.random() * 8
             }));
 
-            function draw() {
+            function draw(now) {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const canRespawn = now < spawnEndTime;
+                let visibleCount = 0;
+
                 pieces.forEach(p => {
                     p.x += p.vx;
                     p.y += p.vy;
                     p.rot += p.vRot;
-                    if (p.y > canvas.height + 20) {
-                        p.y = -20;
-                        p.x = Math.random() * canvas.width;
+
+                    if (p.y > canvas.height + 24) {
+                        if (canRespawn) {
+                            p.y = -20;
+                            p.x = Math.random() * canvas.width;
+                        }
                     }
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate((p.rot * Math.PI) / 180);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                    ctx.restore();
+
+                    if (p.y <= canvas.height + 30) {
+                        visibleCount += 1;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
+                    }
                 });
-                confettiAnimFrame = requestAnimationFrame(draw);
+
+                if (canRespawn || visibleCount > 0) {
+                    confettiAnimFrame = requestAnimationFrame(draw);
+                } else {
+                    stopConfetti();
+                }
             }
-            draw();
+            confettiAnimFrame = requestAnimationFrame(draw);
         }
 
         function stopConfetti() {
@@ -1597,7 +2069,7 @@
         }
 
         // ==========================================
-        // LEADERBOARD RENDERING (Heute | Global)
+        // LEADERBOARD & ZEIT-ANALYSE RENDERING (Punkt 8)
         // ==========================================
         function toggleDetails(index, teamPin) {
             const el = document.getElementById("details-" + index);
@@ -1608,7 +2080,7 @@
             if (willOpen && teamPin) {
                 const membersContainer = document.getElementById("members-list-" + index);
                 if (membersContainer && membersContainer.dataset.loaded !== "true") {
-                    db.ref(`rooms/${teamPin}/members`).once('value').then(snap => {
+                    TCGBackend.getRoomMembersOnce(teamPin).then(snap => {
                         if (!snap.exists()) return;
                         const mObj = snap.val() || {};
                         const names = Object.keys(mObj).map(pid => {
@@ -1626,8 +2098,146 @@
             }
         }
 
+        function getActiveAnalyticsDataset() {
+            const combined = { ...analyticsArchive };
+            if (submissions.length > 0 && roundStartedAtEpochMs > 0) {
+                combined[currentSessionId] = buildSessionAnalytics(getSortedSubmissions(), Date.now());
+            }
+            return combined;
+        }
+
+        function onAnalyticsSessionChange(sessionKey) {
+            selectedAnalyticsSessionId = sessionKey;
+            renderLeaderboard();
+        }
+
+        function exportAnalyticsJSON() {
+            const dataset = getActiveAnalyticsDataset();
+            const entry = dataset[selectedAnalyticsSessionId];
+            if (!entry) return;
+            const blob = new Blob([JSON.stringify(entry, null, 2)], { type: "application/json;charset=utf-8" });
+            triggerFileDownload(blob, `tcg_zeitanalyse_${entry.sessionId}.json`);
+        }
+
+        function exportAnalyticsCSV() {
+            const dataset = getActiveAnalyticsDataset();
+            const entry = dataset[selectedAnalyticsSessionId];
+            if (!entry || !Array.isArray(entry.submissions)) return;
+
+            const header = ["SessionID", "Runde", "Rang", "TeamPIN", "TeamName", "Teamgroesse", "Fehlerpunkte", "BenoetigteSekunden", "CountdownProzent", "Karten"];
+            const rows = entry.submissions.map(s => [
+                entry.sessionId,
+                `"${String(entry.roundTitle || "").replace(/"/g, '""')}"`,
+                s.rank,
+                s.teamPin,
+                `"${String(s.teamName || "").replace(/"/g, '""')}"`,
+                s.memberCount || 1,
+                s.error,
+                s.elapsedSeconds,
+                s.percentOfTimer,
+                `"${(s.playedCards || []).join(";")}"`
+            ]);
+
+            const csvContent = "\uFEFF" + [header.join(";"), ...rows.map(r => r.join(";"))].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            triggerFileDownload(blob, `tcg_zeitanalyse_${entry.sessionId}.csv`);
+        }
+
+        function triggerFileDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
         function renderLeaderboard() {
             const container = document.getElementById("lb-content");
+
+            if (activeLbTab === "analytics") {
+                const dataset = getActiveAnalyticsDataset();
+                const sessionKeys = Object.keys(dataset).sort((a, b) => (dataset[b].startedAt || 0) - (dataset[a].startedAt || 0));
+
+                if (sessionKeys.length === 0) {
+                    container.innerHTML = `<p style="text-align: center; color: #64748b; padding: 20px 0;">Noch keine Zeitdaten aufgezeichnet. Nach Rundenende erscheinen hier die Auswertungen.</p>`;
+                    return;
+                }
+
+                if (!selectedAnalyticsSessionId || !dataset[selectedAnalyticsSessionId]) {
+                    selectedAnalyticsSessionId = sessionKeys[0];
+                }
+                const currentData = dataset[selectedAnalyticsSessionId];
+                const dist = currentData.distribution || { early: 0, mid: 0, late: 0 };
+
+                const optionsHtml = sessionKeys.map(k => {
+                    const item = dataset[k];
+                    const dateStr = item.startedAt ? new Date(item.startedAt).toLocaleString("de-AT", { dateStyle: "short", timeStyle: "short" }) : "";
+                    const selectedAttr = (k === selectedAnalyticsSessionId) ? "selected" : "";
+                    return `<option value="${escapeHtml(k)}" ${selectedAttr}>${escapeHtml(item.roundTitle || k)} (${dateStr} • ${item.teamCount || 0} Teams)</option>`;
+                }).join("");
+
+                const rowsHtml = (currentData.submissions || []).map(s => `
+                    <tr>
+                        <td><b>#${s.rank}</b></td>
+                        <td>${escapeHtml(s.teamName)}</td>
+                        <td>${s.error}</td>
+                        <td><b>${formatTime(s.elapsedSeconds)}</b> (${s.elapsedSeconds}s)</td>
+                        <td>${s.percentOfTimer}%</td>
+                    </tr>
+                `).join("");
+
+                container.innerHTML = `
+                    <div class="analytics-toolbar">
+                        <select class="analytics-select" onchange="onAnalyticsSessionChange(this.value)">${optionsHtml}</select>
+                        <div class="analytics-export-group">
+                            <button type="button" class="btn-export-sm" onclick="exportAnalyticsCSV()">CSV Export</button>
+                            <button type="button" class="btn-export-sm" onclick="exportAnalyticsJSON()">JSON Export</button>
+                        </div>
+                    </div>
+
+                    <div class="analytics-kpi-grid">
+                        <div class="analytics-kpi-card">
+                            <div class="analytics-kpi-label">Abgaben</div>
+                            <div class="analytics-kpi-val">${currentData.teamCount || 0} Teams</div>
+                        </div>
+                        <div class="analytics-kpi-card">
+                            <div class="analytics-kpi-label">Ø Zeitbedarf</div>
+                            <div class="analytics-kpi-val">${formatTime(currentData.avgElapsedSeconds || 0)}</div>
+                        </div>
+                        <div class="analytics-kpi-card">
+                            <div class="analytics-kpi-label">Schnellste Abgabe</div>
+                            <div class="analytics-kpi-val">${formatTime(currentData.minElapsedSeconds || 0)}</div>
+                        </div>
+                        <div class="analytics-kpi-card">
+                            <div class="analytics-kpi-label">Späteste Abgabe</div>
+                            <div class="analytics-kpi-val">${formatTime(currentData.maxElapsedSeconds || 0)}</div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-dist-bar">
+                        <span class="dist-pill">Erstes Drittel (0–33%): <b>${dist.early || 0}</b></span>
+                        <span class="dist-pill">Mittleres Drittel (34–66%): <b>${dist.mid || 0}</b></span>
+                        <span class="dist-pill">Letztes Drittel (67–100%): <b>${dist.late || 0}</b></span>
+                    </div>
+
+                    <table class="analytics-table">
+                        <thead>
+                            <tr>
+                                <th>Rang</th>
+                                <th>Team</th>
+                                <th>Fehlerpunkte</th>
+                                <th>Zeitbedarf</th>
+                                <th>Zeitpunkt im Timer</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                `;
+                return;
+            }
 
             if (activeLbTab === "global") {
                 const list = Object.keys(semesterScores).map(pin => semesterScores[pin]);
@@ -1662,7 +2272,7 @@
             container.innerHTML = ranked.map((sub, index) => {
                 const rankClass = index === 0 ? "lb-rank-1" : (index === 1 ? "lb-rank-2" : (index === 2 ? "lb-rank-3" : ""));
                 const cardsHtml = sub.playedCards
-                    .map(k => `<span class="played-card-tag">${escapeHtml(cardNames[k] || String(k))}</span>`)
+                    .map(k => `<span class="played-card-tag">${escapeHtml(getCardName(k))}</span>`)
                     .join("");
                 const hasMembers = sub.memberNames && sub.memberNames.length > 0;
                 const membersHtml = hasMembers
